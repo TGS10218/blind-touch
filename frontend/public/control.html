@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>로봇 조작 · BLIND TOUCH</title>
+<link rel="stylesheet" href="/style.css">
+<!-- 동기 로드다. defer/async 를 붙이면 시스템 테마로 한 번 그려진 뒤
+     뒤집혀서 화면이 번쩍인다. -->
+<script src="/theme.js"></script>
+</head>
+<body class="control-page">
+<header>
+  <!-- 브랜드와 이동 네비게이션은 **같은 가로선**에 둔다. -->
+  <div class="header-top">
+    <div class="brand">
+      <p class="eyebrow">ROBOTIC TACTILE QA</p>
+      <div class="brand-row">
+        <h1>로봇 조작</h1>
+        <p class="subtitle">브링업·검사 노드를 켜고, 팔을 직접 움직입니다</p>
+      </div>
+    </div>
+    <nav class="nav" aria-label="주요 화면">
+      <a href="/" class="nav-link">검사</a>
+      <a href="/control" class="nav-link" aria-current="page">로봇 조작</a>
+      <a href="/history" class="nav-link">히스토리</a>
+      <a href="/settings" class="nav-link">설정</a>
+    </nav>
+  </div>
+  <div class="right">
+    <!-- 연결 단절 경고는 STATUS 왼쪽의 작은 박스로 둔다. 전체 폭 배너는
+         sticky 헤더 높이를 키워 아래 작업 영역을 밀어낸다. -->
+    <p id="link-lost" class="link-lost" role="alert" hidden></p>
+    <div class="hgroup">
+      <p class="hgroup-label">Status</p>
+      <div class="status-strip">
+      <button id="auth" type="button" class="chip auth"
+              title="제어 버튼(시작·정지·긴급 정지·수동 조작·운전 패널)에 필요한 운영자 토큰입니다. 눌러서 입력·변경">운영자 인증 필요</button>
+      <!-- 로봇이 지금 누군가에게 물려 있나. 슈퍼바이저는 자기 세션만 알아서,
+           다른 곳에서 띄운 브링업은 "정지됨" 으로 보인다 (backend _robot_link). -->
+      <span id="robot-link" class="chip link-down"
+            title="로봇 컨트롤러 연결 상태">로봇 확인 중</span>
+      <!-- 이 서버가 main 이 아닌 브랜치에서 돌면 화면과 판정이 조용히 예전
+           것이 된다. 평소에는 숨어 있고, 어긋났을 때만 나온다. -->
+      <span id="branch" class="chip branch-bad" hidden></span>
+      <span id="mode" class="chip">연결 중</span>
+      <span id="state" class="chip">-</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- 검사 화면에서 갈라 나온 두 덩어리다. 한 화면에 같이 두면 세로가
+     모자라 넷 중 둘만 보였다 — 검사를 보는 일과 로봇을 움직이는 일은
+     동시에 하지 않으므로 화면을 나눈다.
+
+     이 페이지에서만 `app.js` 의 운전 패널·조작 부분이 살아난다. 스크립트는
+     검사 화면과 **같은 파일 한 벌**이다 (판정·조작 로직이 두 벌이 되면
+     화면마다 다른 소리를 한다 — CLAUDE.md §2). -->
+<main class="control-main">
+  <p id="ops-absent" class="ops-absent" hidden>
+    이 서버에는 <strong>tmux 가 없어</strong> 웹에서 브링업을 띄울 수 없습니다.
+    마스터 PC 에서 열거나, 이미 다른 곳에서 돌고 있는지 위 상태 줄을 확인하세요.
+    이 화면의 <strong>긴급 정지</strong>는 아래 로봇 조작 카드 안에 있습니다 —
+    그 카드가 안 뜬 지금은 <a href="/">검사 화면</a> 헤더의 긴급 정지를 쓰세요.
+  </p>
+  <section class="ops" id="ops" hidden>
+    <div class="ops-head">
+      <div>
+        <p class="panel-kicker">Operations</p>
+        <h2 class="panel-title">운전 패널 <span class="chip">tmux</span></h2>
+      </div>
+      <p class="ops-note">실기(real) 기동 전에는 <strong>반드시 슬랙에 알리고</strong>,
+        현장에 E-Stop을 누를 사람이 있는지 확인하세요.
+        세션은 tmux로 돌아가므로 웹이 꺼져도 유지됩니다.</p>
+    </div>
+      <article class="proc" data-proc="bringup">
+        <header>
+          <span class="dot" data-dot></span>
+          <strong>브링업</strong>
+          <span class="phase chip" data-phase>확인 중</span>
+        </header>
+        <div class="controls">
+          <select data-mode aria-label="모드">
+            <option value="virtual">virtual — 에뮬레이터</option>
+            <option value="real">real — 실물 로봇</option>
+          </select>
+          <input data-operator type="text" placeholder="조작자 이름" maxlength="20">
+          <button data-start type="button">기동</button>
+          <button data-stop type="button" class="ghost">정지</button>
+        </div>
+        <!-- ⚠ 경고는 순환에서 뺀다. 순환에 넣으면 위험할수록 경고가 늘고,
+             경고가 늘수록 각각이 덜 보인다 — 방향이 반대다. 특히 "웹 긴급
+             정지 불가" 는 물리 E-Stop 밖에 없다는 뜻이라 계속 보여야 한다. -->
+        <ul class="proc-warnings" data-warnings hidden></ul>
+        <!-- 나머지(운전 상태·명령 결과)는 한 칸에서 차례로 보여준다. 좁은
+             카드에서 여러 줄이 쌓이면 로그가 밀려 내려간다. -->
+        <div class="proc-message-cycle" data-message-cycle
+             role="status" aria-live="polite" aria-atomic="true" hidden>
+          <p class="run-info" data-runinfo hidden></p>
+          <p class="proc-msg" data-msg hidden></p>
+          <span class="proc-message-page" data-message-page hidden></span>
+        </div>
+        <pre class="proc-log" data-log aria-label="브링업 로그"></pre>
+        <p class="hint" data-attach></p>
+      </article>
+
+      <section class="system-status in-ops" aria-labelledby="system-status-title">
+        <div class="history-head">
+          <div>
+            <p class="panel-kicker">System Status</p>
+            <h2 id="system-status-title">검사 시스템</h2>
+          </div>
+        </div>
+        <article class="proc system-node" data-proc="node">
+          <header>
+            <span class="dot" data-dot></span>
+            <strong>검사 노드</strong>
+            <span class="phase chip" data-phase>확인 중</span>
+          </header>
+          <div class="controls">
+            <button data-start type="button">기동</button>
+            <button data-stop type="button" class="ghost">정지</button>
+          </div>
+          <p class="proc-msg" data-msg></p>
+          <pre class="proc-log" data-log aria-label="검사 노드 로그"></pre>
+          <p class="hint" data-attach></p>
+        </article>
+      </section>
+  </section>
+  <!-- 로봇 조작 카드.
+       위는 **보는 것** 두 장(자세 개략도 · 마우스 텔레옵), 아래는 **시키는 것**
+       (버튼 조작)이다. 좌우로 갈라 놓았더니 조그 버튼을 누르면서 개략도를 보려면
+       시선이 가로로 튀었다 — 손이 가는 것을 아래로 모으고 눈이 가는 것을 위에 둔다.
+
+       위 두 장은 제목줄·보조줄·캔버스가 **같은 가로선**에서 만나야 한다. 기준선이
+       어긋나면 좌우가 같은 순간의 그림으로 안 읽힌다. 두 칸이 행을 나눠 갖도록
+       subgrid 로 묶는다 (모르는 브라우저는 각자 쌓기로 떨어질 뿐 내용은 같다). -->
+  <section class="ops" id="ops-manual" hidden>
+    <article class="proc manual" id="manual">
+      <header>
+        <span class="dot" id="rb-dot"></span>
+        <strong>로봇 조작</strong>
+        <span class="phase chip" id="rb-state">상태 확인 중</span>
+      </header>
+
+      <div class="manual-cols">
+      <!-- 왼쪽: 지금 팔이 어떤 모양인가 -->
+      <section class="mpane" aria-label="자세 개략도">
+        <div class="mpane-head">
+          <strong>자세 개략도</strong>
+          <span class="mpane-note">각도는 실제 관절값 · 링크 비율은 근사</span>
+        </div>
+        <dl class="telemetry mpane-meta">
+          <div><dt>가압력 Fz</dt><dd id="tel-fz">–</dd></div>
+          <div><dt>TCP Z</dt><dd id="tel-z">–</dd></div>
+          <div><dt>수신</dt><dd id="tel-age">–</dd></div>
+        </dl>
+        <canvas id="robot-view" width="480" height="195"></canvas>
+        <div class="mpane-foot">
+          <p class="hint">끝에 달린 집게가 <strong>그리퍼</strong>입니다 (열림은 넓게, 닫힘은
+            좁게). 표시는 <strong>마지막으로 보낸 명령</strong> 기준이라, 모를 때는 점선입니다.</p>
+          <p class="proc-msg" id="limit-warn"></p>
+        </div>
+      </section>
+
+      <!-- 오른쪽: 마우스로 끌어 옮기기 -->
+      <section class="mpane teleop" id="teleop" aria-label="마우스 텔레옵">
+        <div class="mpane-head teleop-head">
+          <strong>마우스 텔레옵</strong>
+          <span class="mpane-note">좌클릭 끌기 · 휠 Z · 우클릭 그리퍼</span>
+          <button id="btn-teleop" type="button" class="ghost">켜기</button>
+        </div>
+
+        <!-- 그리퍼 — 상태를 색으로 보여주고 좌클릭으로도 여닫는다.
+             패드 우클릭은 그대로 둔다 (드래그 중 손을 안 옮기려고). -->
+        <div class="grip-row mpane-meta">
+          <button id="btn-grip" type="button" class="grip" aria-pressed="false">
+            <span class="grip-jaw" aria-hidden="true"><i></i><i></i></span>
+            <span id="grip-label">그리퍼 –</span>
+          </button>
+          <!-- 이 값이 되읽은 것인지 보낸 명령인지. 극성이 안 정해졌으면
+               원값을 그대로 띄워, 그리퍼를 보면서 한 번에 정할 수 있게 한다
+               (backend/app/gripper_do.py "극성 확정"). -->
+          <small id="grip-src" class="hint stale"></small>
+          <label class="view-rot">화면 방향
+            <select id="tp-rot">
+              <option value="0">기본 (위 = +Y)</option>
+              <option value="90">90° 돌림</option>
+              <option value="180">180° (로봇 마주보고)</option>
+              <option value="270">270° 돌림</option>
+            </select>
+          </label>
+        </div>
+
+        <canvas id="teleop-pad" width="480" height="195"></canvas>
+        <div class="mpane-foot">
+          <p class="hint">켠 뒤 <strong>좌클릭을 누른 동안</strong> TCP가 마우스를 따라가고, 손을
+            떼거나 입력이 끊기면 즉시 멈춥니다. 휠은 Z(일부러 좁습니다 ±20 mm),
+            <strong>우클릭은 그리퍼</strong>입니다. <strong>방향이 반대로 느껴지면</strong> 화면
+            방향을 바꾸세요 — 패드 왼쪽 아래 나침반이 +X/+Y가 어디인지 보여줍니다.</p>
+          <p class="proc-msg" id="tp-msg"></p>
+        </div>
+      </section>
+      </div>
+
+      <!-- 아래: 버튼으로 하는 조작. 한 줄에 조그 · 동작 · 티칭 좌표 셋. -->
+      <div class="manual-drive">
+        <div class="drive-box">
+          <!-- 스텝은 조그 버튼이 쓰는 값이라 이 칸의 제목 줄에 둔다. 다른 칸에
+               두면 "몇 mm 로 움직이는지" 를 모르고 누르게 된다. -->
+          <div class="drive-head">
+            <p class="drive-label">조그 이동</p>
+            <label class="jog-step">스텝
+              <select id="jog-step" aria-label="조그 스텝">
+                <option value="1">1 mm</option>
+                <option value="5" selected>5 mm</option>
+                <option value="10">10 mm</option>
+              </select>
+            </label>
+          </div>
+          <div class="jog-grid">
+            <button data-jog="x,-1" type="button">X−</button>
+            <button data-jog="x,1"  type="button">X+</button>
+            <button data-jog="y,-1" type="button">Y−</button>
+            <button data-jog="y,1"  type="button">Y+</button>
+            <button data-jog="z,-1" type="button">Z− 들기</button>
+            <button data-jog="z,1"  type="button">Z+ 내리기</button>
+          </div>
+          <!-- 줄이 접혀도 "Y / 축" 처럼 짝이 갈라지지 않게 묶는다 -->
+          <p class="shortcut-hint">
+            <span><kbd>←</kbd><kbd>→</kbd> X축</span> ·
+            <span><kbd>↑</kbd><kbd>↓</kbd> Y축</span> ·
+            <span><kbd>Z</kbd> 들기</span> · <span><kbd>X</kbd> 내리기</span>
+          </p>
+        </div>
+
+        <div class="drive-box motion-box">
+          <p class="drive-label">동작 · 실습</p>
+          <div class="controls motion-shortcuts">
+            <button id="btn-home" type="button" class="ghost">홈 이동</button>
+            <button id="btn-press" type="button" class="ghost">살짝 누르기 2mm</button>
+          </div>
+          <div class="motion-runner">
+            <select id="motion-select" aria-label="실습·데모 선택">
+              <optgroup label="실습">
+                <option value="practice1">실습 1</option>
+                <option value="practice2">실습 2</option>
+                <option value="practice3">실습 3</option>
+              </optgroup>
+              <optgroup label="데모">
+                <option value="demo">Demo 1 · 클래식 (~8초)</option>
+                <option value="demo_infinity">Demo 2 · Infinity (~12초)</option>
+                <option value="demo_bow">Demo 3 · Bow (~11초)</option>
+                <option value="demo_showcase">Demo 4 · Showcase (~10초)</option>
+              </optgroup>
+            </select>
+            <button id="btn-motion-run" type="button">실행</button>
+            <button id="btn-motion-stop" type="button"
+                    class="ghost motion-stop" disabled>정지</button>
+          </div>
+          <p class="proc-msg" id="practice-msg" aria-live="polite"></p>
+        </div>
+
+        <div class="drive-box">
+          <p class="drive-label">티칭 좌표</p>
+          <div class="posbox">
+            <div class="posrow">
+              <span class="poslabel">posx</span>
+              <input id="pos-x" readonly value="수신 없음" spellcheck="false"
+                     aria-label="현재 TCP 위치 (베이스 기준)">
+              <button id="copy-posx" type="button" class="ghost">복사</button>
+            </div>
+            <div class="posrow">
+              <span class="poslabel">posj</span>
+              <input id="pos-j" readonly value="수신 없음" spellcheck="false"
+                     aria-label="현재 관절 각도">
+              <button id="copy-posj" type="button" class="ghost">복사</button>
+            </div>
+            <p class="hint">DRL 코드에 그대로 붙여넣는 형식입니다. 입력칸을 클릭하면 전체
+              선택됩니다. posx는 베이스 기준 [mm·deg], posj는 관절 [deg].</p>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="estop estop-wide" data-estop
+              title="소프트웨어 정지 — 물리 E-Stop을 대체하지 않습니다">긴급 정지</button>
+      <p class="proc-msg" id="rb-msg"></p>
+      <p class="hint">축 방향은 virtual 로 먼저, 실기에서는 1 mm 스텝으로 확인하세요. 검사
+        진행 중에는 긴급 정지 외의 조작이 거부됩니다.</p>
+    </article>
+  </section>
+</main>
+<script src="/pose.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

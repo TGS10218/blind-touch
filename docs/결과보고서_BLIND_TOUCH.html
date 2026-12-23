@@ -1,0 +1,2215 @@
+<title>BLIND TOUCH</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;900&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap">
+
+<style>
+/* ─────────────────────────────────────────────────────────────
+   BLIND TOUCH — 결과보고서 덱
+   토큰: 기본(:root)은 암전(dark) 계기판. 라이트는 플로터 방안지.
+   ───────────────────────────────────────────────────────────── */
+:root{
+  --ground:#0A0D12;
+  --ground-2:#0D1219;
+  --surface:#121820;
+  --surface-2:#182029;
+  --line:#22303F;
+  --line-soft:#1A242F;
+  --ink:#E8EDF4;
+  --ink-dim:#8A99AC;
+  --ink-faint:#5C6b7D;
+  --trace:#FFA92E;
+  --on-trace:#0A0D12;
+  --trace-soft:rgba(255,169,46,.16);
+  --sys:#56A8F5;
+  --sys-soft:rgba(86,168,245,.14);
+  --ok:#38D39F;
+  --warn:#FFA92E;
+  --bad:#FF5A5F;
+  --ok-soft:rgba(56,211,159,.14);
+  --warn-soft:rgba(255,169,46,.14);
+  --bad-soft:rgba(255,90,95,.14);
+  --grat:rgba(86,168,245,.055);
+  --shadow:0 18px 48px rgba(0,0,0,.5);
+  --focus:#FFA92E;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --ground:#EDF1F6;
+    --ground-2:#E6ECF3;
+    --surface:#FFFFFF;
+    --surface-2:#F4F7FA;
+    --line:#D3DCE7;
+    --line-soft:#E3E9F0;
+    --ink:#0D131A;
+    --ink-dim:#53637A;
+    --ink-faint:#8494A8;
+    --trace:#B36400;
+    --on-trace:#FFFFFF;
+    --trace-soft:rgba(179,100,0,.12);
+    --sys:#1F63C4;
+    --sys-soft:rgba(31,99,196,.10);
+    --ok:#0C7F5C;
+    --warn:#B36400;
+    --bad:#C22B31;
+    --ok-soft:rgba(12,127,92,.12);
+    --warn-soft:rgba(179,100,0,.12);
+    --bad-soft:rgba(194,43,49,.12);
+    --grat:rgba(31,99,196,.07);
+    --shadow:0 14px 36px rgba(16,32,56,.12);
+    --focus:#B36400;
+  }
+}
+:root[data-theme="light"]{
+  --ground:#EDF1F6; --ground-2:#E6ECF3; --surface:#FFFFFF; --surface-2:#F4F7FA;
+  --line:#D3DCE7; --line-soft:#E3E9F0; --ink:#0D131A; --ink-dim:#53637A; --ink-faint:#8494A8;
+  --trace:#B36400; --on-trace:#FFFFFF; --trace-soft:rgba(179,100,0,.12); --sys:#1F63C4; --sys-soft:rgba(31,99,196,.10);
+  --ok:#0C7F5C; --warn:#B36400; --bad:#C22B31;
+  --ok-soft:rgba(12,127,92,.12); --warn-soft:rgba(179,100,0,.12); --bad-soft:rgba(194,43,49,.12);
+  --grat:rgba(31,99,196,.07); --shadow:0 14px 36px rgba(16,32,56,.12); --focus:#B36400;
+}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background:var(--ground);
+  color:var(--ink);
+  font-family:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  font-size:16px;line-height:1.65;
+  -webkit-font-smoothing:antialiased;
+}
+.mono{font-family:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{font-family:"Gothic A1","IBM Plex Sans KR",sans-serif;text-wrap:balance;margin:0}
+
+/* ── 덱 골격 ────────────────────────────────────────────────── */
+.deck{
+  position:relative;min-height:100dvh;
+  background-image:
+    linear-gradient(var(--grat) 1px,transparent 1px),
+    linear-gradient(90deg,var(--grat) 1px,transparent 1px);
+  background-size:44px 44px,44px 44px;
+}
+.slide{
+  display:none;
+  min-height:100dvh;
+  padding:76px 28px 92px;
+  overflow-y:auto;
+}
+.slide.on{display:block;animation:rise .38s cubic-bezier(.2,.7,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wrap{max-width:1180px;margin:0 auto}
+
+/* ── 상단 레일 ──────────────────────────────────────────────── */
+.rail{
+  position:fixed;inset:0 0 auto 0;z-index:40;
+  display:flex;align-items:center;gap:14px;
+  padding:11px 20px;
+  background:color-mix(in srgb,var(--ground) 88%,transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line-soft);
+}
+.mark{display:flex;align-items:baseline;gap:9px;white-space:nowrap}
+.mark b{font-family:"Gothic A1",sans-serif;font-weight:900;letter-spacing:.16em;font-size:13px}
+.mark i{
+  font-family:"IBM Plex Mono",monospace;font-style:normal;font-size:10px;
+  letter-spacing:.14em;color:var(--trace);text-transform:uppercase;
+}
+.rail .eyebrow{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.1em;
+  color:var(--ink-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1
+}
+.count{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-dim);font-variant-numeric:tabular-nums}
+.count b{color:var(--ink);font-weight:600}
+.bar{position:fixed;top:0;left:0;height:2px;background:var(--trace);z-index:50;transition:width .3s ease}
+
+/* ── 하단 네비 ──────────────────────────────────────────────── */
+.nav{
+  position:fixed;inset:auto 0 0 0;z-index:40;
+  display:flex;align-items:center;justify-content:center;gap:6px;
+  padding:9px 16px;flex-wrap:wrap;
+  background:color-mix(in srgb,var(--ground) 88%,transparent);
+  backdrop-filter:blur(10px);border-top:1px solid var(--line-soft);
+}
+.dot{
+  width:10px;height:10px;padding:0;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line);background:transparent;transition:all .18s;
+}
+.dot:hover{border-color:var(--trace)}
+.dot.on{background:var(--trace);border-color:var(--trace);transform:scale(1.25)}
+.dot.sec{border-radius:2px;width:12px}
+.navbtn{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.06em;
+  background:transparent;color:var(--ink-dim);border:1px solid var(--line);
+  border-radius:999px;padding:4px 11px;cursor:pointer;transition:all .18s;
+}
+.navbtn:hover{color:var(--ink);border-color:var(--trace)}
+:where(button,a,input,summary):focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:4px}
+
+/* ── 슬라이드 헤더 ──────────────────────────────────────────── */
+.shead{display:flex;align-items:flex-start;gap:18px;margin-bottom:26px;border-bottom:1px solid var(--line);padding-bottom:18px}
+.snum{
+  font-family:"Gothic A1",sans-serif;font-weight:900;font-size:52px;line-height:.85;
+  color:var(--line);letter-spacing:-.03em;flex:none;
+}
+.stitle .kdt{font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.16em;color:var(--sys);text-transform:uppercase}
+.stitle h2{font-size:clamp(22px,3.4vw,32px);font-weight:900;letter-spacing:-.02em;line-height:1.2;margin-top:3px}
+.stitle p{margin:7px 0 0;color:var(--ink-dim);font-size:14px;max-width:70ch}
+.stag{
+  margin-left:auto;flex:none;font-family:"IBM Plex Mono",monospace;font-size:10.5px;
+  letter-spacing:.08em;color:var(--trace);border:1px solid var(--trace);
+  border-radius:999px;padding:4px 12px;align-self:center;
+}
+
+/* ── 공통 요소 ──────────────────────────────────────────────── */
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.g5{grid-template-columns:repeat(5,minmax(0,1fr))}
+.card{
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;
+}
+.card h3{font-size:15px;font-weight:700;letter-spacing:-.01em;margin-bottom:8px}
+.card p{margin:0;color:var(--ink-dim);font-size:13.5px;line-height:1.7}
+.card p + p{margin-top:9px}
+.cap{
+  font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;
+  text-transform:uppercase;color:var(--ink-faint);margin-bottom:9px;display:block
+}
+.hl{color:var(--ink);font-weight:600}
+.acc{color:var(--trace);font-weight:600}
+.sysacc{color:var(--sys);font-weight:600}
+ul.tight{margin:0;padding-left:17px;color:var(--ink-dim);font-size:13.5px;line-height:1.75}
+ul.tight li+li{margin-top:5px}
+ul.tight li::marker{color:var(--trace)}
+
+.tbl{width:100%;border-collapse:collapse;font-size:13px}
+.tbl th{
+  text-align:left;font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;
+  text-transform:uppercase;color:var(--ink-faint);font-weight:500;
+  padding:0 12px 9px;border-bottom:1px solid var(--line);
+}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line-soft);color:var(--ink-dim);vertical-align:top}
+.tbl tr:last-child td{border-bottom:none}
+.tbl td.k{color:var(--ink);font-weight:600;white-space:nowrap}
+.scrollx{overflow-x:auto}
+
+.pill{
+  display:inline-flex;align-items:center;gap:5px;font-family:"IBM Plex Mono",monospace;
+  font-size:10.5px;letter-spacing:.05em;padding:3px 9px;border-radius:999px;
+  border:1px solid var(--line);color:var(--ink-dim);white-space:nowrap;
+}
+.pill.ok{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
+.pill.warn{color:var(--warn);border-color:var(--warn);background:var(--warn-soft)}
+.pill.bad{color:var(--bad);border-color:var(--bad);background:var(--bad-soft)}
+.pill.sys{color:var(--sys);border-color:var(--sys);background:var(--sys-soft)}
+
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px}
+.stat .n{font-family:"Gothic A1",sans-serif;font-weight:900;font-size:clamp(26px,3.6vw,36px);line-height:1;letter-spacing:-.03em}
+.stat .n small{font-size:14px;font-weight:700;color:var(--ink-dim);margin-left:3px}
+.stat .l{font-size:12px;color:var(--ink-dim);margin-top:7px;line-height:1.5}
+
+.note{
+  border-left:2px solid var(--trace);padding:2px 0 2px 14px;
+  color:var(--ink-dim);font-size:13px;line-height:1.7;
+}
+.note b{color:var(--ink)}
+code{font-family:"IBM Plex Mono",monospace;font-size:.88em;background:var(--surface-2);border:1px solid var(--line-soft);border-radius:4px;padding:1px 5px;color:var(--ink)}
+
+@media (max-width:900px){
+  .g2,.g3,.g4,.g5{grid-template-columns:1fr}
+  .snum{font-size:38px}
+  .slide{padding:70px 16px 96px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:.001ms !important;transition-duration:.001ms !important}
+}
+</style>
+
+<div class="bar" id="bar"></div>
+<div class="rail">
+  <span class="mark"><b>BLIND&nbsp;TOUCH</b><i>B-2</i></span>
+  <span class="eyebrow" id="eyebrow">두산로보틱스 지능형 로보틱스 엔지니어 · 팀 프로젝트 결과보고서</span>
+  <button class="navbtn" id="themeBtn" type="button" title="밝기 전환">◐</button>
+  <span class="count"><b id="cur">01</b> / <span id="tot">18</span></span>
+</div>
+
+<div class="deck" id="deck">
+
+<style>
+/* 표지 */
+.cover{display:grid;grid-template-columns:1.15fr .85fr;gap:44px;align-items:center;min-height:calc(100dvh - 190px)}
+.cover .kdt{font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.22em;color:var(--sys);text-transform:uppercase}
+.cover h1{font-size:clamp(46px,9vw,104px);font-weight:900;letter-spacing:-.045em;line-height:.92;margin:14px 0 0}
+.cover h1 span{color:var(--trace)}
+.cover .sub{font-size:clamp(15px,2vw,19px);color:var(--ink);margin:18px 0 0;font-weight:600;letter-spacing:-.01em}
+.cover .lede{color:var(--ink-dim);font-size:14.5px;line-height:1.8;margin:14px 0 0;max-width:52ch}
+.cover .meta{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+.roster{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;box-shadow:var(--shadow)}
+.roster .cap{margin-bottom:14px}
+.roster .row{display:flex;align-items:center;gap:12px;padding:9px 0;border-bottom:1px solid var(--line-soft)}
+.roster .row:last-child{border-bottom:none}
+.roster .nm{font-weight:700;font-size:14px;min-width:62px}
+.roster .rl{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-faint);letter-spacing:.06em;min-width:38px}
+.roster .du{font-size:12.5px;color:var(--ink-dim);line-height:1.5}
+/* 표지 배경 트레이스 */
+.tracebg{position:absolute;inset:auto 0 0 0;height:38%;pointer-events:none;opacity:.5;z-index:0}
+.tracebg path{fill:none;stroke:var(--trace);stroke-width:1.4;stroke-dasharray:2400;stroke-dashoffset:2400;animation:draw 2.6s cubic-bezier(.3,.7,.3,1) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+@media (max-width:900px){.cover{grid-template-columns:1fr;gap:28px;min-height:0}}
+
+/* 목차 */
+.toc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tocrow{
+  display:flex;align-items:flex-start;gap:16px;text-align:left;width:100%;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:16px 18px;cursor:pointer;transition:all .2s;color:inherit;font:inherit;
+}
+.tocrow:hover{border-color:var(--trace);transform:translateX(3px)}
+.tocrow .n{font-family:"Gothic A1",sans-serif;font-weight:900;font-size:26px;color:var(--line);line-height:1;flex:none;transition:color .2s}
+.tocrow:hover .n{color:var(--trace)}
+.tocrow h3{font-size:15.5px;font-weight:700;margin-bottom:4px}
+.tocrow p{margin:0;font-size:12.5px;color:var(--ink-dim);line-height:1.6}
+@media (max-width:900px){.toc{grid-template-columns:1fr}}
+</style>
+
+<!-- ══ 00 표지 ═══════════════════════════════════════════════ -->
+<section class="slide on" data-sec="표지" data-label="표지">
+  <div class="wrap" style="position:relative;z-index:1">
+    <div class="cover">
+      <div>
+        <div class="kdt">K-Digital Training · 두산로보틱스 지능형 로보틱스 엔지니어</div>
+        <h1>BLIND<br><span>TOUCH</span></h1>
+        <p class="sub">카메라를 쓰지 않는 협동로봇 촉각 품질검사 셀</p>
+        <p class="lede">로봇이 주사기 플런저를 하나씩 눌러보고, 밀리는 힘의 모양만으로 불량을 가려냅니다.
+          눈을 감고 만져서 찾아낸다 — 그래서 BLIND TOUCH 입니다.</p>
+        <div class="meta">
+          <span class="pill sys">Doosan M0609 + RG2</span>
+          <span class="pill">ROS 2 Jazzy</span>
+          <span class="pill">FastAPI · WebSocket</span>
+          <span class="pill warn">비전 · 학습모델 미사용</span>
+        </div>
+      </div>
+      <div class="roster">
+        <span class="cap">B-2 조 · 팀 프로젝트 결과보고서</span>
+        <div class="row"><span class="nm">이원호</span><span class="rl">팀장</span><span class="du">웹 HMI 화면 설계 · 사용성 검증</span></div>
+        <div class="row"><span class="nm">임재범</span><span class="rl">팀원</span><span class="du">웹 백엔드·프론트 · 통합 · 요구사항</span></div>
+        <div class="row"><span class="nm">한현준</span><span class="rl">팀원</span><span class="du">검사 노드 · 모션 · 좌표 · 판정</span></div>
+        <div class="row"><span class="nm">박성은</span><span class="rl">팀원</span><span class="du">주제 조사 · 제안서 · 구조도</span></div>
+        <div class="row"><span class="nm" style="color:var(--ink-dim)">멘토</span><span class="rl">강사</span><span class="du">주제 선정 피드백 · 아키텍처 질의응답</span></div>
+        <div style="margin-top:14px;padding-top:13px;border-top:1px solid var(--line-soft);display:flex;justify-content:space-between;font-size:11px" class="mono">
+          <span style="color:var(--ink-faint)">2026.08.14 → 08.28</span>
+          <span style="color:var(--trace)">231 commits</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <svg class="tracebg" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">
+    <path d="M0,178 L120,176 C150,172 160,60 190,66 C215,71 225,150 260,148 C400,144 520,140 640,136 C760,132 860,130 940,128 L980,126 C1000,124 1010,20 1040,18 L1200,14"></path>
+  </svg>
+</section>
+
+<!-- ══ 01 목차 ═══════════════════════════════════════════════ -->
+<section class="slide" data-sec="목차" data-label="목차">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">目</div>
+      <div class="stitle">
+        <div class="kdt">K-Digital Training</div>
+        <h2>목 차</h2>
+        <p>제공된 결과보고서 양식의 5개 항목을 그대로 따르되, 각 항목의 세부 내용은 이 프로젝트의 산출물로 채웠습니다.</p>
+      </div>
+    </div>
+    <div class="toc">
+      <button class="tocrow" data-go="2"><span class="n">01</span><span><h3>프로젝트 개요</h3><p>선정 배경 · 특화 포인트 · 프로젝트 내용 · 활용 장비 · 구조 · 기대효과</p></span></button>
+      <button class="tocrow" data-go="8"><span class="n">02</span><span><h3>프로젝트 팀 구성 및 역할</h3><p>4인 · 레인 분리 · 접점 파일 하나 · 실제 주도한 부분</p></span></button>
+      <button class="tocrow" data-go="9"><span class="n">03</span><span><h3>프로젝트 수행 절차 및 방법</h3><p>사전 기획 → 수행 및 완료 · 구간별 기간과 활동</p></span></button>
+      <button class="tocrow" data-go="11"><span class="n">04</span><span><h3>프로젝트 수행 경과</h3><p>① 곡선 획득·전처리 ② 판정 지표 ③ 판정 로직 ④ 공정 ⑤ 관제 ⑥ 평가·개선</p></span></button>
+      <button class="tocrow" data-go="17"><span class="n">05</span><span><h3>자체 평가 의견</h3><p>완성도 10점 만점 · 잘한 점과 아쉬운 점 · 개선점 · 느낀 점</p></span></button>
+      <button class="tocrow" data-go="12"><span class="n">◆</span><span><h3 style="color:var(--trace)">촉진 시뮬레이터 — 직접 눌러보기</h3><p>실제 <code>judgment.py</code> 판정 로직을 화면에 이식했습니다. 곡선을 바꾸면 판정이 뒤집힙니다.</p></span></button>
+    </div>
+    <p class="note" style="margin-top:22px">
+      <b>조작</b> — 좌우 방향키 또는 아래 점을 눌러 이동합니다. <code>←</code> <code>→</code> <code>Home</code> <code>End</code>,
+      상단 <code>◐</code> 로 밝기를 바꿉니다. 좁은 화면에서는 슬라이드 안에서 세로로 스크롤됩니다.
+    </p>
+  </div>
+</section>
+
+<style>
+.blind{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.blind .box{border:1px solid var(--line);border-radius:12px;padding:16px 18px;background:var(--surface)}
+.blind .box.no{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+.blind .box.yes{border-color:color-mix(in srgb,var(--trace) 55%,var(--line))}
+.blind h4{font-size:13px;font-weight:700;margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.blind .box.no h4{color:var(--bad)}
+.blind .box.yes h4{color:var(--trace)}
+.blind ul{margin:0;padding-left:16px;font-size:13px;color:var(--ink-dim);line-height:1.8}
+.problem{
+  background:linear-gradient(180deg,var(--surface),var(--surface-2));
+  border:1px solid var(--line);border-left:3px solid var(--trace);
+  border-radius:12px;padding:20px 22px;
+}
+.problem .q{font-family:"Gothic A1",sans-serif;font-weight:700;font-size:clamp(17px,2.4vw,22px);line-height:1.45;letter-spacing:-.02em}
+.problem .a{margin:12px 0 0;color:var(--ink-dim);font-size:14px;line-height:1.75}
+.problem .a b{color:var(--trace)}
+.selected{color:var(--trace);font-weight:700}
+@media (max-width:900px){.blind{grid-template-columns:1fr}}
+</style>
+
+<!-- ══ 02 · 01-A 선정 배경 ══════════════════════════════════ -->
+<section class="slide" data-sec="01 프로젝트 개요" data-label="01 개요">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">01</div>
+      <div class="stitle">
+        <div class="kdt">K-Digital Training</div>
+        <h2>프로젝트 주제 및 선정 배경</h2>
+        <p>산업 검사 자동화는 대부분 비전에 의존합니다. 그런데 비전은 표면에 드러난 것만 봅니다.</p>
+      </div>
+      <span class="stag">기획 의도</span>
+    </div>
+
+    <div class="blind">
+      <div class="box no">
+        <h4>✕ 카메라가 원리적으로 못 보는 것</h4>
+        <ul>
+          <li>내부 마찰 특성의 이상 — 윤활 코팅 불균일, 부분 건조</li>
+          <li>미세 변형에 의한 걸림 — 육안 한계 이하의 진원도 이탈</li>
+          <li>조립 체결의 불완전 — 겉보기엔 결합, 체결력은 미달</li>
+          <li>재료 물성의 편차 — 경화도·탄성계수의 로트 간 산포</li>
+        </ul>
+      </div>
+      <div class="box yes">
+        <h4>◆ 밀어봐야, 눌러봐야, 당겨봐야 아는 것</h4>
+        <ul>
+          <li>이 결함들은 <span class="hl">힘–변위 곡선</span>이라는 형태로만 관측됩니다</li>
+          <li>숙련공이 손끝 감각으로 판정해 온 영역입니다</li>
+          <li>그래서 표준화와 전수검사가 어려웠던 영역이기도 합니다</li>
+          <li>협동로봇의 <span class="hl">관절 토크센서</span>가 그 손끝을 대신합니다</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="problem">
+      <p class="q">보이지 않는 결함을, 고가 장비로, 일부만 검사하고 있다.</p>
+      <p class="a">일회용 시린지의 <b>활강력(Glide Force)</b>은 ISO 7886 계열 규격의 시험 항목이고, 프리필드 시린지 업계의 핵심 QC 지표입니다.
+        그런데 현장에서는 만능재료시험기(UTM)로 <b>샘플링 검사</b>만 합니다 — 장비가 고가이고 로딩·언로딩이 수작업이기 때문입니다.<br>
+        → 협동로봇의 힘제어로 <b>앞단에 전수 스크리닝</b>을 두면, 장비를 늘리지 않고 검사 범위를 넓힐 수 있습니다.</p>
+    </div>
+
+    <div class="grid g2" style="margin-top:18px;align-items:start">
+      <div class="card">
+        <span class="cap">대상 선정 — 대안 검토</span>
+        <div class="scrollx"><table class="tbl">
+          <thead><tr><th>후보</th><th>힘 범위</th><th>판단</th></tr></thead>
+          <tbody>
+            <tr><td class="k">기계식 키보드 스위치</td><td class="mono">0.4–0.6 N</td><td>센서 분해능 대비 신호가 작아 곡선이 뭉개짐</td></tr>
+            <tr><td class="k">택트 스위치</td><td class="mono">1.6–2.6 N</td><td>측정은 되나 변위 0.3 mm — 해상도 확보 곤란</td></tr>
+            <tr><td class="k selected">일회용 시린지 ◆</td><td class="mono selected">5–20 N</td><td><span class="hl">힘·변위 모두 충분, 규격 존재, 불량 모사 용이, 단가 최저</span></td></tr>
+            <tr><td class="k">스냅핏 버클</td><td class="mono">10–30 N</td><td>힘 범위는 좋으나 체결 규격이 제조사별로 상이</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <span class="cap">왜 이 주제가 과제 조건을 모두 만족하는가</span>
+        <ul class="tight">
+          <li><span class="hl">비전·LLM 불필요</span> — 검사 대상이 “보이지 않는 마찰 특성”이라 카메라가 애초에 무용하고, 판정은 임계값 비교로 끝나 학습 모델이 필요 없습니다.</li>
+          <li><span class="hl">힘제어가 필수</span> — 접촉점 탐색, 등속 가압, 힘 기록 전 과정이 순응제어·힘제어 없이는 성립하지 않습니다. 부가 기능이 아니라 시스템의 본체입니다.</li>
+          <li><span class="hl">실질적 임팩트</span> — 투약 정확도와 환자 통증에 직결되는 품질 항목의 검사 범위를 넓힙니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 03 · 01-B 특화 포인트 ════════════════════════════════ -->
+<section class="slide" data-sec="01 프로젝트 개요" data-label="01 차별점">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">01</div>
+      <div class="stitle">
+        <div class="kdt">특화 포인트 / 기존 유사 서비스와의 차별</div>
+        <h2>무엇을 주장하고, 무엇을 주장하지 않는가</h2>
+        <p>제안서 v1.0은 적용 환경과 생산 규모를 명시하지 않아 “대량 양산 인라인”으로 읽혔고, 그 기준에서는 성립하지 않는다는 리뷰를 받았습니다.
+          v2에서 <span class="hl">적용범위를 확정 서술</span>로 못 박았습니다. 명시하지 않은 전제는 읽는 사람이 채웁니다.</p>
+      </div>
+    </div>
+
+    <div class="blind" style="margin-bottom:20px">
+      <div class="box yes">
+        <h4>◆ 주장한다</h4>
+        <ul>
+          <li>관절 토크센서만으로 힘–변위 곡선을 획득할 수 있다</li>
+          <li>3개 지표로 비가시 마찰 결함을 <span class="hl">선별</span>할 수 있다</li>
+          <li>비전·학습 모델 없이 판정 근거를 수치로 제시할 수 있다</li>
+          <li>소량 생산 현장에서 <span class="hl">at-line 100% 스크리닝</span>이 가능하다</li>
+        </ul>
+      </div>
+      <div class="box no">
+        <h4>✕ 주장하지 않는다</h4>
+        <ul>
+          <li>고속 충전 라인에 인라인 통합할 수 있다</li>
+          <li>만능재료시험기를 대체한다</li>
+          <li>규격 시험 성적서를 발행할 수 있다</li>
+          <li>충전 완료된 무균 완제품을 전수검사할 수 있다</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid g3">
+      <div class="card">
+        <span class="cap">차별점 1 · 공정 내 위치</span>
+        <h3>대체가 아니라 앞단</h3>
+        <p>로봇 셀이 전량을 훑어 정상을 통과시키고, <span class="hl">경계·의심품만</span> 공인 장비(UTM)로 넘깁니다.
+          성적서를 발행하는 확정 시험이 아니므로 계측기 등급 요구의 적용 대상이 아닙니다.
+          공인 장비 부하는 줄고 검사 커버리지는 넓어집니다.</p>
+      </div>
+      <div class="card">
+        <span class="cap">차별점 2 · 대상 고객</span>
+        <h3>이미 검사하는 곳이 아니라 못 하는 곳</h3>
+        <p>200–600 PPM 라인은 이미 활강력 관리 체계와 전담 QC 인력을 가지고 있습니다. 그들에게는 필요 없습니다.
+          미충족 수요는 반대편 — <span class="hl">고가 시험기가 없어 활강력 검사를 아예 못 하는 소량 생산 현장</span>에 있습니다.</p>
+      </div>
+      <div class="card">
+        <span class="cap">차별점 3 · 비용 구조</span>
+        <h3>로드셀도, 카메라도 사지 않는다</h3>
+        <p>로봇의 <span class="hl">관절 토크센서를 그대로 힘 센서로</span> 씁니다. 불량 샘플도 사지 않고 정상품을 직접 가공해 결함을 만듭니다.
+          총 구축비 <span class="acc">7만원 이하</span>(샘플 100개 포함).</p>
+      </div>
+    </div>
+
+    <p class="note" style="margin-top:20px">
+      <b>리뷰 대응의 성격</b> — 리뷰 지적 6건 중 <b>4건은 반박이 아니라 v1.0 서술 결함을 인정하고 고친 것</b>입니다.
+      v1.0은 “양산·로트·전수검사” 같은 대량 생산 어휘를 쓰면서 적용 환경을 지정하지 않았고, 리뷰어의 해석은 문서만 놓고 보면 합리적인 독해였습니다.
+      대응 3원칙은 <b>주장의 범위를 줄인다 · 적용 환경을 명시한다 · 논쟁을 데이터로 전환한다</b> 였습니다.
+    </p>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.step{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:14px;position:relative}
+.step .i{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--trace);letter-spacing:.1em}
+.step h4{font-size:13.5px;font-weight:700;margin:6px 0 6px}
+.step p{margin:0;font-size:12px;color:var(--ink-dim);line-height:1.6}
+.step .cmd{margin-top:9px;display:flex;flex-wrap:wrap;gap:4px}
+.kbd{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.03em;padding:2px 6px;border-radius:4px;background:var(--sys-soft);color:var(--sys);border:1px solid color-mix(in srgb,var(--sys) 35%,transparent)}
+@media (max-width:1000px){.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.steps{grid-template-columns:1fr}}
+.kit{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}
+@media (max-width:900px){.kit{grid-template-columns:1fr}}
+.spec{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px dashed var(--line-soft);font-size:13px}
+.spec:last-child{border-bottom:none}
+.spec .k{color:var(--ink-dim)}
+.spec .v{color:var(--ink);font-weight:600;text-align:right}
+</style>
+
+<!-- ══ 04 · 01-C 프로젝트 내용 ══════════════════════════════ -->
+<section class="slide" data-sec="01 프로젝트 개요" data-label="01 내용">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">01</div>
+      <div class="stitle">
+        <div class="kdt">프로젝트 내용 · 컨셉 · 훈련 내용과의 연관성</div>
+        <h2>취출 → 검사 → 분류 배출까지, 로봇 한 대</h2>
+        <p>검사 동작만 놓고 보면 “누르기” 하나입니다. 완결된 셀로 구성하니 교육 과정에서 다룬 모션·흐름제어 명령어를
+          <span class="hl">연출이 아니라 실제 목적을 갖고</span> 쓰게 됐습니다.</p>
+      </div>
+    </div>
+
+    <div class="steps" style="margin-bottom:16px">
+      <div class="step"><span class="i">STEP 01</span><h4>슬롯 상공 접근</h4>
+        <p>팔레트 패턴 연산으로 <code>n</code>번째 좌표를 수식 생성. 16칸을 개별 티칭하지 않습니다.</p>
+        <div class="cmd"><span class="kbd">movel</span><span class="kbd">calc_slot_pose</span></div></div>
+      <div class="step"><span class="i">STEP 02</span><h4>외력 영점(Tare)</h4>
+        <p>하강 직전 <code>GetToolForce</code> 로 Fz₀ 를 잡습니다. 이후 모든 판정은 <code>|ΔFz|</code> 기준.</p>
+        <div class="cmd"><span class="kbd">GetToolForce</span><span class="kbd">2s wait</span></div></div>
+      <div class="step"><span class="i">STEP 03</span><h4>순응제어 하강</h4>
+        <p>강성 500 으로 무르게 만든 뒤 비동기 하강. 개체별 플런저 높이 편차를 촉각이 흡수합니다.</p>
+        <div class="cmd"><span class="kbd">task_compliance_ctrl</span><span class="kbd">amovel</span></div></div>
+      <div class="step"><span class="i">STEP 04</span><h4>100 Hz 곡선 획득</h4>
+        <p>0.01초마다 <code>[t, 변위, |ΔFz|]</code> 를 토픽으로 발행. 웹은 이걸 그대로 그립니다.</p>
+        <div class="cmd"><span class="kbd">Float32MultiArray</span><span class="kbd">100 Hz</span></div></div>
+      <div class="step"><span class="i">STEP 05</span><h4>30 N 제동</h4>
+        <p><code>|ΔFz| ≥ 30 N</code> 이면 즉시 정지. 시작 0.3초는 하강 관성 때문에 블라인드.</p>
+        <div class="cmd"><span class="kbd">move_stop(QSTOP)</span></div></div>
+      <div class="step"><span class="i">STEP 06</span><h4>판정</h4>
+        <p>곡선에서 3지표를 뽑아 5대 코드로 분기. 순응 해제 후 상공 복귀.</p>
+        <div class="cmd"><span class="kbd">judgment_node</span><span class="kbd">release_compliance</span></div></div>
+      <div class="step"><span class="i">STEP 07</span><h4>다원화 배출</h4>
+        <p>Code 1·2 → 재활용 박스, Code 3·4 → 폐기 박스. OK/NG 2분류가 아닙니다.</p>
+        <div class="cmd"><span class="kbd">moveb</span><span class="kbd">A* + LOS</span></div></div>
+      <div class="step"><span class="i">STEP 08</span><h4>양품 자동 보충</h4>
+        <p>비워진 슬롯을 양품 버퍼 트레이에서 순응 삽입으로 채웁니다. 고갈되면 경고 후 중단.</p>
+        <div class="cmd"><span class="kbd">process_manager</span></div></div>
+    </div>
+
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <span class="cap">훈련 내용과의 연관성 — 어느 수업이 어디에 쓰였나</span>
+        <div class="scrollx"><table class="tbl">
+          <thead><tr><th>훈련 과목</th><th>이 프로젝트에서 쓰인 곳</th></tr></thead>
+          <tbody>
+            <tr><td class="k">DRL 프로그래밍</td><td>펜던트 DRL pick&amp;place 를 ROS 2 파이썬 노드로 이식 (<code>m0609_picknplace</code>)</td></tr>
+            <tr><td class="k">Gripper · Digital I/O</td><td>RG2 개폐를 컨트롤러 DO1·DO2 2채널로 제어</td></tr>
+            <tr><td class="k">ROS 2 패키지 · Launch</td><td><code>inspection.launch.py</code> — 검사·판정 2노드 + params.yaml 주입</td></tr>
+            <tr><td class="k">DSR_ROBOT2 아키텍처</td><td><code>DR_init</code> 연결 순서 제약(ROS-02), 네임스페이스 <code>dsr01</code></td></tr>
+            <tr><td class="k">로봇 상태정보 출력</td><td><code>rt_topic</code> 외력·TCP 위치 구독 → 웹 실시간 표시</td></tr>
+            <tr><td class="k">HMI 구조 · 실습</td><td>PyQt 대신 브라우저 HMI 로 확장 — 여러 명이 동시에 봅니다</td></tr>
+            <tr><td class="k">Flow Chart · 예외 처리</td><td>3단계 FSM 순서도, 예외 6건(EXC-01~06) 정의와 처방</td></tr>
+            <tr><td class="k">동작 중 멈춤 해결</td><td>컨트롤러 BUSY·타임아웃·순응 해제 보장 가드</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="card">
+        <span class="cap">컨셉 — 왜 비전이 없어도 되는가</span>
+        <p>플런저 헤드의 정확한 높이를 <span class="hl">미리 알 필요가 없습니다.</span>
+          순응제어를 켠 채 천천히 하강하면 접촉하는 순간 힘이 올라가고, 그 지점을 변위 원점으로 삼으면 됩니다.</p>
+        <p>개체별 플런저 위치 편차를 <span class="acc">촉각이 실시간으로 흡수</span>하므로 위치 인식 장치가 불필요합니다.
+          카메라를 달지 않는 것이 이 프로젝트의 한계가 아니라 <span class="hl">출발점</span>입니다.</p>
+        <p class="note" style="margin-top:14px"><b>이름의 유래</b> — 눈을 감고 만져서 찾아낸다. 그래서 <b>BLIND TOUCH</b> 입니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 05 · 01-D 활용 장비 및 재료 ══════════════════════════ -->
+<section class="slide" data-sec="01 프로젝트 개요" data-label="01 장비">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">01</div>
+      <div class="stitle">
+        <div class="kdt">활용 장비 및 재료 · 개발 환경</div>
+        <h2>장비 · 재료 · 개발환경</h2>
+        <p>별도 로드셀도, 카메라도, 툴 체인저도 없습니다. 있는 것으로 셀을 완결시키는 것이 설계 조건이었습니다.</p>
+      </div>
+      <span class="stag">총 7만원 이하</span>
+    </div>
+
+    <div class="kit">
+      <div class="card">
+        <span class="cap">하드웨어</span>
+        <div class="spec"><span class="k">협동로봇</span><span class="v">Doosan M0609 · 6축 · 가반 6 kg</span></div>
+        <div class="spec"><span class="k">엔드이펙터</span><span class="v">OnRobot RG2 전동 그리퍼 (DO 2채널)</span></div>
+        <div class="spec"><span class="k">힘 센싱</span><span class="v">관절 토크센서 — 별도 로드셀 없음</span></div>
+        <div class="spec"><span class="k">컨트롤러</span><span class="v">DRCF · 192.168.1.100 (제어 연결 1개)</span></div>
+        <div class="spec"><span class="k">마스터 PC</span><span class="v">Ubuntu 24.04 · 로봇망 + tailnet</span></div>
+        <div class="spec"><span class="k">작업 스테이션</span><span class="v">검사 트레이 · 양품 버퍼 · 재활용 박스 · 폐기 박스</span></div>
+        <div class="spec"><span class="k">검사 대상</span><span class="v">일회용 시린지 10 mL (산업용 디스펜서 시린지)</span></div>
+
+        <span class="cap" style="margin-top:20px">소프트웨어</span>
+        <div class="spec"><span class="k">OS · 미들웨어</span><span class="v">Ubuntu 24.04 · ROS 2 Jazzy · colcon</span></div>
+        <div class="spec"><span class="k">로봇 패키지</span><span class="v">doosan-robot2 (DSR_ROBOT2 · DR_init) · RG2</span></div>
+        <div class="spec"><span class="k">검사 노드</span><span class="v">Python · rclpy · ament_python</span></div>
+        <div class="spec"><span class="k">백엔드</span><span class="v">FastAPI · uvicorn · WebSocket · SQLite</span></div>
+        <div class="spec"><span class="k">프론트엔드</span><span class="v">바닐라 JS + SVG (빌드 도구 없음)</span></div>
+        <div class="spec"><span class="k">실물 없는 개발</span><span class="v">DART Platform / DRCF 에뮬레이터 · 합성 곡선 모드</span></div>
+        <div class="spec"><span class="k">협업</span><span class="v">GitHub PR · git worktree · Tailscale + tmux</span></div>
+      </div>
+
+      <div>
+        <div class="card" style="margin-bottom:16px">
+          <span class="cap">재료비 산정</span>
+          <div class="scrollx"><table class="tbl">
+            <thead><tr><th>항목</th><th style="text-align:right">비용(원)</th></tr></thead>
+            <tbody>
+              <tr><td class="k">실험용 시린지 10 mL · 100개입</td><td class="mono" style="text-align:right">10,000–20,000</td></tr>
+              <tr><td class="k">배럴 고정 지그</td><td class="mono" style="text-align:right">10,000–30,000</td></tr>
+              <tr><td class="k">가압 팁 (그리퍼 병설)</td><td class="mono" style="text-align:right">≤ 5,000</td></tr>
+              <tr><td class="k">공급 트레이 · 분류 박스</td><td class="mono" style="text-align:right">10,000–20,000</td></tr>
+              <tr><td class="k">예비 소모품 (불량 모사용)</td><td class="mono" style="text-align:right">≤ 5,000</td></tr>
+              <tr><td class="k" style="color:var(--trace)">합계</td><td class="mono" style="text-align:right;color:var(--trace);font-weight:600">70,000 이하</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+        <div class="card">
+          <span class="cap">비용을 줄인 세 가지 판단</span>
+          <ul class="tight">
+            <li><span class="hl">로드셀을 사지 않는다</span> — 로봇의 관절 토크센서를 그대로 힘 센서로 씁니다.</li>
+            <li><span class="hl">불량 샘플을 사지 않는다</span> — 정상품을 알코올·이물·측면 가압으로 직접 가공합니다. 결함의 종류와 정도를 의도대로 제어할 수 있어 실험 설계가 오히려 유리합니다.</li>
+            <li><span class="hl">사전 검증은 볼펜으로</span> — 노크식 볼펜의 클릭 곡선으로 수집 파이프라인을 먼저 검증한 뒤 대상만 교체했습니다.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.arch{display:grid;grid-template-columns:1.25fr .75fr;gap:18px;align-items:start}
+@media (max-width:960px){.arch{grid-template-columns:1fr}}
+.layers{display:flex;flex-direction:column;gap:0}
+.layer{
+  width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;
+  padding:14px 16px;transition:all .2s;
+}
+.layer:hover{border-color:var(--sys)}
+.layer.on{border-color:var(--trace);background:var(--surface-2);box-shadow:0 0 0 1px var(--trace) inset}
+.layer .lh{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.layer .lnum{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--trace);letter-spacing:.12em}
+.layer h4{font-size:14.5px;font-weight:700}
+.layer .lnet{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-faint);margin-left:auto}
+.layer .lbody{margin-top:8px;display:flex;gap:6px;flex-wrap:wrap}
+.node{font-family:"IBM Plex Mono",monospace;font-size:10.5px;padding:3px 9px;border-radius:6px;background:var(--surface-2);border:1px solid var(--line-soft);color:var(--ink-dim)}
+.layer.on .node{border-color:color-mix(in srgb,var(--trace) 30%,var(--line-soft));color:var(--ink)}
+.cross{
+  display:flex;align-items:center;gap:10px;padding:7px 16px;
+  font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--sys);
+}
+.cross::before{content:"↓";color:var(--trace);font-size:13px}
+.cross span{color:var(--ink-faint)}
+.detail{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--trace);border-radius:12px;padding:18px;position:sticky;top:80px}
+.detail h4{font-size:15px;font-weight:700;margin-bottom:4px}
+.detail .why{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;color:var(--trace);text-transform:uppercase;margin-bottom:10px;display:block}
+.detail p{margin:0 0 10px;font-size:13px;color:var(--ink-dim);line-height:1.7}
+.detail p:last-child{margin-bottom:0}
+.detail .src{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-faint);border-top:1px solid var(--line-soft);padding-top:10px;margin-top:12px;display:block;word-break:break-all}
+</style>
+
+<!-- ══ 06 · 01-E 프로젝트 구조 ══════════════════════════════ -->
+<section class="slide" data-sec="01 프로젝트 개요" data-label="01 구조">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">01</div>
+      <div class="stitle">
+        <div class="kdt">프로젝트 구조 · 목적 · 구체적 실행 내역</div>
+        <h2>네 계층 — 화면이 로봇을 직접 휘두르지 않는다</h2>
+        <p>계층을 눌러보세요. 각 계층이 무엇을 맡고, <span class="hl">왜 그렇게 나눴는지</span>가 오른쪽에 나옵니다.</p>
+      </div>
+      <span class="stag">클릭 가능</span>
+    </div>
+
+    <div class="arch">
+      <div class="layers">
+        <button class="layer on" data-layer="0">
+          <span class="lh"><span class="lnum">계층 1</span><h4>사용자 · 웹</h4><span class="lnet">Tailscale tailnet</span></span>
+          <span class="lbody"><span class="node">브라우저 HMI</span><span class="node">FastAPI :8000</span><span class="node">WebSocket</span><span class="node">SQLite 이력</span><span class="node">tmux 슈퍼바이저</span></span>
+        </button>
+        <div class="cross">REST <code>/api/*</code> · WS <code>/ws/stream</code> <span>— 브라우저↔백엔드</span></div>
+        <button class="layer" data-layer="1">
+          <span class="lh"><span class="lnum">계층 2</span><h4>ROS 2 제어</h4><span class="lnet">마스터 PC · Jazzy</span></span>
+          <span class="lbody"><span class="node">ros_bridge</span><span class="node">inspection_node</span><span class="node">judgment_node</span><span class="node">process_manager</span><span class="node">force_logger</span></span>
+        </button>
+        <div class="cross">서비스 2개 · 토픽 3개 <span>— 계층을 건너는 것은 이게 전부</span></div>
+        <button class="layer" data-layer="2">
+          <span class="lh"><span class="lnum">계층 3</span><h4>로봇</h4><span class="lnet">유선 192.168.1.0/24</span></span>
+          <span class="lbody"><span class="node">dsr_controller2</span><span class="node">dsr_msgs2</span><span class="node">DRCF</span><span class="node">M0609 + RG2</span></span>
+        </button>
+        <div class="cross">MoveLine · MoveStop · SetDO ↔ rt_topic <span>— 제어 연결 1개만</span></div>
+        <button class="layer" data-layer="3">
+          <span class="lh"><span class="lnum">계층 4</span><h4>작업 셀</h4><span class="lnet">베이스 좌표계 mm</span></span>
+          <span class="lbody"><span class="node">검사 트레이</span><span class="node">양품 버퍼</span><span class="node">재활용 박스</span><span class="node">폐기 박스</span></span>
+        </button>
+      </div>
+
+      <div class="detail" id="archDetail"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 07 · 01-F 기대효과 ═══════════════════════════════════ -->
+<section class="slide" data-sec="01 프로젝트 개요" data-label="01 기대효과">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">01</div>
+      <div class="stitle">
+        <div class="kdt">활용방안 및 기대 효과</div>
+        <h2>기대 효용과 비즈니스 실무 활용성</h2>
+        <p>우선 확장처는 공장이 아니라 <span class="hl">좁은 현장</span>입니다. 대량 라인의 속도·경제성 제약이 적용되지 않는 쪽이 실제 미충족 수요입니다.</p>
+      </div>
+    </div>
+
+    <div class="grid g3" style="margin-bottom:18px">
+      <div class="card">
+        <span class="cap">기술적 효용</span>
+        <h3>힘제어의 전 주기</h3>
+        <p>순응제어와 힘제어를 부가 기능이 아니라 <span class="hl">시스템의 본체</span>로 다뤘습니다.
+          접촉점 탐색 → 강성 튜닝 → 등속 가압 → 힘 데이터 해석 → 판정까지 한 바퀴를 관통합니다.</p>
+      </div>
+      <div class="card">
+        <span class="cap">산업적 효용</span>
+        <h3>확정 시험 건수를 줄인다</h3>
+        <p>고가 시험기에 의존하던 샘플링 검사를 저비용 전수 스크리닝으로 보완합니다.
+          동일 원리가 <span class="hl">커넥터 삽입력 · 스냅핏 체결력 · 스프링 강성</span> 검사로 그대로 이식됩니다.</p>
+      </div>
+      <div class="card">
+        <span class="cap">사회적 효용</span>
+        <h3>손끝 감각을 수치로</h3>
+        <p>투약 정확도와 환자 통증에 직결되는 품질 항목의 검사 범위를 넓힙니다.
+          숙련공의 손끝 감각에 의존하던 판정을 <span class="hl">근거가 남는 숫자</span>로 표준화합니다.</p>
+      </div>
+    </div>
+
+    <div class="grid g2" style="align-items:start">
+      <div class="card" style="border-left:3px solid var(--trace)">
+        <span class="cap">우선 적용처 — 공장이 아니라 병원</span>
+        <h3>병원 약제부 무균조제 보조</h3>
+        <p>좁은 클린룸, 소량 다품종, 세포독성 약물 취급. 여기서 힘 곡선은 품질검사가 아니라
+          <span class="acc">조제 공정 무결성 검증</span>으로 쓰입니다.</p>
+        <p>플런저 활강 저항으로 <span class="hl">니들 막힘 · 약물 석출 · 공기 혼입</span>을,
+          격막 관통력으로 <span class="hl">고무 코어링</span>을 감지합니다.</p>
+        <p>1건당 수 분이 정상 작업 시간이라 속도 제약이 없고,
+          <span class="hl">조제 1건 = 환자 1명분</span>이라 전수가 애초에 기본 단위입니다 — 속도 지적이 성립하지 않는 현장입니다.</p>
+      </div>
+      <div class="card">
+        <span class="cap">확장 로드맵</span>
+        <div class="scrollx"><table class="tbl">
+          <thead><tr><th>단계</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><td class="k">단기</td><td>불량 유형 분류 — OK/NG 를 넘어 곡선 형태로 <span class="hl">결함 원인까지 추정</span>. 현재 5대 코드가 그 첫 구현입니다</td></tr>
+            <tr><td class="k">중기</td><td>연속 운전 — 트레이 자동 교체, 이력 데이터 축적으로 <span class="hl">로트 단위 품질 추이</span> 관리</td></tr>
+            <tr><td class="k">장기</td><td>대상 확대 — 커넥터 삽입력, 버클 체결력 등 동일 원리의 촉각 검사 항목으로 수평 전개</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note" style="margin-top:14px">
+          <b>이미 확보한 확장 기반</b> — 판정 임계값은 <code>config/inspection_params.yaml</code>,
+          스테이션 좌표는 <code>config/poses.yaml</code> 에 있습니다. 대상이 바뀌면
+          <b>코드가 아니라 YAML 두 개</b>를 고칩니다.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.member{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;display:flex;flex-direction:column;gap:11px}
+.member .top{display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+.member .nm{font-family:"Gothic A1",sans-serif;font-weight:900;font-size:20px;letter-spacing:-.02em}
+.member .id{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-faint)}
+.member .duties{display:flex;flex-direction:column;gap:7px}
+.duty{display:flex;gap:9px;align-items:flex-start;font-size:12.8px;color:var(--ink-dim);line-height:1.55}
+.duty::before{content:"";width:5px;height:5px;border-radius:1px;background:var(--trace);margin-top:7px;flex:none}
+.member .ev{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-faint);border-top:1px solid var(--line-soft);padding-top:9px;line-height:1.6}
+.lane{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:center;margin-top:6px}
+.lanebox{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:13px 15px}
+.lanebox h4{font-size:13px;font-weight:700;margin-bottom:5px}
+.lanebox p{margin:0;font-size:12px;color:var(--ink-dim);line-height:1.6}
+.joint{text-align:center;padding:10px 12px;border:1px dashed var(--trace);border-radius:10px;background:var(--trace-soft)}
+.joint .t{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--trace);letter-spacing:.05em}
+@media (max-width:820px){.lane{grid-template-columns:1fr}}
+</style>
+
+<!-- ══ 08 · 02 팀 구성 및 역할 ══════════════════════════════ -->
+<section class="slide" data-sec="02 팀 구성 및 역할" data-label="02 팀">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">02</div>
+      <div class="stitle">
+        <div class="kdt">K-Digital Training</div>
+        <h2>프로젝트 팀 구성 및 역할</h2>
+        <p>훈련생별로 <span class="hl">주도적으로 참여한 부분</span>을 중심으로 적었습니다. 근거는 커밋과 문서에 남아 있습니다.</p>
+      </div>
+      <span class="stag">B-2 · 4인</span>
+    </div>
+
+    <div class="grid g4" style="margin-bottom:20px">
+      <div class="member">
+        <div class="top"><span class="nm">이원호</span><span class="pill warn">팀장</span></div>
+        <div class="duties">
+          <div class="duty">웹 HMI 화면 설계 — 정보 계층, 조작 흐름</div>
+          <div class="duty">사용성 검증 — 처음 보는 사람 기준 1차 피드백 17건 제기</div>
+          <div class="duty">safety UI 수준·화면 분리 방향 논의 주도</div>
+        </div>
+        <span class="ev">5반 09180 · @TGS10218<br>근거: HMI_피드백(통합/세부) · docs/hmi-feedback.md</span>
+      </div>
+      <div class="member">
+        <div class="top"><span class="nm">한현준</span><span class="pill sys">검사 노드</span></div>
+        <div class="duties">
+          <div class="duty">검사 셀 3단계 FSM 노드 — 순응 가압·배출·보충 시퀀스</div>
+          <div class="duty">스테이션 좌표 티칭 · 팔레트 그리드 연산</div>
+          <div class="duty">판정 알고리즘 5대 코드 · 관리한계 수립</div>
+          <div class="duty">A* + LOS 스무딩 경로 생성, <code>moveb</code> 이송</div>
+        </div>
+        <span class="ev">2반 09037 · @barlide<br>근거: ws_cobot1/src/m0609_syringe_inspection/ 전량</span>
+      </div>
+      <div class="member">
+        <div class="top"><span class="nm">임재범</span><span class="pill">웹 · 통합</span></div>
+        <div class="duties">
+          <div class="duty">FastAPI 백엔드 · WebSocket 스트림 · SQLite 이력</div>
+          <div class="duty">운전 패널 — tmux 슈퍼바이저, 텔레옵, 긴급 정지</div>
+          <div class="duty">요구사항 정의서 · 추적표 · 브랜치 통합 · 코드 리뷰</div>
+        </div>
+        <span class="ev">2반 09025 · @jaebeom<br>근거: backend/ · frontend/ · docs/requirements.md</span>
+      </div>
+      <div class="member">
+        <div class="top"><span class="nm">박성은</span><span class="pill">기획 · 문서</span></div>
+        <div class="duties">
+          <div class="duty">주제 조사 및 대안 검토 — 시린지 선정 근거</div>
+          <div class="duty">제안서 v1 → v2, 리뷰 대응 및 적용범위 정의</div>
+          <div class="duty">구조도 3종(전체·인터페이스·순서도) 작도</div>
+          <div class="duty">원격 접속(Tailscale) 사용법 정리</div>
+        </div>
+        <span class="ev">3반 09089 · @pcpcsm2<br>근거: docs/촉각_품질검사_제안서_v2.html · 구조도 3종</span>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px">
+      <span class="cap">멘토</span>
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
+        <span style="font-family:'Gothic A1',sans-serif;font-weight:900;font-size:18px">강사님</span>
+        <span class="pill warn">발표 전 성함 기입</span>
+        <span style="font-size:13px;color:var(--ink-dim)">주제 선정 피드백 · 아키텍처 질의응답 (08/26 구조 피드백 자리에서 화면 분리 / 웹 제어 범위 / safety UI 수준 / virtual·real 분리 4건 질의)</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="cap">협업 방식 — 레인을 나누고 접점을 하나로</span>
+      <div class="lane">
+        <div class="lanebox">
+          <h4>노드 레인 · 한현준님</h4>
+          <p><code>ws_cobot1/src/m0609_syringe_inspection/</code><br>팔 동작, 좌표, 시나리오, 판정</p>
+        </div>
+        <div class="joint">
+          <div class="t">접점은 파일 하나</div>
+          <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--ink);margin-top:4px">node_contract.py</div>
+        </div>
+        <div class="lanebox">
+          <h4>웹 레인 · 임재범님 / 이원호님</h4>
+          <p><code>backend/</code> · <code>frontend/</code><br>화면, API, 이력, 운전 패널</p>
+        </div>
+      </div>
+      <p class="note" style="margin-top:14px">
+        <b>왜 접점을 하나로 묶었나</b> — 08/25 에 <code>syringe_inspection</code> 과 <code>m0609_syringe_inspection</code> 이
+        이름만 같고 내용이 다른 <code>metrics.py</code> 를 각각 갖고 있어서,
+        <b>같은 실린지에 화면과 노드가 다른 OK/NG 를 낼 수 있는 상태</b>였습니다. 실제로 겪고 나서 만든 규칙입니다.
+        지금은 웹이 이 파일 하나로만 노드 패키지를 읽고, 다른 웹 파일은 ROS 패키지를 직접 import 하지 않습니다.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+.phase2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:18px}
+@media (max-width:900px){.phase2{grid-template-columns:1fr}}
+.ph{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px}
+.ph.plan{border-top:3px solid var(--sys)}
+.ph.exec{border-top:3px solid var(--trace)}
+.ph h3{font-size:16px;font-weight:900;letter-spacing:-.02em;margin-bottom:3px}
+.ph .r{font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint);margin-bottom:12px;display:block}
+.gantt{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;overflow-x:auto}
+.gtable{width:100%;border-collapse:collapse;min-width:720px;font-size:12.5px}
+.gtable th{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.06em;color:var(--ink-faint);font-weight:500;padding:0 0 10px;text-align:center;border-bottom:1px solid var(--line)}
+.gtable th.lbl{text-align:left;width:150px;padding-left:2px}
+.gtable td{padding:5px 0;border-bottom:1px solid var(--line-soft);vertical-align:middle}
+.gtable td.lbl{font-size:12.5px;color:var(--ink);font-weight:600;padding-left:2px;white-space:nowrap}
+.gtable tr:last-child td{border-bottom:none}
+.gcell{height:20px;position:relative}
+.gbar{position:absolute;inset:3px 1px;border-radius:4px}
+.gbar.a{background:var(--sys-soft);border:1px solid color-mix(in srgb,var(--sys) 45%,transparent)}
+.gbar.b{background:var(--trace-soft);border:1px solid color-mix(in srgb,var(--trace) 55%,transparent)}
+.gbar.w{background:repeating-linear-gradient(45deg,transparent,transparent 4px,var(--line-soft) 4px,var(--line-soft) 8px)}
+.gmark{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:"IBM Plex Mono",monospace;font-size:9px;color:var(--trace)}
+</style>
+
+<!-- ══ 09 · 03 수행 절차 ════════════════════════════════════ -->
+<section class="slide" data-sec="03 수행 절차 및 방법" data-label="03 절차">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">03</div>
+      <div class="stitle">
+        <div class="kdt">K-Digital Training</div>
+        <h2>프로젝트 수행 절차 및 방법</h2>
+        <p>사전 기획과 수행·완료 두 과정으로 나누어 적었습니다. 기획 단계에서 도출된 주제와 아이디어를 기반으로 실제 수행한 기간과 활동입니다.</p>
+      </div>
+      <span class="stag">08/14 – 08/28</span>
+    </div>
+
+    <div class="phase2">
+      <div class="ph plan">
+        <h3>사전 기획</h3>
+        <span class="r">2026. 08. 14 (목) ~ 08. 20 (수) · 7일</span>
+        <ul class="tight">
+          <li><span class="hl">협업 환경 구축</span> — GitHub private 레포, 콜라보레이터 4인, 브랜치·PR 규칙, ROS 2 워크스페이스 2분할(<code>ws_dsr</code> / <code>ws_cobot1</code>)</li>
+          <li><span class="hl">주제 선정</span> — “비전·LLM 없이 힘제어가 본체인 주제” 조건으로 후보 4종 비교 → 일회용 시린지 활강력 검사 확정</li>
+          <li><span class="hl">제안서 v1.0 작성 및 리뷰 수령</span> — “양산 전수검사 적용 불가” 판정</li>
+          <li><span class="hl">리뷰 대응서 + 제안서 v2</span> — 적용범위를 확정 서술로 명시, 주장 범위 축소, 논쟁을 실험으로 전환</li>
+          <li><span class="hl">DRL → ROS 2 이식</span> — 펜던트 pick &amp; place 를 파이썬 노드로 옮겨 제어 경로를 먼저 확보</li>
+        </ul>
+        <p class="note" style="margin-top:14px"><b>산출</b> — 제안서 v2, 리뷰 대응 및 적용범위 정의서, <code>docs/requirements.md</code>(BR·SYS·FR·NFR·SAF·IF·ROS·HW·SW·COM·DB·OPS·MAINT 13계열)</p>
+      </div>
+      <div class="ph exec">
+        <h3>프로젝트 수행 및 완료</h3>
+        <span class="r">2026. 08. 20 (목) ~ 08. 28 (금) · 9일 (실작업 6일)</span>
+        <ul class="tight">
+          <li><span class="hl">힘 측정 능력 확정</span> — 기지 하중으로 실측해 Go/No-Go 판단. 최대 리스크였던 “센서 분해능 0.2 N 가정”을 먼저 깼습니다</li>
+          <li><span class="hl">곡선 획득 파이프라인</span> — 100 Hz 외력 수집, 영점(Tare), 30 N 제동, 토픽 스트리밍</li>
+          <li><span class="hl">판정 로직</span> — 3지표 산출 + 5대 코드 분기, 관리한계를 YAML 로 분리</li>
+          <li><span class="hl">셀 완결</span> — 다원화 배출(재활용/폐기)과 양품 자동 보충까지 3단계 FSM</li>
+          <li><span class="hl">관제 웹</span> — 실시간 곡선·판정·이력·운전 패널·텔레옵</li>
+          <li><span class="hl">검증</span> — 전체 코드 리뷰 114건 → 검증 통과 100건, 🔴 10건 전량 처리. HMI 피드백 17건 분류·반영</li>
+        </ul>
+        <p class="note" style="margin-top:14px"><b>기능 동결</b> — 08/26 18시 이후 새 기능을 추가하지 않고 리허설·정리에만 씁니다.</p>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="cap">구분별 기간 · 활동 · 비고</span>
+      <div class="scrollx"><table class="tbl">
+        <thead><tr><th>구분</th><th>기간</th><th>활동</th><th>비고</th></tr></thead>
+        <tbody>
+          <tr><td class="k">사전 기획</td><td class="mono">08/14(목) ~ 08/20(수)</td><td>협업 환경 구축 · 주제 선정 · 제안서 v1 → v2 · 리뷰 대응</td><td>아이디어 선정, 적용범위 확정</td></tr>
+          <tr><td class="k">요구사항 · 설계</td><td class="mono">08/19(화) ~ 08/21(목)</td><td>요구사항 정의서 · 추적표 작성 · 시스템 4계층 설계 · DRL 이식</td><td>요구사항 ID ↔ 함수 ↔ 테스트 연결</td></tr>
+          <tr><td class="k">데이터 획득</td><td class="mono">08/20(목) ~ 08/22(금)</td><td>힘 측정 능력 실측 · 100 Hz 수집 파이프라인 · 영점·제동 로직</td><td>Go/No-Go 통과, 로드셀 병설 불필요</td></tr>
+          <tr><td class="k">모션 · 좌표</td><td class="mono">08/21(목) ~ 08/25(월)</td><td>스테이션 4곳 티칭 · 팔레트 그리드 연산 · 순응 가압 · A*+LOS 경로</td><td>08/21 실기 사고 → 회귀 테스트로 되먹임</td></tr>
+          <tr><td class="k">판정 로직</td><td class="mono">08/22(금) ~ 08/25(월)</td><td>3지표 추출 · 5대 코드 분기 · 관리한계 YAML 분리 · 판정 단일화</td><td>노드·화면이 같은 함수를 부르도록 통일</td></tr>
+          <tr><td class="k">관제 웹 (HMI)</td><td class="mono">08/20(목) ~ 08/26(수)</td><td>FastAPI + WebSocket · 운전 패널 · 이력 · 텔레옵 · 히스토리 화면</td><td>합성 곡선 모드로 로봇 없이 개발</td></tr>
+          <tr><td class="k">검증 · 정리</td><td class="mono">08/22(금) ~ 08/26(수)</td><td>전체 코드 리뷰 · 🔴 10건 처리 · HMI 피드백 반영 · 구조도 3종</td><td>08/26 아키텍처 피드백 자리</td></tr>
+          <tr><td class="k">리허설 · 발표</td><td class="mono">08/27(목) ~ 08/28(금)</td><td>실기 리허설 · 백업 시연 경로 점검 · 결과보고서</td><td>기능 동결 후 구간</td></tr>
+          <tr style="background:var(--surface-2)"><td class="k" style="color:var(--trace)">총 개발기간</td><td class="mono" style="color:var(--trace)">08/14(목) ~ 08/28(금)</td><td colspan="2"><span class="hl">총 3주 · 실작업 약 9일 · 커밋 231건</span></td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 10 · 03-B 일정 · 방법 ════════════════════════════════ -->
+<section class="slide" data-sec="03 수행 절차 및 방법" data-label="03 일정">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">03</div>
+      <div class="stitle">
+        <div class="kdt">수행 일정 및 진행 방법</div>
+        <h2>일정과, 그 일정을 지키게 만든 규칙</h2>
+        <p>회색 빗금은 주말입니다. 로봇을 못 쓰는 날에는 로봇 없이 되는 것(판정 로직·문서·화면)만 배치했습니다.</p>
+      </div>
+    </div>
+
+    <div class="gantt" style="margin-bottom:18px">
+      <table class="gtable">
+        <thead><tr>
+          <th class="lbl">구간</th>
+          <th>08/14~19</th><th>08/20 목</th><th>08/21 금</th><th>08/22 토</th><th>08/23 일</th>
+          <th>08/24 월</th><th>08/25 화</th><th>08/26 수</th><th>08/27 목</th><th>08/28 금</th>
+        </tr></thead>
+        <tbody>
+          <tr><td class="lbl">사전 기획 · 제안서</td>
+            <td class="gcell"><span class="gbar a"></span></td><td class="gcell"><span class="gbar a"></span></td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td><td class="gcell"></td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td><td class="gcell"></td></tr>
+          <tr><td class="lbl">요구사항 · 설계</td>
+            <td class="gcell"><span class="gbar a"></span></td><td class="gcell"><span class="gbar a"></span></td>
+            <td class="gcell"><span class="gbar a"></span></td><td class="gcell"></td><td class="gcell"></td><td class="gcell"></td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td><td class="gcell"></td></tr>
+          <tr><td class="lbl">힘 측정 능력 확정</td>
+            <td class="gcell"></td><td class="gcell"><span class="gbar b"></span></td>
+            <td class="gcell"><span class="gbar b"></span><span class="gmark">Go</span></td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td><td class="gcell"></td></tr>
+          <tr><td class="lbl">모션 · 좌표 · 경로</td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"><span class="gbar b"></span></td>
+            <td class="gcell"><span class="gbar w"></span></td><td class="gcell"><span class="gbar w"></span></td>
+            <td class="gcell"><span class="gbar b"></span></td><td class="gcell"><span class="gbar b"></span></td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td></tr>
+          <tr><td class="lbl">판정 로직 · 관리한계</td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td>
+            <td class="gcell"><span class="gbar b"></span></td><td class="gcell"><span class="gbar w"></span></td>
+            <td class="gcell"><span class="gbar b"></span></td><td class="gcell"><span class="gbar b"></span></td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td></tr>
+          <tr><td class="lbl">관제 웹 (HMI)</td>
+            <td class="gcell"></td><td class="gcell"><span class="gbar b"></span></td><td class="gcell"><span class="gbar b"></span></td>
+            <td class="gcell"><span class="gbar b"></span></td><td class="gcell"><span class="gbar b"></span></td>
+            <td class="gcell"><span class="gbar b"></span></td><td class="gcell"><span class="gbar b"></span></td>
+            <td class="gcell"><span class="gbar b"></span></td><td class="gcell"></td><td class="gcell"></td></tr>
+          <tr><td class="lbl">검증 · 리뷰 · 정리</td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td>
+            <td class="gcell"><span class="gbar a"></span></td><td class="gcell"><span class="gbar a"></span></td>
+            <td class="gcell"><span class="gbar a"></span></td><td class="gcell"><span class="gbar a"></span></td>
+            <td class="gcell"><span class="gbar a"></span><span class="gmark">동결</span></td><td class="gcell"></td><td class="gcell"></td></tr>
+          <tr><td class="lbl">리허설 · 최종 발표</td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td><td class="gcell"></td><td class="gcell"></td>
+            <td class="gcell"></td><td class="gcell"></td><td class="gcell"></td>
+            <td class="gcell"><span class="gbar b"></span></td><td class="gcell"><span class="gbar b"></span><span class="gmark">발표</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid g3">
+      <div class="card">
+        <span class="cap">방법 1 · 요구사항을 ID 로 묶는다</span>
+        <h3>요구사항 → 코드 → 테스트 한 줄</h3>
+        <p>요구사항 ID(<code>FR-09</code>, <code>SAF-02</code> …)를 커밋 메시지에 넣습니다.
+          문서를 갱신하지 않아도 <code>git log --grep=FR-09</code> 로 근거를 찾을 수 있습니다.
+          <span class="hl">ID 는 재사용하지 않습니다</span> — 없어지면 번호를 당기지 않고 상태를 ‘폐기’로 바꿉니다.</p>
+      </div>
+      <div class="card">
+        <span class="cap">방법 2 · 레인과 워크트리</span>
+        <h3>한 폴더를 둘이 쓰지 않는다</h3>
+        <p>한 PC 에서 세션을 여러 개 돌릴 때는 <code>git worktree</code> 를 씁니다.
+          폴더 하나를 둘이 쓰면 한쪽의 <code>git switch</code> 가 다른 쪽 발밑을 바꿉니다 —
+          <span class="hl">하루에 네 번</span> 겪고 나서 규칙으로 만들었습니다.</p>
+      </div>
+      <div class="card">
+        <span class="cap">방법 3 · 겪은 것만 규칙으로</span>
+        <h3><code>CLAUDE.md</code> — 매 세션 읽히는 금지 목록</h3>
+        <p>“패키지를 통째로 복사하지 않는다”, “<code>judgment.py</code> 에 <code>rclpy</code> 를 import 하지 않는다”,
+          “마스터 PC 에서 feature 브랜치를 체크아웃하지 않는다”.
+          <span class="hl">전부 실제로 한 번씩 사고가 난 뒤에 적힌 것</span>이고, 회귀 테스트가 막고 있습니다.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.res{margin-left:auto;flex:none;font-family:"IBM Plex Mono",monospace;font-size:10.5px;letter-spacing:.06em;color:var(--sys);border:1px solid var(--sys);border-radius:999px;padding:4px 12px;align-self:center;background:var(--sys-soft)}
+.pipe{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;align-items:stretch;margin-bottom:18px}
+.pnode{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:14px 15px;position:relative;z-index:1}
+.pnode + .parrow{align-self:center}
+.parrow{display:flex;align-items:center;justify-content:center;color:var(--trace);font-size:15px;padding:0 2px}
+.pnode .t{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.1em;color:var(--trace);text-transform:uppercase}
+.pnode h4{font-size:13.5px;font-weight:700;margin:6px 0 6px}
+.pnode p{margin:0;font-size:12px;color:var(--ink-dim);line-height:1.6}
+@media (max-width:1000px){.pipe{grid-template-columns:1fr}.parrow{transform:rotate(90deg);padding:4px 0}}
+.gotcha{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;border-left:3px solid var(--bad)}
+.gotcha h4{font-size:13.5px;font-weight:700;color:var(--bad);margin-bottom:7px}
+.gotcha p{margin:0;font-size:13px;color:var(--ink-dim);line-height:1.7}
+</style>
+
+<!-- ══ 11 · 04-① 곡선 획득 ═════════════════════════════════ -->
+<section class="slide" data-sec="04 프로젝트 수행 경과" data-label="04 ① 데이터">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">04</div>
+      <div class="stitle">
+        <div class="kdt">프로젝트 수행 경과</div>
+        <h2>① 데이터 획득 및 전처리</h2>
+        <p>학습 데이터셋이 없는 프로젝트입니다. 대신 <span class="hl">로봇이 직접 만든 힘–변위 곡선</span>이 데이터이고,
+          전처리는 “무엇을 힘으로 볼 것인가”를 정하는 일이었습니다.</p>
+      </div>
+      <span class="res">결과 제시 ①</span>
+    </div>
+
+    <div class="pipe">
+      <div class="pnode"><span class="t">Source</span><h4>관절 토크센서</h4><p>별도 로드셀 없음. 컨트롤러가 <code>GetToolForce</code> 로 툴 기준 6축 외력을 돌려줍니다.</p></div>
+      <div class="parrow">→</div>
+      <div class="pnode"><span class="t">Zeroing</span><h4>영점(Tare)</h4><p>하강 직전 Fz₀ 를 잡고 이후 전부 <code>|ΔFz|</code> 로 봅니다. 그리퍼 자중·툴 무게가 상쇄됩니다.</p></div>
+      <div class="parrow">→</div>
+      <div class="pnode"><span class="t">Sampling</span><h4>100 Hz 패킹</h4><p>0.01초마다 <code>[t, disp, force]</code>. 변위는 <code>t × 20 mm/s</code> 로 환산합니다.</p></div>
+      <div class="parrow">→</div>
+      <div class="pnode"><span class="t">Guard</span><h4>0.3초 블라인드</h4><p>하강 시작 직후에는 관성으로 ΔFz 가 튑니다. 그 구간은 제동 판단에서 뺍니다.</p></div>
+      <div class="parrow">→</div>
+      <div class="pnode"><span class="t">Windowing</span><h4>구간 분할</h4><p>변위 기준으로 <span class="hl">0.2–4.0 mm</span>(초기)와 <span class="hl">4.0–18.0 mm</span>(등속)를 잘라 지표를 뽑습니다.</p></div>
+    </div>
+
+    <div class="grid g2" style="align-items:start;margin-bottom:18px">
+      <div class="card">
+        <span class="cap">수집 사양</span>
+        <div class="spec"><span class="k">샘플링 주기</span><span class="v mono">100 Hz (0.01 s)</span></div>
+        <div class="spec"><span class="k">가압 속도</span><span class="v mono">20 mm/s (등속)</span></div>
+        <div class="spec"><span class="k">하강 스트로크</span><span class="v mono">−127.69 mm (상대)</span></div>
+        <div class="spec"><span class="k">순응 강성 (탐색)</span><span class="v mono">[500, 500, 500, 200, 200, 200]</span></div>
+        <div class="spec"><span class="k">제동 임계치</span><span class="v mono">|ΔFz| ≥ 30.0 N</span></div>
+        <div class="spec"><span class="k">하강 타임아웃</span><span class="v mono">15 s</span></div>
+        <div class="spec"><span class="k">한 건당 샘플 수</span><span class="v mono">약 2,000점</span></div>
+        <div class="spec"><span class="k">전송 형식</span><span class="v mono">Float32MultiArray · JSON(String)</span></div>
+        <p class="note" style="margin-top:14px">
+          <b>커스텀 메시지를 만들지 않았습니다</b> — <code>ament_python</code> 패키지에서 <code>.msg</code> 를 쓰려면
+          별도 인터페이스 패키지와 <code>rosidl</code> 빌드가 필요합니다. 대신 필드 순서와 이름을
+          <code>contract.py</code> <b>한 곳에만</b> 두고 노드·백엔드·프론트·CSV 가 전부 그것을 import 합니다.
+        </p>
+      </div>
+
+      <div style="display:flex;flex-direction:column;gap:14px">
+        <div class="gotcha">
+          <h4>겪은 것 1 · 하강 관성에 의한 거짓 제동</h4>
+          <p>하강이 시작되는 순간 <code>|ΔFz|</code> 가 튀어 아직 아무것도 닿지 않았는데 30 N 제동이 걸렸습니다.
+            <span class="hl">시작 0.3초는 제동 판단을 하지 않도록</span> 블라인드를 뒀습니다. 대신 그 구간에도 샘플은 그대로 기록합니다 — 곡선에서 빼면 원점이 흔들립니다.</p>
+        </div>
+        <div class="gotcha">
+          <h4>겪은 것 2 · <code>rt_topic</code> 은 짐작하면 틀린다</h4>
+          <p><code>/rt_topic/…</code> 은 절대 이름이라 네임스페이스가 붙지 않고, 타입도 예상과 달랐습니다.
+            짐작으로 구독하면 <span class="hl">에러 없이 곡선만 안 옵니다.</span> 세션 점검 스크립트로 실제 이름·타입을 확인한 뒤에 붙였습니다.</p>
+        </div>
+        <div class="gotcha">
+          <h4>겪은 것 3 · DSR 서비스 호출에는 타임아웃이 없다</h4>
+          <p>컨트롤러가 침묵하면 호출 스레드가 <span class="hl">영원히 멈춥니다.</span>
+            그래서 검사 모션은 <code>inspection_node</code> 만 하고, 백엔드는 토픽을 듣고 서비스를 부를 뿐입니다.
+            브리지 쪽 호출에는 응답 상한을 뒀습니다.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="cap">불량 유형과 곡선 형태 — 정상품을 가공해 만든 4종</span>
+      <div class="scrollx"><table class="tbl">
+        <thead><tr><th>불량 유형</th><th>모사 방법</th><th>곡선 특징</th><th>반응 지표</th></tr></thead>
+        <tbody>
+          <tr><td class="k">실리콘 코팅 부족</td><td>알코올로 내부 윤활 제거</td><td>전 구간이 위로 이동</td><td class="mono">① ② 동시 상승</td></tr>
+          <tr><td class="k">가스켓 이물</td><td>미세 이물(실밥, 분진) 부착</td><td>평균은 정상, 특정 지점에서 스파이크</td><td class="mono">③ 변동폭만 증가</td></tr>
+          <tr><td class="k">배럴 변형</td><td>배럴 측면 가압으로 진원도 이탈</td><td>중간 구간 완만한 융기 후 복귀</td><td class="mono">③ 구간 편차 증가</td></tr>
+          <tr><td class="k">플런저 편심</td><td>사선 삽입 이력 부여</td><td>초기 피크 이후 불규칙</td><td class="mono">① ③ 복합 반응</td></tr>
+        </tbody>
+      </table></div>
+      <p class="note" style="margin-top:14px">
+        <b>불량 샘플을 사지 않은 이유</b> — 결함의 <b>종류와 정도를 의도대로 제어</b>할 수 있어 실험 설계가 오히려 유리합니다.
+        “어느 정도 결함부터 잡히는가” 자체가 측정 대상이 됩니다.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+.sim{display:grid;grid-template-columns:1.5fr 1fr;gap:16px;align-items:start}
+@media (max-width:1040px){.sim{grid-template-columns:1fr}}
+.simbox{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{
+  font-family:"IBM Plex Mono",monospace;font-size:11px;letter-spacing:.02em;
+  padding:6px 12px;border-radius:999px;border:1px solid var(--line);
+  background:transparent;color:var(--ink-dim);cursor:pointer;transition:all .18s;
+}
+.chip:hover{color:var(--ink);border-color:var(--ink-faint)}
+.chip.on{background:var(--trace);border-color:var(--trace);color:var(--on-trace);font-weight:600}
+#plot{width:100%;height:auto;display:block}
+.plotwrap{overflow-x:auto}
+.sliders{margin-top:14px;display:flex;flex-direction:column;gap:11px}
+.sl{display:grid;grid-template-columns:104px 1fr 64px;gap:11px;align-items:center}
+.sl label{font-size:12px;color:var(--ink-dim)}
+.sl output{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--trace);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{
+  -webkit-appearance:none;appearance:none;width:100%;height:3px;border-radius:2px;
+  background:var(--line);outline:none;cursor:pointer;
+}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;border-radius:50%;background:var(--trace);border:2px solid var(--surface);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:15px;height:15px;border-radius:50%;background:var(--trace);border:2px solid var(--surface);cursor:pointer}
+.readout{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.ro{background:var(--surface-2);border:1px solid var(--line-soft);border-radius:9px;padding:10px 11px}
+.ro .k{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.08em;color:var(--ink-faint);text-transform:uppercase;display:block}
+.ro .v{font-family:"IBM Plex Mono",monospace;font-size:19px;font-weight:600;line-height:1.25;margin-top:3px;font-variant-numeric:tabular-nums}
+.ro .lim{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--ink-faint);margin-top:2px;display:block}
+.ro.bad{border-color:color-mix(in srgb,var(--bad) 55%,transparent);background:var(--bad-soft)}
+.ro.bad .v{color:var(--bad)}
+.ladder{display:flex;flex-direction:column;gap:5px}
+.rule{
+  display:grid;grid-template-columns:20px 1fr auto;gap:9px;align-items:center;
+  padding:8px 10px;border-radius:8px;border:1px solid var(--line-soft);
+  background:var(--surface-2);font-size:12px;transition:all .2s;
+}
+.rule .rn{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-faint)}
+.rule .rc{font-family:"IBM Plex Mono",monospace;font-size:10.5px;color:var(--ink-dim);line-height:1.45}
+.rule .rs{font-family:"IBM Plex Mono",monospace;font-size:9.5px;letter-spacing:.06em;color:var(--ink-faint);white-space:nowrap}
+.rule.pass{border-color:color-mix(in srgb,var(--ok) 30%,var(--line-soft))}
+.rule.pass .rs{color:var(--ok)}
+.rule.fire{border-color:var(--bad);background:var(--bad-soft);box-shadow:0 0 0 1px var(--bad) inset}
+.rule.fire .rc{color:var(--ink)}
+.rule.fire .rs{color:var(--bad);font-weight:600}
+.rule.skip{opacity:.4}
+.verdict{border-radius:12px;padding:16px;margin-bottom:14px;border:1px solid var(--line);background:var(--surface-2);transition:all .25s}
+.verdict .code{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase}
+.verdict .name{font-family:"Gothic A1",sans-serif;font-weight:900;font-size:25px;letter-spacing:-.025em;line-height:1.15;margin:5px 0 6px}
+.verdict .msg{font-family:"IBM Plex Mono",monospace;font-size:11px;line-height:1.6;color:var(--ink-dim)}
+.verdict .dest{font-family:"IBM Plex Mono",monospace;font-size:10.5px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line-soft);color:var(--ink-dim)}
+.verdict.v-ok{border-color:var(--ok);background:var(--ok-soft)} .verdict.v-ok .code,.verdict.v-ok .name{color:var(--ok)}
+.verdict.v-rec{border-color:var(--warn);background:var(--warn-soft)} .verdict.v-rec .code,.verdict.v-rec .name{color:var(--warn)}
+.verdict.v-dis{border-color:var(--bad);background:var(--bad-soft)} .verdict.v-dis .code,.verdict.v-dis .name{color:var(--bad)}
+.simfoot{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-faint);margin-top:12px;line-height:1.7}
+</style>
+
+<!-- ══ 12 · 04-② 판정 지표 · 시뮬레이터 ════════════════════ -->
+<section class="slide" data-sec="04 프로젝트 수행 경과" data-label="04 ② 지표">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">04</div>
+      <div class="stitle">
+        <div class="kdt">프로젝트 수행 경과</div>
+        <h2>② 판정 지표 — 직접 눌러보기</h2>
+        <p>아래는 그림이 아닙니다. 실제 <code>metrics.py</code> 의 구간 추출과 <code>judgment.py</code> 의 5단 규칙을
+          <span class="hl">그대로 화면에 이식</span>했습니다. 곡선을 바꾸면 판정이 눈앞에서 뒤집힙니다.</p>
+      </div>
+      <span class="res">결과 제시 ②</span>
+    </div>
+
+    <div class="chips" id="chips">
+      <button class="chip on" data-sp="ok">양품</button>
+      <button class="chip" data-sp="coating">실리콘 코팅 부족</button>
+      <button class="chip" data-sp="peak">정지마찰 피크 이상</button>
+      <button class="chip" data-sp="foreign">내부 이물질 · 조기 정지</button>
+      <button class="chip" data-sp="damage">배럴 크랙 · 과하중</button>
+      <button class="chip" data-sp="manual">직접 조작</button>
+    </div>
+
+    <div class="sim">
+      <div class="simbox">
+        <div class="plotwrap">
+          <svg id="plot" viewBox="0 0 760 400" role="img" aria-label="힘-변위 곡선과 판정 구간"></svg>
+        </div>
+        <div class="sliders" id="sliders"></div>
+        <p class="simfoot" id="simfoot"></p>
+      </div>
+
+      <div>
+        <div class="verdict" id="verdict">
+          <span class="code">CODE 0</span>
+          <div class="name">양품</div>
+          <div class="msg">전 구간 정상 (양품)</div>
+          <div class="dest">→ 검사 트레이 유지</div>
+        </div>
+
+        <div class="readout" id="readout"></div>
+
+        <span class="cap">판정 규칙 — 위에서부터, 먼저 걸리는 것이 이깁니다</span>
+        <div class="ladder" id="ladder"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.codes{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:18px}
+@media (max-width:1000px){.codes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:620px){.codes{grid-template-columns:1fr}}
+.cd{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px;border-top:3px solid var(--line)}
+.cd.c0{border-top-color:var(--ok)} .cd.c1,.cd.c2{border-top-color:var(--warn)} .cd.c3,.cd.c4{border-top-color:var(--bad)}
+.cd .n{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.12em;color:var(--ink-faint)}
+.cd h4{font-size:14px;font-weight:700;margin:5px 0 7px;letter-spacing:-.01em}
+.cd.c0 h4{color:var(--ok)} .cd.c1 h4,.cd.c2 h4{color:var(--warn)} .cd.c3 h4,.cd.c4 h4{color:var(--bad)}
+.cd p{margin:0;font-size:12px;color:var(--ink-dim);line-height:1.6}
+.cd .dst{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-faint);margin-top:9px;padding-top:9px;border-top:1px solid var(--line-soft);display:block}
+</style>
+
+<!-- ══ 13 · 04-③ 판정 로직 ═════════════════════════════════ -->
+<section class="slide" data-sec="04 프로젝트 수행 경과" data-label="04 ③ 판정">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">04</div>
+      <div class="stitle">
+        <div class="kdt">프로젝트 수행 경과</div>
+        <h2>③ 판정 로직 선정 및 분석</h2>
+        <p>OK / NG 2분류가 아니라 <span class="hl">5대 코드</span>입니다. 불량의 <span class="hl">원인이 곡선에 다르게 나타나므로</span>,
+          그 차이를 배출 목적지까지 이어붙였습니다.</p>
+      </div>
+      <span class="res">결과 제시 ③</span>
+    </div>
+
+    <div class="codes">
+      <div class="cd c0"><span class="n">CODE 0</span><h4>양품</h4><p>전 구간 정상 마찰력, 정상 바닥 도달</p><span class="dst">→ 검사 트레이 유지</span></div>
+      <div class="cd c1"><span class="n">CODE 1</span><h4>재활용 · 코팅</h4><p>실리콘 코팅 부족/불균일 — 활강 저항 또는 리플 불량</p><span class="dst">→ 재활용 박스</span></div>
+      <div class="cd c2"><span class="n">CODE 2</span><h4>재활용 · 피크</h4><p>초기 정지마찰(Break-loose) 피크 이상 — 고착 또는 과이완</p><span class="dst">→ 재활용 박스</span></div>
+      <div class="cd c3"><span class="n">CODE 3</span><h4>폐기 · 이물</h4><p>내부 이물질 혼입 — 중간에서 조기 정지</p><span class="dst">→ 폐기 박스</span></div>
+      <div class="cd c4"><span class="n">CODE 4</span><h4>폐기 · 파손</h4><p>배럴 크랙/변형 또는 위험 과하중</p><span class="dst">→ 폐기 박스</span></div>
+    </div>
+
+    <div class="grid g2" style="align-items:start;margin-bottom:18px">
+      <div class="card">
+        <span class="cap">왜 학습 모델을 쓰지 않았나</span>
+        <h3>세 지표가 전부 스칼라이기 때문</h3>
+        <p>Break-loose · Glide · Ripple 은 모두 <span class="hl">숫자 하나</span>입니다.
+          정상 샘플의 분포에서 관리한계를 잡으면 그대로 판정 기준이 됩니다. 통계적 공정관리(SPC)의 표준적 접근이고,
+          학습 모델이 개입할 여지가 없습니다.</p>
+        <p><span class="acc">단순함이 오히려 요건입니다.</span> 품질 문서로 인정받으려면
+          “왜 이게 불량인가”를 <span class="hl">수치와 임계값으로 설명</span>할 수 있어야 합니다.
+          모델이 그렇다고 했다는 답은 품질 기록이 되지 못합니다.</p>
+        <p class="note" style="margin-top:14px">
+          <b>과제 조건과도 맞습니다</b> — 비전·LLM 미사용이 제약이 아니라, 이 문제에서는 애초에 필요가 없습니다.
+        </p>
+      </div>
+      <div class="card">
+        <span class="cap">관리한계 (Specification Limits)</span>
+        <div class="scrollx"><table class="tbl">
+          <thead><tr><th>파라미터</th><th>값</th><th>의미</th></tr></thead>
+          <tbody>
+            <tr><td class="k">force_damage_limit</td><td class="mono">32.0 N</td><td>배럴 파손 · 위험 과하중 한계</td></tr>
+            <tr><td class="k">z_bottom_threshold</td><td class="mono">−125.0 mm</td><td>정상 바닥 도달 높이</td></tr>
+            <tr><td class="k">break_loose_min / max</td><td class="mono">1.5 / 8.5 N</td><td>정지마찰 피크 허용 범위</td></tr>
+            <tr><td class="k">glide_mean_min / max</td><td class="mono">1.0 / 5.0 N</td><td>등속 활강력 허용 범위</td></tr>
+            <tr><td class="k">ripple_pp_max</td><td class="mono">2.0 N</td><td>활강 구간 변동폭 상한</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note" style="margin-top:14px">
+          값은 전부 <code>config/inspection_params.yaml</code> 에 있습니다.
+          <b>코드에 박지 않은 이유</b> — 대상이 바뀌면 고치는 것이 값 하나여야 하고,
+          발표장에서 값을 바꾸는 데 재빌드가 필요하면 못 바꿉니다.
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="cap">설계 원칙 — 판정이 두 벌이 되지 않게</span>
+      <div class="grid g3" style="gap:14px">
+        <div>
+          <h3 style="font-size:14px;margin-bottom:7px">1. 판정에 ROS 를 붙이지 않는다</h3>
+          <p style="margin:0;font-size:12.5px;color:var(--ink-dim);line-height:1.7">
+            <code>judgment.py</code> 는 <code>rclpy</code> 를 import 하지 않습니다.
+            붙이면 ROS 를 소싱하지 않은 환경 — 웹의 합성 모드와 CI — 에서 <span class="hl">판정을 아예 못 부릅니다.</span>
+            노드 코드는 <code>judgment_node.py</code> 에 따로 있고, 회귀 테스트가 이 경계를 막고 있습니다.</p>
+        </div>
+        <div>
+          <h3 style="font-size:14px;margin-bottom:7px">2. 화면과 노드가 같은 함수를 부른다</h3>
+          <p style="margin:0;font-size:12.5px;color:var(--ink-dim);line-height:1.7">
+            백엔드는 <code>node_contract.py</code> 하나로만 검사 패키지를 읽고, 거기서
+            <code>evaluate_inspection</code> 을 그대로 씁니다.
+            <span class="hl">여기 로직을 고치면 양쪽이 같이 바뀝니다</span> — 그게 의도입니다.</p>
+        </div>
+        <div>
+          <h3 style="font-size:14px;margin-bottom:7px">3. 규칙 순서가 곧 우선순위</h3>
+          <p style="margin:0;font-size:12.5px;color:var(--ink-dim);line-height:1.7">
+            과하중(안전)이 1번, 조기 정지가 2번입니다.
+            조기 정지한 곡선은 등속 구간이 잘려 지표가 오염되므로,
+            <span class="hl">지표를 보기 전에 먼저 걸러야</span> 엉뚱한 원인이 붙지 않습니다.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.phbtns{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:16px}
+.fsm{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;align-items:start}
+@media (max-width:960px){.fsm{grid-template-columns:1fr}}
+.cellmap{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px}
+.station{margin-bottom:16px}
+.station:last-child{margin-bottom:0}
+.station .sh{display:flex;align-items:baseline;gap:9px;margin-bottom:8px}
+.station .sh h4{font-size:12.5px;font-weight:700}
+.station .sh span{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-faint)}
+.slots{display:flex;gap:6px;flex-wrap:wrap}
+.slot{
+  width:34px;height:34px;border-radius:7px;border:1px solid var(--line);
+  background:var(--surface-2);display:flex;align-items:center;justify-content:center;
+  font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--ink-faint);
+  transition:all .35s cubic-bezier(.2,.7,.3,1);
+}
+.slot.ok{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.slot.rec{border-color:var(--warn);background:var(--warn-soft);color:var(--warn)}
+.slot.dis{border-color:var(--bad);background:var(--bad-soft);color:var(--bad)}
+.slot.empty{border-style:dashed;opacity:.45}
+.slot.fresh{border-color:var(--sys);background:var(--sys-soft);color:var(--sys)}
+.boxes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.bx{border:1px dashed var(--line);border-radius:10px;padding:11px;text-align:center}
+.bx .t{font-family:"IBM Plex Mono",monospace;font-size:9.5px;color:var(--ink-faint);letter-spacing:.08em}
+.bx .c{font-family:"Gothic A1",sans-serif;font-weight:900;font-size:22px;margin-top:4px;line-height:1}
+.bx.rec{border-color:var(--warn)} .bx.rec .c{color:var(--warn)}
+.bx.dis{border-color:var(--bad)} .bx.dis .c{color:var(--bad)}
+.fsmdesc{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--trace);border-radius:12px;padding:18px}
+.fsmdesc h3{font-size:16px;font-weight:900;letter-spacing:-.02em;margin-bottom:4px}
+.fsmdesc .st{font-family:"IBM Plex Mono",monospace;font-size:10px;color:var(--trace);letter-spacing:.1em;text-transform:uppercase;margin-bottom:12px;display:block}
+</style>
+
+<!-- ══ 14 · 04-④ 공정 FSM ══════════════════════════════════ -->
+<section class="slide" data-sec="04 프로젝트 수행 경과" data-label="04 ④ 공정">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">04</div>
+      <div class="stitle">
+        <div class="kdt">프로젝트 수행 경과</div>
+        <h2>④ 3단계 공정 — 검사에서 끝나지 않는다</h2>
+        <p>단계를 눌러보세요. 트레이 상태가 그 단계 <span class="hl">직후</span>로 바뀝니다.
+          검사만 하는 셀이 아니라 <span class="hl">분류하고 다시 채우는</span> 셀입니다.</p>
+      </div>
+      <span class="res">결과 제시 ④</span>
+    </div>
+
+    <div class="phbtns" id="phbtns">
+      <button class="chip on" data-ph="0">시작 전 · 대기</button>
+      <button class="chip" data-ph="1">1단계 · 전수 순응 가압 검사</button>
+      <button class="chip" data-ph="2">2단계 · 다원화 선별 배출</button>
+      <button class="chip" data-ph="3">3단계 · 양품 자동 보충</button>
+    </div>
+
+    <div class="fsm">
+      <div class="cellmap">
+        <div class="station">
+          <div class="sh"><h4>검사 트레이</h4><span id="trayCfg">inspect_tray · poses.yaml</span></div>
+          <div class="slots" id="inspectSlots"></div>
+        </div>
+        <div class="station">
+          <div class="sh"><h4>양품 버퍼 트레이</h4><span>good_tray · 보충용 재고</span></div>
+          <div class="slots" id="goodSlots"></div>
+        </div>
+        <div class="boxes">
+          <div class="bx rec"><span class="t">RECYCLE BOX · CODE 1·2</span><div class="c" id="recCount">0</div></div>
+          <div class="bx dis"><span class="t">DISCARD BOX · CODE 3·4</span><div class="c" id="disCount">0</div></div>
+        </div>
+      </div>
+
+      <div>
+        <div class="fsmdesc" id="fsmDesc" style="margin-bottom:14px"></div>
+        <div class="card">
+          <span class="cap">상태 기계 — <code>contract.py</code> 가 정의한 것</span>
+          <div style="display:flex;gap:5px;flex-wrap:wrap">
+            <span class="pill">idle</span><span class="pill">standby</span><span class="pill">running</span>
+            <span class="pill warn">inspecting</span><span class="pill warn">discharging</span>
+            <span class="pill warn">replenishing</span><span class="pill ok">completed</span><span class="pill bad">error</span>
+          </div>
+          <p class="note" style="margin-top:14px">
+            상태·판정·샘플은 전부 <b>토픽으로 나갑니다</b>. 웹은 그것을 구독만 하고,
+            <b>검사 모션은 노드만 합니다</b>. 화면이 죽어도 로봇은 하던 것을 끝내고,
+            브링업·검사 노드는 백엔드의 자식이 아니라 <code>tmux</code> 세션이라
+            <b>웹을 재시작해도 로봇은 계속 돕니다.</b>
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.feat{grid-template-columns:1fr}}
+.ft{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px}
+.ft .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.ft h4{font-size:13.5px;font-weight:700}
+.ft ul{margin:0;padding-left:16px;font-size:12.2px;color:var(--ink-dim);line-height:1.75}
+.ft ul li::marker{color:var(--trace)}
+.safety{background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--bad);border-radius:12px;padding:18px}
+</style>
+
+<!-- ══ 15 · 04-⑤ 관제 웹 ═══════════════════════════════════ -->
+<section class="slide" data-sec="04 프로젝트 수행 경과" data-label="04 ⑤ 관제">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">04</div>
+      <div class="stitle">
+        <div class="kdt">프로젝트 수행 경과</div>
+        <h2>⑤ 관제 웹 — 단순 대시보드가 아닙니다</h2>
+        <p>가압 구간은 <span class="hl">본질적으로 느립니다.</span> 속도를 올리면 동적 효과가 섞여 마찰 특성이 왜곡되므로 타협할 수 없습니다.
+          그래서 속도 대신 <span class="hl">화면으로 받았습니다</span> — 로봇이 천천히 미는 동안 곡선이 실시간으로 그려지면, 정적인 구간이 가장 극적인 장면이 됩니다.</p>
+      </div>
+      <span class="res">결과 제시 ⑤</span>
+    </div>
+
+    <div class="feat" style="margin-bottom:18px">
+      <div class="ft">
+        <div class="hd"><span class="pill sys">보는 영역</span></div>
+        <h4>실시간 모니터링</h4>
+        <ul>
+          <li>힘–변위 곡선 · 관리한계 밴드</li>
+          <li>3지표 + 5대 코드 판정 배지</li>
+          <li>슬롯 진행·정체 표시</li>
+          <li>로봇 자세·외력 실시간 표시</li>
+          <li>로봇이 지금 <span class="hl">누구에게 물려 있는지</span> (웹/펜던트/외부)</li>
+        </ul>
+      </div>
+      <div class="ft">
+        <div class="hd"><span class="pill warn">조작 영역</span></div>
+        <h4>운전 패널</h4>
+        <ul>
+          <li>브링업 · 검사 노드 tmux 기동/정지</li>
+          <li>콘솔 로그 실시간 열람 + 준비 완료 마커</li>
+          <li>검사 시작 / 정지</li>
+          <li>홈 복귀 · 툴 기준 조그 · 미세 가압</li>
+          <li>마우스 텔레옵 · 그리퍼 개폐</li>
+        </ul>
+      </div>
+      <div class="ft">
+        <div class="hd"><span class="pill ok">기록 영역</span></div>
+        <h4>이력 · 히스토리</h4>
+        <ul>
+          <li>SQLite 이력 저장 (곡선 압축 보관)</li>
+          <li>이력 재조회 · 곡선 다시 그리기</li>
+          <li>CSV 내보내기 — <span class="hl">리플레이 노드가 그대로 읽는 형식</span></li>
+          <li>움직임 이력 + 자세 개략도</li>
+          <li>하루 1회 git 브랜치 자동 백업</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid g2" style="align-items:start">
+      <div class="card">
+        <span class="cap">설계 판단 — 왜 브라우저였나</span>
+        <div class="scrollx"><table class="tbl">
+          <thead><tr><th>이유</th><th>내용</th></tr></thead>
+          <tbody>
+            <tr><td class="k">구조 분리</td><td>화면 로직과 로봇 로직을 한 프로그램에 섞지 않습니다</td></tr>
+            <tr><td class="k">안정성</td><td>웹 오류가 곧바로 로봇 제어 오류가 되지 않습니다</td></tr>
+            <tr><td class="k">동시 관찰</td><td>WebSocket 브로드캐스트 — 브라우저 몇 개든 붙어도 됩니다. SSH 가 필요 없습니다</td></tr>
+            <tr><td class="k">백업성</td><td><code>USE_ROS=0</code> 합성 곡선 모드 — <span class="hl">로봇이 안 되는 날에도 발표 흐름이 유지됩니다</span></td></tr>
+            <tr><td class="k">개발 병렬화</td><td>ROS 없는 노트북에서 화면을 만들 수 있어 웹·노드가 동시에 진행됐습니다</td></tr>
+          </tbody>
+        </table></div>
+      </div>
+      <div class="safety">
+        <span class="cap" style="color:var(--bad)">안전 — 화면 버튼이 생겨도 그대로인 것</span>
+        <h3 style="font-size:15px;font-weight:700;margin-bottom:9px">웹의 긴급 정지는 안전장치가 아닙니다</h3>
+        <p style="margin:0 0 11px;font-size:13px;color:var(--ink-dim);line-height:1.75">
+          <code>POST /api/estop</code> 는 <code>move_stop(QSTOP)</code> + 검사 노드 정지를 부르는
+          <span class="hl">소프트웨어 정지</span>입니다. 브라우저에서 컨트롤러까지 여러 단계를 거치고,
+          네트워크나 백엔드가 죽으면 동작하지 않습니다. <span style="color:var(--bad);font-weight:600">물리 E-Stop 을 대체하지 못합니다.</span>
+          발표에서도 이렇게 설명합니다.</p>
+        <ul class="tight">
+          <li><span class="hl">실기(real) 기동</span>은 슬랙 공지 + 현장에 E-Stop 누를 사람이 있을 때만</li>
+          <li><span class="hl">검사 중 수동 조작 거부</span> — 서버가 상태를 보고 조그·텔레옵을 막습니다 (SAF-08)</li>
+          <li><span class="hl">관절 한계 사전 차단</span> — 한계 여유각 안으로 들면 텔레옵을 자동 정지. 컨트롤러 보호 정지가 걸리기 <span class="acc">전에</span> 웹이 먼저 섭니다 (SAF-10)</li>
+          <li><span class="hl">텔레옵 접촉 정지</span> — <code>|ΔFz|</code> 가 임계치를 넘으면 자동 정지. 화면만 보면 닿은 줄 모릅니다 (SAF-12)</li>
+          <li><span class="hl">로봇 링크 감시</span> — 컨트롤러 핑 연속 실패 시 브링업 자동 정지 (SAF-09)</li>
+        </ul>
+        <p class="note" style="margin-top:14px;border-color:var(--bad)">
+          <b>CORS 를 열지 않은 이유</b> — 제어 API 가 커스텀 헤더를 요구해 브라우저 preflight 가 막아주는 구조입니다.
+          <code>allow_origins=["*"]</code> 를 켜는 순간 “다른 페이지에서 우리 로봇에 POST” 가 열립니다.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 16 · 04-⑥ 평가 및 개선 ══════════════════════════════ -->
+<section class="slide" data-sec="04 프로젝트 수행 경과" data-label="04 ⑥ 개선">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">04</div>
+      <div class="stitle">
+        <div class="kdt">프로젝트 수행 경과</div>
+        <h2>⑥ 평가 및 개선 — 사고를 테스트로 되먹였다</h2>
+        <p>“고쳤다”로 끝내지 않고, <span class="hl">다시 같은 실수를 하면 테스트가 막도록</span> 되돌려 넣었습니다.</p>
+      </div>
+      <span class="res">결과 제시 ⑥</span>
+    </div>
+
+    <div class="grid g4" style="margin-bottom:18px">
+      <div class="stat"><div class="n" style="color:var(--trace)">231</div><div class="l">커밋 · 08/14 → 08/26<br>PR #30까지 · 브랜치 통합</div></div>
+      <div class="stat"><div class="n">15,700<small>줄</small></div><div class="l">백엔드 5,798 · 프론트 3,619<br>ROS 패키지 6,276</div></div>
+      <div class="stat"><div class="n" style="color:var(--ok)">170</div><div class="l">회귀 테스트<br>백엔드 159 함수 · 검사 패키지 11건 통과</div></div>
+      <div class="stat"><div class="n">25</div><div class="l">문서 (docs/)<br>요구사항·리뷰·튜닝·인수인계</div></div>
+    </div>
+
+    <div class="grid g2" style="align-items:start;margin-bottom:18px">
+      <div class="card">
+        <span class="cap">전체 코드 리뷰 — 2026-08-22</span>
+        <h3>발견 114건 → 검증 통과 100건</h3>
+        <p>영역별 리뷰에서 나온 발견을 그대로 싣지 않고, 발견마다 <span class="hl">“이 주장을 반박해보라”</span> 는 방식으로
+          코드를 다시 열어 교차 확인했습니다. 1건은 반박되어 버렸습니다.</p>
+        <div style="display:flex;gap:7px;flex-wrap:wrap;margin:14px 0">
+          <span class="pill bad">🔴 실기 전 필수 10건 — 08/25 전량 처리</span>
+          <span class="pill warn">🟡 조건부 34건</span>
+          <span class="pill ok">🟢 개선 권장 44건</span>
+        </div>
+        <p class="note">
+          <b>처리한 것은 지우지 않습니다.</b> 제목에 <code>[해결]</code> 을 붙이고 무엇을 어떻게 고쳤는지,
+          어떻게 확인하는지를 아래에 답으로 답니다 — <b>왜 그렇게 결론 났는지가 남아야</b> 다음 사람이 같은 논쟁을 다시 하지 않습니다.
+        </p>
+      </div>
+      <div class="card">
+        <span class="cap">화면 피드백 17건 — 반영과 반론</span>
+        <h3>사실과 다른 것도 그대로 기록했습니다</h3>
+        <div class="scrollx"><table class="tbl">
+          <thead><tr><th>분류</th><th>건수</th><th>예</th></tr></thead>
+          <tbody>
+            <tr><td class="k" style="color:var(--ok)">✅ 반영</td><td class="mono">3</td><td>전문용어 툴팁, 검사 중임을 화면이 말하게, 내부 문구 노출 제거</td></tr>
+            <tr><td class="k" style="color:var(--ok)">✅ 이미 해결</td><td class="mono">2</td><td>메인 타이틀, 상단 장식 태그 위치</td></tr>
+            <tr><td class="k" style="color:var(--warn)">🔸 부분 반영</td><td class="mono">3</td><td>글자 크기, 검사 중 수동 조작 잠금, 관리한계 밴드</td></tr>
+            <tr><td class="k" style="color:var(--bad)">❌ 사실과 다름</td><td class="mono">3</td><td>“판정이 랜덤값” — 랜덤은 <code>mock_random</code> 테스트 모드일 때만</td></tr>
+            <tr><td class="k">⏸ 보류</td><td class="mono">6</td><td>ISA-101 4계층 탭 구조, 3D 디지털 트윈 — 발표 후</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note" style="margin-top:14px">
+          <b>피드백을 준 사람도, 반영하는 사람도 틀릴 수 있습니다.</b> 그래서 “사실과 다름”으로 분류한 항목에도
+          <b>확인 경로</b>를 같이 적었습니다. 참고로 이 피드백은 151커밋 전 화면을 보고 작성된 것이라,
+          지적 중 여럿이 이미 해결된 상태였습니다.
+        </p>
+      </div>
+    </div>
+
+    <div class="card">
+      <span class="cap">사고 → 처방 → 테스트</span>
+      <div class="scrollx"><table class="tbl">
+        <thead><tr><th>겪은 일</th><th>원인</th><th>지금 막고 있는 것</th></tr></thead>
+        <tbody>
+          <tr><td class="k">같은 개체에 화면과 노드가 다른 판정</td><td>패키지 사본 두 벌이 서로 다른 <code>metrics.py</code> 보유</td><td>접점을 <code>node_contract.py</code> 하나로 통일 · 사본 금지 규칙 · 계약 테스트 22건</td></tr>
+          <tr><td class="k">ROS 없는 환경에서 판정이 통째로 죽음</td><td><code>judgment.py</code> 가 <code>rclpy</code> 를 import</td><td>판정 로직을 노드에서 분리 · <span class="hl">import 를 막는 회귀 테스트</span></td></tr>
+          <tr><td class="k">웹은 멀쩡한데 판정 기준만 예전 것</td><td>마스터 PC 가 feature 브랜치 체크아웃</td><td>마스터 PC 는 <code>main</code> 만 · 읽기 전용 배포 키</td></tr>
+          <tr><td class="k">기어가 기울어 낀 채 안 내려감</td><td>순응 강성이 너무 단단함</td><td><code>docs/tuning.md</code> — 어느 파일의 어느 상수인지 지도로</td></tr>
+          <tr><td class="k">아직 안 닿았는데 30 N 제동</td><td>하강 관성으로 ΔFz 가 튐</td><td>시작 0.3초 블라인드 · 15초 타임아웃 강제 정지</td></tr>
+          <tr><td class="k">에러 없이 곡선만 안 옴</td><td>SSH 셸의 <code>ROS_DOMAIN_ID</code> 가 백엔드와 다름</td><td>로봇은 <span class="hl">웹 운전 패널에서만</span> 켠다는 규칙</td></tr>
+          <tr><td class="k">남이 편집 중인 파일까지 커밋됨</td><td><code>git add -A</code></td><td>파일 지정 스테이징 · 워크트리 분리 (하루 4번 겪음)</td></tr>
+          <tr><td class="k">새 제어 라우트가 인증 없이 열림</td><td><code>dependencies=OPERATOR</code> 누락 — <span class="hl">증상이 없음</span></td><td>라우트 커버리지 테스트가 누락을 잡음</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.score{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:22px;margin-bottom:18px}
+@media (max-width:820px){.score{grid-template-columns:1fr;gap:16px}}
+.bigscore{text-align:center;padding-right:24px;border-right:1px solid var(--line)}
+@media (max-width:820px){.bigscore{border-right:none;border-bottom:1px solid var(--line);padding:0 0 16px}}
+.bigscore .v{font-family:"Gothic A1",sans-serif;font-weight:900;font-size:64px;line-height:.9;letter-spacing:-.05em;color:var(--trace)}
+.bigscore .v small{font-size:22px;color:var(--ink-faint);font-weight:700}
+.bigscore .t{font-family:"IBM Plex Mono",monospace;font-size:10px;letter-spacing:.14em;color:var(--ink-faint);text-transform:uppercase;margin-top:8px}
+.axes{display:flex;flex-direction:column;gap:9px}
+.ax{display:grid;grid-template-columns:132px 1fr 40px;gap:12px;align-items:center;font-size:12.5px}
+.ax .an{color:var(--ink);font-weight:600}
+.ax .track{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.ax .fill{height:100%;border-radius:3px;background:var(--trace)}
+.ax .av{font-family:"IBM Plex Mono",monospace;font-size:12px;color:var(--ink-dim);text-align:right;font-variant-numeric:tabular-nums}
+.ax .why{grid-column:1/-1;font-size:11.5px;color:var(--ink-faint);line-height:1.5;margin-top:-3px;padding-left:1px}
+@media (max-width:620px){.ax{grid-template-columns:1fr 40px}.ax .track{grid-column:1/2}}
+.eval{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:900px){.eval{grid-template-columns:1fr}}
+.ev{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:18px;border-top:3px solid var(--line)}
+.ev.good{border-top-color:var(--ok)} .ev.miss{border-top-color:var(--warn)}
+.ev.next{border-top-color:var(--sys)} .ev.felt{border-top-color:var(--trace)}
+.ev h3{font-size:15px;font-weight:900;letter-spacing:-.02em;margin-bottom:11px}
+.ev.good h3{color:var(--ok)} .ev.miss h3{color:var(--warn)} .ev.next h3{color:var(--sys)} .ev.felt h3{color:var(--trace)}
+.closing{text-align:center;padding:60px 20px}
+.closing .lead{font-family:"Gothic A1",sans-serif;font-weight:900;font-size:clamp(24px,4.6vw,46px);letter-spacing:-.035em;line-height:1.32;max-width:22ch;margin:0 auto}
+.closing .lead span{color:var(--trace)}
+.closing .sub{margin:26px auto 0;max-width:60ch;color:var(--ink-dim);font-size:15px;line-height:1.85}
+.closing .sig{margin-top:44px;font-family:"IBM Plex Mono",monospace;font-size:11px;color:var(--ink-faint);letter-spacing:.1em}
+</style>
+
+<!-- ══ 17 · 05 자체 평가 ════════════════════════════════════ -->
+<section class="slide" data-sec="05 자체 평가 의견" data-label="05 평가">
+  <div class="wrap">
+    <div class="shead">
+      <div class="snum">05</div>
+      <div class="stitle">
+        <div class="kdt">K-Digital Training</div>
+        <h2>자체 평가 의견</h2>
+        <p>사전 기획의 관점에서 결과물의 완성도를 평가했습니다. 점수는 <span class="hl">요구사항 정의서의 상태 칸</span>에서 뽑았습니다 — 인상이 아니라 셀 수 있는 것입니다.</p>
+      </div>
+      <span class="stag">10점 만점</span>
+    </div>
+
+    <div class="score">
+      <div class="bigscore">
+        <div class="v">7.5<small>/10</small></div>
+        <div class="t">완성도 자체 평가</div>
+      </div>
+      <div class="axes">
+        <div class="ax"><span class="an">기획 의도 부합</span><span class="track"><span class="fill" style="width:90%"></span></span><span class="av">9.0</span>
+          <span class="why">비전·학습모델 없이 힘–변위 곡선만으로 비가시 결함을 판별하고, 취출→검사→분류→보충까지 완결된 셀로 구성했습니다. 제안서에서 약속한 범위를 지켰습니다.</span></div>
+        <div class="ax"><span class="an">기능 달성도</span><span class="track"><span class="fill" style="width:80%"></span></span><span class="av">8.0</span>
+          <span class="why">기능 요구사항 29건 중 27건 구현. 미착수 2건은 주문 수신(FR-14)과 알람 로그 저장(FR-20)으로, 검사 셀 자체 동작에는 영향이 없습니다.</span></div>
+        <div class="ax"><span class="an">안전 요구</span><span class="track"><span class="fill" style="width:78%"></span></span><span class="av">7.8</span>
+          <span class="why">안전 요구 12건 중 10건 구현. 다만 비상정지(SAF-01)는 소프트웨어 정지에 머물고, 작업 영역 침입 감지(SAF-06)는 도입 여부 자체가 미정입니다.</span></div>
+        <div class="ax"><span class="an">정량 검증</span><span class="track"><span class="fill" style="width:50%"></span></span><span class="av">5.0</span>
+          <span class="why">여기가 가장 약합니다. 비기능 요구 7건 중 4건이 <b>미측정</b>입니다 — 사이클타임, 배치 정확도, 100회 연속 신뢰성, 압입력 정확도. 목표값조차 확정하지 못한 항목이 있습니다.</span></div>
+        <div class="ax"><span class="an">실무 활용 가능성</span><span class="track"><span class="fill" style="width:70%"></span></span><span class="av">7.0</span>
+          <span class="why">적용범위를 소량·at-line 스크리닝으로 좁혀 정의했고 그 안에서는 성립합니다. 다만 기술 성숙도는 PoC 수준이며, 양산 도입 가능 완성품이 아님을 문서에 명시했습니다.</span></div>
+      </div>
+    </div>
+
+    <div class="eval">
+      <div class="ev good">
+        <h3>잘한 부분</h3>
+        <ul class="tight">
+          <li><span class="hl">판정을 한 벌로 유지했습니다.</span> 화면과 노드가 같은 함수를 부릅니다. 사본 사고를 겪고 나서 접점을 파일 하나로 좁혔고, 회귀 테스트가 그 경계를 지킵니다.</li>
+          <li><span class="hl">로봇 없이도 전부 돕니다.</span> 합성 곡선 모드 덕분에 웹·노드가 병렬로 진행됐고, 실기가 안 되는 날에도 개발과 리허설이 멈추지 않았습니다.</li>
+          <li><span class="hl">사고를 규칙과 테스트로 되돌렸습니다.</span> 겪은 것만 <code>CLAUDE.md</code> 에 적혀 있고, 전부 “에러가 아니라 조용히 다르게 동작”하던 것들입니다.</li>
+          <li><span class="hl">근거를 남겼습니다.</span> 리뷰 지적도, 화면 피드백도, 반영하지 않기로 한 것과 그 이유까지 그대로 문서에 있습니다.</li>
+          <li><span class="hl">범위를 줄일 줄 알았습니다.</span> 리뷰를 받고 “인라인 전수검사·UTM 대체” 주장을 철회했습니다. 과장된 주장 하나가 타당한 기술 전체를 무효화시킵니다.</li>
+        </ul>
+      </div>
+      <div class="ev miss">
+        <h3>아쉬운 부분</h3>
+        <ul class="tight">
+          <li><span class="hl">숫자로 증명하지 못한 것이 남았습니다.</span> 사이클타임·배치 정확도·연속 신뢰성·압입력 정확도가 미측정입니다. 실기 점유가 한 번에 한 명이라 반복 측정 시간을 확보하지 못했습니다.</li>
+          <li><span class="hl">관리한계가 통계가 아니라 설계값입니다.</span> 제안서에서는 정상 샘플 30개로 평균±3σ 를 잡겠다고 했는데, 실제로는 고정 스펙 리밋으로 갔습니다. 기준선 수립이 남은 숙제입니다.</li>
+          <li><span class="hl">한 화면에 역할이 너무 많습니다.</span> 모니터링·판정·이력·로그·수동 조작이 한 페이지에 있어, 처음 보는 사람에게 정보 계층이 흐려 보입니다.</li>
+          <li><span class="hl">텔레옵 관련 기능은 실기 미검증입니다.</span> 코드와 가드는 있지만 실물에서 확인하지 못한 항목이 남아 있고, 문서에 그대로 “실기 미검증”으로 표기해 두었습니다.</li>
+          <li><span class="hl">일정이 뒤로 몰렸습니다.</span> 실작업 6일에 셀 완결과 웹을 같이 넣으면서, 측정에 써야 할 시간을 구현이 가져갔습니다.</li>
+        </ul>
+      </div>
+      <div class="ev next">
+        <h3>추후 개선점 · 보완할 점</h3>
+        <ul class="tight">
+          <li><span class="hl">기준선 수립</span> — 정상 샘플 30개 이상으로 관리한계를 통계적으로 다시 잡고, 그때 쓴 곡선 CSV 를 근거로 레포에 남깁니다.</li>
+          <li><span class="hl">검출 한계 측정</span> — 결함 강도를 단계적으로 조절해 “어느 정도 결함부터 잡히는가”를 수치로 만듭니다. 이 자체가 유의미한 실험 결과입니다.</li>
+          <li><span class="hl">화면 분리</span> — 보는 화면과 조작 화면을 나누고, safety 표현 수준을 기준으로 정합니다 (ISA-101 계층 구조 검토).</li>
+          <li><span class="hl">예외 경로 보강</span> — 순응 제어 해제가 정상 경로에서만 호출됩니다. <code>try/finally</code> 로 감싸 예외 시에도 반드시 해제되게 해야 합니다.</li>
+          <li><span class="hl">비상정지 승격</span> — 소프트 정지에 더해 물리 E-Stop 연동 경로를 설계합니다.</li>
+        </ul>
+      </div>
+      <div class="ev felt">
+        <h3>느낀 점 · 경험한 성과</h3>
+        <ul class="tight">
+          <li><span class="hl">에러가 나는 실패보다, 조용히 다르게 동작하는 실패가 훨씬 비쌉니다.</span> 이번에 겪은 사고는 거의 전부 후자였습니다 — 웹은 멀쩡히 뜨는데 판정 기준만 옛것이거나, 곡선만 안 오거나. 원인을 찾는 데 걸린 시간이 고치는 시간의 몇 배였습니다.</li>
+          <li><span class="hl">설계는 “무엇을 만들까”보다 “무엇을 두 벌로 두지 않을까”였습니다.</span> 계약 파일 하나, 판정 함수 하나, 좌표 YAML 하나. 단일 진실 원천이라는 말의 무게를 사고를 통해 배웠습니다.</li>
+          <li><span class="hl">리뷰를 이기려 하지 않는 것이 더 빨랐습니다.</span> 지적 6건 중 4건은 반박이 아니라 우리 문서의 결함을 인정하고 고치는 일이었습니다. 명시하지 않은 전제는 읽는 사람이 채웁니다.</li>
+          <li><span class="hl">협동로봇의 힘제어를 부가 기능이 아니라 본체로 다뤄봤습니다.</span> 접촉점 탐색·강성 튜닝·외력 해석까지 한 바퀴를 돌았고, 이 경험은 조립·체결·검사 어느 쪽으로 가도 그대로 쓰입니다.</li>
+          <li><span class="hl">문서가 팀의 대역폭입니다.</span> 네 명이 서로 다른 시간에 붙었는데도 진행이 끊기지 않은 것은, 결론이 아니라 <b>근거와 확인 경로</b>를 적어두는 습관 덕분이었습니다.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══ 18 · 마무리 ══════════════════════════════════════════ -->
+<section class="slide" data-sec="마무리" data-label="마무리">
+  <div class="wrap">
+    <div class="closing">
+      <p class="lead">카메라를 달지 않는 것이<br>이 프로젝트의 한계가 아니라<br><span>출발점입니다.</span></p>
+      <p class="sub">보이지 않는 결함을 손끝으로 잡아내는 일은, 비전이 아니라 힘제어만이 할 수 있습니다.<br>
+        겉으로 멀쩡해 보이는 개체도 눌러보면 다릅니다 — 처음 움직이기 시작할 때의 저항,
+        밀리는 동안의 평균 저항, 그 저항이 떨리는 폭.<br>
+        사람이 손으로 만져 “이건 뻑뻑하다” 를 아는 것과 같은 판단을, 힘–변위 곡선과 세 개의 숫자로 남깁니다.</p>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:32px">
+        <span class="pill warn">BLIND TOUCH</span>
+        <span class="pill">두산로보틱스 지능형 로보틱스 엔지니어</span>
+        <span class="pill sys">B-2 · 이원호 · 임재범 · 한현준 · 박성은</span>
+      </div>
+      <p class="sig">2026. 08. 28.  ·  ROKEY_P1_B2</p>
+    </div>
+  </div>
+</section>
+
+</div><!-- /deck -->
+
+<nav class="nav" id="nav">
+  <button class="navbtn" id="prevBtn" type="button">← 이전</button>
+  <span id="dots" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"></span>
+  <button class="navbtn" id="nextBtn" type="button">다음 →</button>
+</nav>
+
+<script>
+(function(){
+"use strict";
+
+/* ══ 1. 덱 네비게이션 ═══════════════════════════════════════ */
+var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));
+var idx = 0;
+var dots = document.getElementById("dots");
+var bar = document.getElementById("bar");
+var eyebrow = document.getElementById("eyebrow");
+var curEl = document.getElementById("cur");
+document.getElementById("tot").textContent = String(slides.length).padStart(2,"0");
+
+slides.forEach(function(s,i){
+  var b = document.createElement("button");
+  b.className = "dot" + (i===0?" on":"");
+  b.type = "button";
+  b.title = s.dataset.label || ("슬라이드 " + (i+1));
+  b.setAttribute("aria-label", b.title);
+  b.addEventListener("click", function(){ go(i); });
+  dots.appendChild(b);
+});
+var dotEls = Array.prototype.slice.call(dots.children);
+
+function go(n){
+  n = Math.max(0, Math.min(slides.length-1, n));
+  slides[idx].classList.remove("on");
+  dotEls[idx].classList.remove("on");
+  idx = n;
+  slides[idx].classList.add("on");
+  slides[idx].scrollTop = 0;
+  dotEls[idx].classList.add("on");
+  eyebrow.textContent = slides[idx].dataset.sec || "";
+  curEl.textContent = String(idx+1).padStart(2,"0");
+  bar.style.width = ((idx)/(slides.length-1)*100) + "%";
+  try { if (location.hash !== "#s"+(idx+1)) history.replaceState(null,"","#s"+(idx+1)); } catch(_){}
+}
+document.getElementById("prevBtn").addEventListener("click", function(){ go(idx-1); });
+document.getElementById("nextBtn").addEventListener("click", function(){ go(idx+1); });
+document.addEventListener("keydown", function(e){
+  if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+  if (e.key === "ArrowRight" || e.key === "PageDown"){ go(idx+1); e.preventDefault(); }
+  else if (e.key === "ArrowLeft" || e.key === "PageUp"){ go(idx-1); e.preventDefault(); }
+  else if (e.key === "Home"){ go(0); e.preventDefault(); }
+  else if (e.key === "End"){ go(slides.length-1); e.preventDefault(); }
+});
+Array.prototype.forEach.call(document.querySelectorAll("[data-go]"), function(b){
+  b.addEventListener("click", function(){ go(parseInt(b.dataset.go,10)); });
+});
+var tx=null;
+document.addEventListener("touchstart", function(e){ tx = e.changedTouches[0].clientX; }, {passive:true});
+document.addEventListener("touchend", function(e){
+  if (tx===null) return;
+  var d = e.changedTouches[0].clientX - tx; tx=null;
+  if (Math.abs(d) > 70) go(idx + (d<0?1:-1));
+}, {passive:true});
+
+var m = null;
+try { m = /^#s(\d+)$/.exec(location.hash); } catch(_){}
+go(m ? parseInt(m[1],10)-1 : 0);
+
+/* ══ 2. 밝기 전환 ═══════════════════════════════════════════ */
+document.getElementById("themeBtn").addEventListener("click", function(){
+  var cur = document.documentElement.getAttribute("data-theme");
+  var dark = cur ? cur === "dark"
+                 : !window.matchMedia("(prefers-color-scheme: light)").matches;
+  document.documentElement.setAttribute("data-theme", dark ? "light" : "dark");
+  try { localStorage.setItem("bt-theme", dark ? "light" : "dark"); } catch(_){}
+});
+try {
+  var saved = localStorage.getItem("bt-theme");
+  if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+} catch(_){}
+
+/* ══ 3. 계층 구조도 ════════════════════════════════════════ */
+var ARCH = [
+  { t:"사용자 · 웹", why:"보여주고 입력받는 역할만",
+    p:["브라우저는 곡선·판정·이력을 보여주고 버튼 입력을 받습니다. FastAPI 백엔드는 그 사이의 중간 관리자로, 화면 요청을 처리하고 ROS 토픽을 WebSocket 으로 중계하며 이력을 SQLite 에 남깁니다.",
+       "브링업·검사 노드는 백엔드의 자식 프로세스가 아니라 <b>tmux 세션</b>입니다. 그래서 웹을 재시작해도 로봇은 하던 일을 계속합니다.",
+       "무인증 조회 API 와 WebSocket 이 있으므로 서버는 0.0.0.0 이 아니라 <b>tailnet 주소에만</b> 바인드합니다 — 마스터 PC 는 로봇망과 사내망에도 물려 있습니다."],
+    src:"backend/app/{main,ros_bridge,store,supervisor}.py · frontend/public/" },
+  { t:"ROS 2 제어", why:"검사 판단과 동작 순서는 여기서",
+    p:["<b>inspection_node</b> 가 3단계 공정 FSM 을 돌리고, <b>judgment_node</b> 가 곡선에서 3지표를 뽑아 5대 코드로 판정합니다. process_manager 가 슬롯 상태와 인터록을, force_logger 가 100 Hz 외력 취득과 제동을 맡습니다.",
+       "백엔드는 <b>로봇 API 를 직접 부르지 않습니다.</b> DSR 서비스 호출에는 타임아웃이 없어 컨트롤러가 침묵하면 스레드가 영원히 멈추기 때문입니다. 검사 모션은 노드만 하고, 백엔드는 토픽을 듣고 서비스를 부를 뿐입니다.",
+       "그래서 계층 1 → 2 를 건너는 것은 <b>서비스 2개와 토픽 3개</b>뿐입니다."],
+    src:"m0609_syringe_inspection/{inspection_node,judgment_node,process_manager,force_logger}.py" },
+  { t:"로봇", why:"제어 연결은 하나만 받는다",
+    p:["dsr_controller2 가 DRCF 에 연결해 제어 권한을 얻고, dsr_msgs2 서비스로 MoveLine·MoveStop·SetDO 를 실행합니다. RG2 그리퍼는 컨트롤러 디지털 출력 2채널로 여닫습니다.",
+       "컨트롤러는 <b>제어 연결을 하나만</b> 받습니다. 두 명이 real 브링업을 띄우면 뒤엣것이 거부되거나 앞엣것이 끊깁니다 — 로봇이 움직이는 중이면 위험합니다. 그래서 실기는 한 번에 한 명, 슬랙 공지가 규칙입니다.",
+       "브링업을 SSH 로 직접 띄우면 그 셸의 <b>ROS_DOMAIN_ID</b> 로 뜨기 때문에, 백엔드와 다르면 에러 없이 곡선만 안 옵니다. 로봇은 웹 운전 패널에서 켭니다."],
+    src:"ws_dsr · doosan-robot2 · dsr_msgs2 · 192.168.1.100" },
+  { t:"작업 셀", why:"좌표는 코드가 아니라 YAML 에",
+    p:["검사 트레이, 양품 버퍼 트레이, 재활용 박스, 폐기 박스 네 스테이션입니다. 트레이 슬롯은 개별 티칭하지 않고 <b>팔레트 패턴 연산</b>으로 좌표를 생성합니다 — <code>P(n) = P₀ + [col·dx, row·dy, dz]</code>.",
+       "격자 크기와 원점은 <code>config/poses.yaml</code> 에 있어, 트레이 규격이 바뀌면 코드가 아니라 YAML 을 고칩니다. 현재는 실기 튜닝을 위해 격자를 줄여 둔 상태입니다.",
+       "배출 목적지가 판정 코드에 묶여 있습니다 — Code 1·2 는 재활용 박스, Code 3·4 는 폐기 박스. <b>판정 결과가 물리적으로 분리</b>되어 시연에서 결과가 바로 보입니다."],
+    src:"config/poses.yaml · m0609_syringe_inspection/poses.py" }
+];
+var archDetail = document.getElementById("archDetail");
+function showArch(i){
+  var a = ARCH[i];
+  archDetail.innerHTML =
+    '<span class="why">' + a.why + '</span><h4>' + a.t + '</h4>' +
+    a.p.map(function(x){ return "<p>" + x + "</p>"; }).join("") +
+    '<span class="src">' + a.src + '</span>';
+}
+Array.prototype.forEach.call(document.querySelectorAll(".layer"), function(b){
+  b.addEventListener("click", function(){
+    Array.prototype.forEach.call(document.querySelectorAll(".layer"), function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    showArch(parseInt(b.dataset.layer,10));
+  });
+});
+showArch(0);
+
+/* ══ 4. 촉진 시뮬레이터 ═════════════════════════════════════
+   metrics.py 의 구간 추출과 judgment.py 의 5단 규칙을 그대로 옮긴 것.
+   구간·임계값이 바뀌면 아래 LIM · WIN 만 고치면 된다.
+   ────────────────────────────────────────────────────────── */
+var LIM = {
+  force_damage_limit: 32.0,
+  z_bottom_threshold: -125.0,
+  break_loose_min: 1.5, break_loose_max: 8.5,
+  glide_mean_min: 1.0, glide_mean_max: 5.0,
+  ripple_pp_max: 2.0
+};
+var WIN = { bl:[0.2,4.0], gl:[4.0,18.0] };
+var SPEED = 20.0;          // mm/s — press_speed
+var FULL_DISP = 20.0;      // 시뮬레이터 표시 스트로크
+var Z_FULL = -127.7;       // 정상 바닥 도달 시 stop_z
+
+var PRESETS = {
+  ok:      { label:"양품",                  a:{peak:4.2, glide:2.2, ripple:0.35, stop:20.0, maxf:30.2}, b:{peak:5.8, glide:3.2, ripple:0.85, stop:20.0, maxf:30.4}, d:0.4,
+             note:"같은 로트 안에서도 개체 산포는 있습니다. 슬라이더를 끝까지 올려도 판정은 양품입니다 — 관리한계는 산포를 허용하도록 잡혀 있습니다." },
+  coating: { label:"실리콘 코팅 부족",      a:{peak:5.0, glide:2.6, ripple:0.50, stop:20.0, maxf:30.2}, b:{peak:7.8, glide:7.2, ripple:3.40, stop:20.0, maxf:30.6}, d:0.7,
+             note:"윤활이 마르면 곡선 전체가 위로 뜹니다. 활강력과 리플이 같이 올라가 Code 1 로 걸립니다." },
+  peak:    { label:"정지마찰 피크 이상",    a:{peak:5.0, glide:2.6, ripple:0.50, stop:20.0, maxf:30.2}, b:{peak:12.6,glide:3.0, ripple:0.90, stop:20.0, maxf:30.4}, d:0.7,
+             note:"장기 보관 고착은 첫 움직임에만 나타납니다. 등속 구간은 멀쩡해서, 초기 구간을 따로 보지 않으면 놓칩니다." },
+  foreign: { label:"내부 이물질 · 조기 정지", a:{peak:5.0, glide:2.6, ripple:0.50, stop:20.0, maxf:30.3}, b:{peak:5.4, glide:3.0, ripple:1.20, stop:10.8, maxf:30.5}, d:0.7,
+             note:"끝까지 내려가지 못하고 중간에서 30 N 제동이 걸립니다. 이 곡선은 등속 구간이 잘려 지표가 오염되므로, 지표를 보기 전에 정지 높이로 먼저 거릅니다." },
+  damage:  { label:"배럴 크랙 · 과하중",    a:{peak:5.0, glide:2.6, ripple:0.50, stop:20.0, maxf:30.2}, b:{peak:6.0, glide:4.8, ripple:2.00, stop:16.5, maxf:41.5}, d:0.7,
+             note:"위험 과하중은 안전 인터록이라 가장 먼저 봅니다. 다른 지표가 정상 범위여도 결과는 폐기입니다." },
+  manual:  { label:"직접 조작", manual:true,
+             note:"직접 만든 곡선입니다. 규칙 사다리에서 어느 줄이 먼저 걸리는지 보세요 — 위에서부터 먼저 걸리는 것이 이깁니다." }
+};
+
+var CODES = [
+  { n:"양품",           cls:"v-ok",  dest:"검사 트레이 유지" },
+  { n:"재활용 · 코팅",  cls:"v-rec", dest:"재활용 박스" },
+  { n:"재활용 · 피크",  cls:"v-rec", dest:"재활용 박스" },
+  { n:"폐기 · 이물",    cls:"v-dis", dest:"폐기 박스" },
+  { n:"폐기 · 파손",    cls:"v-dis", dest:"폐기 박스" }
+];
+
+var state = { sp:"ok", t:PRESETS.ok.d, man:{peak:5.0, glide:2.6, ripple:0.5, stop:20.0, maxf:30.2} };
+
+function lerp(a,b,t){ return a + (b-a)*t; }
+function paramsNow(){
+  var p = PRESETS[state.sp];
+  if (p.manual) return Object.assign({}, state.man);
+  var t = state.t;
+  return { peak:lerp(p.a.peak,p.b.peak,t), glide:lerp(p.a.glide,p.b.glide,t),
+           ripple:lerp(p.a.ripple,p.b.ripple,t), stop:lerp(p.a.stop,p.b.stop,t),
+           maxf:lerp(p.a.maxf,p.b.maxf,t) };
+}
+
+/* 힘–변위 곡선 합성 — [t_s, disp_mm, force_n] */
+function genCurve(p){
+  var out = [], N = 240, bottomStart = p.stop - 1.6;
+  for (var i=0;i<=N;i++){
+    var d = i * (FULL_DISP/N);
+    if (d > p.stop) break;
+    var f = p.glide
+          + (p.peak - p.glide) * Math.exp(-Math.pow((d-1.1)/0.85, 2))
+          + (p.ripple/2) * Math.sin(d*2.3 + 0.7)
+          + (p.ripple/6) * Math.sin(d*6.1 + 1.9);
+    if (d < 0.35) f *= d/0.35;                       // 접촉 램프
+    if (d >= bottomStart){                            // 바닥 접촉 · 제동 구간
+      var k = (d-bottomStart) / Math.max(0.001, p.stop-bottomStart);
+      f = f + (p.maxf - f) * Math.pow(k, 1.6);
+    }
+    out.push([d/SPEED, d, Math.max(0, f)]);
+  }
+  return out;
+}
+
+/* metrics.extract_metrics 이식 */
+function extractMetrics(s){
+  if (!s || s.length < 5) return {bl:0,gl:0,rp:0,mx:0,fd:0};
+  var F = s.map(function(x){ return x[2]; });
+  var mx = Math.max.apply(null, F);
+  var blF = s.filter(function(x){ return x[1]>=WIN.bl[0] && x[1]<=WIN.bl[1]; }).map(function(x){ return x[2]; });
+  var bl = blF.length ? Math.max.apply(null, blF) : Math.max.apply(null, F.slice(0, Math.min(10,F.length)));
+  var glF = s.filter(function(x){ return x[1]>=WIN.gl[0] && x[1]<=WIN.gl[1]; }).map(function(x){ return x[2]; });
+  if (!glF.length) glF = F.slice(Math.min(10, F.length));
+  var gl = glF.length ? glF.reduce(function(a,b){return a+b;},0)/glF.length : bl;
+  var rp = glF.length ? Math.max.apply(null,glF) - Math.min.apply(null,glF) : 0;
+  return { bl:bl, gl:gl, rp:rp, mx:mx, fd:s[s.length-1][1] };
+}
+
+/* judgment.evaluate_inspection 이식 — 순서가 곧 우선순위 */
+function judge(met, stopZ){
+  var rows = [
+    { c:"max_force ≥ " + LIM.force_damage_limit.toFixed(1) + " N",
+      lbl:"위험 과하중", hit: met.mx >= LIM.force_damage_limit, code:4,
+      msg:"위험 과하중 발생 (max_force=" + met.mx.toFixed(2) + "N ≥ " + LIM.force_damage_limit.toFixed(2) + "N)" },
+    { c:"stop_z > " + LIM.z_bottom_threshold.toFixed(1) + " mm",
+      lbl:"조기 정지", hit: stopZ > LIM.z_bottom_threshold, code:3,
+      msg:"조기 정지 감지 (stop_z=" + stopZ.toFixed(2) + "mm > " + LIM.z_bottom_threshold.toFixed(2) + "mm)" },
+    { c:"break_loose ∉ [" + LIM.break_loose_min + ", " + LIM.break_loose_max + "] N",
+      lbl:"초기 피크 이상", hit: met.bl < LIM.break_loose_min || met.bl > LIM.break_loose_max, code:2,
+      msg:"초기 피크 이상 (break_loose=" + met.bl.toFixed(2) + "N)" },
+    { c:"glide ∉ [" + LIM.glide_mean_min + ", " + LIM.glide_mean_max + "] N  또는  ripple > " + LIM.ripple_pp_max + " N",
+      lbl:"코팅 · 활강 불량",
+      hit: met.gl < LIM.glide_mean_min || met.gl > LIM.glide_mean_max || met.rp > LIM.ripple_pp_max, code:1,
+      msg:"" },
+    { c:"위 네 줄에 걸리지 않음", lbl:"양품", hit:true, code:0, msg:"전 구간 정상 (양품)" }
+  ];
+  var reasons = [];
+  if (met.gl < LIM.glide_mean_min || met.gl > LIM.glide_mean_max)
+    reasons.push("활강력=" + met.gl.toFixed(2) + "N");
+  if (met.rp > LIM.ripple_pp_max) reasons.push("리플=" + met.rp.toFixed(2) + "N");
+  rows[3].msg = "코팅/활강 불량 (" + reasons.join(", ") + ")";
+  var fired = -1;
+  for (var i=0;i<rows.length;i++){ if (rows[i].hit){ fired = i; break; } }
+  return { rows: rows, fired: fired, code: rows[fired].code, msg: rows[fired].msg };
+}
+
+/* ── 플롯 ─────────────────────────────────────────────────── */
+var PL = { x0:70, x1:735, y0:26, y1:330, fmax:45 };
+function PX(d){ return PL.x0 + (d/FULL_DISP) * (PL.x1-PL.x0); }
+function PY(f){ return PL.y1 - (f/PL.fmax) * (PL.y1-PL.y0); }
+var plot = document.getElementById("plot");
+var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+function drawPlot(samples, met, stopZ){
+  var g = [];
+  // 격자
+  for (var f=0; f<=45; f+=5){
+    g.push('<line x1="'+PL.x0+'" y1="'+PY(f)+'" x2="'+PL.x1+'" y2="'+PY(f)+'" stroke="var(--line-soft)" stroke-width="1"/>');
+    g.push('<text x="'+(PL.x0-9)+'" y="'+(PY(f)+4)+'" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-faint)">'+f+'</text>');
+  }
+  for (var d=0; d<=20; d+=2){
+    g.push('<line x1="'+PX(d)+'" y1="'+PL.y0+'" x2="'+PX(d)+'" y2="'+PL.y1+'" stroke="var(--line-soft)" stroke-width="1"/>');
+    g.push('<text x="'+PX(d)+'" y="'+(PL.y1+18)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="var(--ink-faint)">'+d+'</text>');
+  }
+  // 지표 산출 구간
+  g.push('<rect x="'+PX(WIN.bl[0])+'" y="'+PL.y0+'" width="'+(PX(WIN.bl[1])-PX(WIN.bl[0]))+'" height="'+(PL.y1-PL.y0)+'" fill="var(--sys-soft)"/>');
+  g.push('<text x="'+((PX(WIN.bl[0])+PX(WIN.bl[1]))/2)+'" y="'+(PL.y0+14)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--sys)">① BREAK-LOOSE</text>');
+  g.push('<text x="'+((PX(WIN.gl[0])+PX(WIN.gl[1]))/2)+'" y="'+(PL.y0+14)+'" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ink-faint)">② GLIDE  ·  ③ RIPPLE</text>');
+  // 활강 관리한계 밴드
+  g.push('<rect x="'+PX(WIN.gl[0])+'" y="'+PY(LIM.glide_mean_max)+'" width="'+(PX(WIN.gl[1])-PX(WIN.gl[0]))+'" height="'+(PY(LIM.glide_mean_min)-PY(LIM.glide_mean_max))+'" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1" stroke-dasharray="3 3"/>');
+  g.push('<text x="'+(PX(WIN.gl[1])-6)+'" y="'+(PY(LIM.glide_mean_max)-5)+'" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--ok)">활강 관리한계 1.0–5.0 N</text>');
+  // 과하중 한계
+  g.push('<line x1="'+PL.x0+'" y1="'+PY(LIM.force_damage_limit)+'" x2="'+PL.x1+'" y2="'+PY(LIM.force_damage_limit)+'" stroke="var(--bad)" stroke-width="1.2" stroke-dasharray="6 4"/>');
+  g.push('<text x="'+(PL.x0+7)+'" y="'+(PY(LIM.force_damage_limit)-6)+'" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--bad)">과하중 한계 32 N</text>');
+  // 정상 바닥 도달 한계 (stop_z = -125 mm 에 해당하는 변위)
+  var dLimit = FULL_DISP - (LIM.z_bottom_threshold - Z_FULL);
+  g.push('<line x1="'+PX(dLimit)+'" y1="'+PL.y0+'" x2="'+PX(dLimit)+'" y2="'+PL.y1+'" stroke="var(--bad)" stroke-width="1" stroke-dasharray="2 4" opacity=".8"/>');
+  g.push('<text x="'+(PX(dLimit)-6)+'" y="'+(PL.y1-8)+'" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="var(--bad)">정상 바닥 도달 한계</text>');
+  // 축
+  g.push('<line x1="'+PL.x0+'" y1="'+PL.y1+'" x2="'+PL.x1+'" y2="'+PL.y1+'" stroke="var(--line)" stroke-width="1.5"/>');
+  g.push('<line x1="'+PL.x0+'" y1="'+PL.y0+'" x2="'+PL.x0+'" y2="'+PL.y1+'" stroke="var(--line)" stroke-width="1.5"/>');
+  g.push('<text x="'+PL.x1+'" y="'+(PL.y1+34)+'" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-dim)">플런저 변위 (mm)</text>');
+  g.push('<text x="'+PL.x0+'" y="'+(PL.y0-10)+'" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-dim)">가압력 |ΔFz| (N)</text>');
+  // 곡선
+  var dpath = samples.map(function(s,i){ return (i?"L":"M") + PX(s[1]).toFixed(1) + " " + PY(Math.min(s[2],PL.fmax)).toFixed(1); }).join(" ");
+  var area = dpath + " L " + PX(samples[samples.length-1][1]).toFixed(1) + " " + PL.y1 + " L " + PX(samples[0][1]).toFixed(1) + " " + PL.y1 + " Z";
+  g.push('<path d="'+area+'" fill="var(--trace-soft)"/>');
+  g.push('<path class="tracepath" d="'+dpath+'" fill="none" stroke="var(--trace)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>');
+  // 지표 마커
+  var blPt = null;
+  samples.forEach(function(s){ if (s[1]>=WIN.bl[0] && s[1]<=WIN.bl[1] && (!blPt || s[2]>blPt[2])) blPt = s; });
+  if (blPt){
+    g.push('<circle cx="'+PX(blPt[1])+'" cy="'+PY(Math.min(blPt[2],PL.fmax))+'" r="4" fill="var(--surface)" stroke="var(--sys)" stroke-width="2"/>');
+    g.push('<text x="'+(PX(blPt[1])+9)+'" y="'+(PY(Math.min(blPt[2],PL.fmax))-7)+'" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--sys)">① '+met.bl.toFixed(2)+' N</text>');
+  }
+  var glY = PY(Math.min(met.gl, PL.fmax));
+  g.push('<line x1="'+PX(WIN.gl[0])+'" y1="'+glY+'" x2="'+PX(Math.min(WIN.gl[1], samples[samples.length-1][1]))+'" y2="'+glY+'" stroke="var(--trace)" stroke-width="1.4" stroke-dasharray="5 3" opacity=".85"/>');
+  // 정지점
+  var last = samples[samples.length-1];
+  g.push('<circle cx="'+PX(last[1])+'" cy="'+PY(Math.min(last[2],PL.fmax))+'" r="4.5" fill="var(--trace)"/>');
+  g.push('<text x="'+(PX(last[1])-8)+'" y="'+(PY(Math.min(last[2],PL.fmax))-10)+'" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--trace)">stop_z '+stopZ.toFixed(1)+' mm</text>');
+
+  plot.innerHTML = g.join("");
+  if (!reduce){
+    var p = plot.querySelector(".tracepath");
+    try {
+      var L = p.getTotalLength();
+      p.style.strokeDasharray = L; p.style.strokeDashoffset = L;
+      p.animate([{strokeDashoffset:L},{strokeDashoffset:0}], {duration:620, easing:"cubic-bezier(.25,.7,.3,1)", fill:"forwards"});
+    } catch(_){}
+  }
+}
+
+/* ── 우측 패널 ────────────────────────────────────────────── */
+var readout = document.getElementById("readout");
+var ladder  = document.getElementById("ladder");
+var verdict = document.getElementById("verdict");
+var simfoot = document.getElementById("simfoot");
+
+function render(){
+  var p = paramsNow();
+  var s = genCurve(p);
+  var met = extractMetrics(s);
+  var stopZ = Z_FULL + (FULL_DISP - p.stop);
+  var res = judge(met, stopZ);
+
+  drawPlot(s, met, stopZ);
+
+  var ros = [
+    { k:"① break-loose", v:met.bl.toFixed(2), u:"N", lim:"허용 1.5 – 8.5 N",  bad: met.bl<LIM.break_loose_min || met.bl>LIM.break_loose_max },
+    { k:"② glide mean",  v:met.gl.toFixed(2), u:"N", lim:"허용 1.0 – 5.0 N",  bad: met.gl<LIM.glide_mean_min || met.gl>LIM.glide_mean_max },
+    { k:"③ ripple p-p",  v:met.rp.toFixed(2), u:"N", lim:"상한 2.0 N",        bad: met.rp>LIM.ripple_pp_max },
+    { k:"max force",     v:met.mx.toFixed(2), u:"N", lim:"한계 32.0 N",       bad: met.mx>=LIM.force_damage_limit },
+    { k:"stop_z",        v:stopZ.toFixed(1),  u:"mm",lim:"기준 ≤ −125.0 mm",  bad: stopZ>LIM.z_bottom_threshold },
+    { k:"샘플 수",       v:String(s.length),  u:"pt",lim:"100 Hz · 20 mm/s",  bad:false }
+  ];
+  readout.innerHTML = ros.map(function(r){
+    return '<div class="ro'+(r.bad?" bad":"")+'"><span class="k">'+r.k+'</span>'+
+           '<div class="v">'+r.v+'<span style="font-size:11px;color:var(--ink-faint);margin-left:3px">'+r.u+'</span></div>'+
+           '<span class="lim">'+r.lim+'</span></div>';
+  }).join("");
+
+  ladder.innerHTML = res.rows.map(function(r,i){
+    var cls = i === res.fired ? "fire" : (i < res.fired ? "pass" : "skip");
+    var st  = i === res.fired ? "→ CODE " + r.code : (i < res.fired ? "통과" : "미평가");
+    return '<div class="rule '+cls+'"><span class="rn">'+(i+1)+'</span>'+
+           '<span><span class="rc">'+r.c+'</span></span><span class="rs">'+st+'</span></div>';
+  }).join("");
+
+  var c = CODES[res.code];
+  verdict.className = "verdict " + c.cls;
+  verdict.innerHTML = '<span class="code">CODE '+res.code+' · '+
+      (res.code===0?"OK":(res.code<3?"RECYCLE NG":"DISCARD NG"))+'</span>'+
+    '<div class="name">'+c.n+'</div><div class="msg">'+res.msg+'</div>'+
+    '<div class="dest">→ '+c.dest+'</div>';
+
+  simfoot.innerHTML = PRESETS[state.sp].note;
+}
+
+/* ── 조작부 ───────────────────────────────────────────────── */
+var slidersEl = document.getElementById("sliders");
+function slider(id, label, min, max, step, val, unit, on){
+  var wrap = document.createElement("div");
+  wrap.className = "sl";
+  wrap.innerHTML = '<label for="'+id+'">'+label+'</label>'+
+    '<input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+val+'">'+
+    '<output for="'+id+'">'+val+unit+'</output>';
+  var input = wrap.querySelector("input"), out = wrap.querySelector("output");
+  input.addEventListener("input", function(){
+    out.textContent = parseFloat(input.value).toFixed(step<1?1:0) + unit;
+    on(parseFloat(input.value));
+  });
+  slidersEl.appendChild(wrap);
+}
+function buildSliders(){
+  slidersEl.innerHTML = "";
+  var p = PRESETS[state.sp];
+  if (p.manual){
+    slider("sPeak","① 정지마찰 피크",0,15,0.1,state.man.peak," N",function(v){ state.man.peak=v; render(); });
+    slider("sGlide","② 등속 활강력",0,10,0.1,state.man.glide," N",function(v){ state.man.glide=v; render(); });
+    slider("sRip","③ 리플 p-p",0,6,0.1,state.man.ripple," N",function(v){ state.man.ripple=v; render(); });
+    slider("sStop","정지 변위",5,20,0.1,state.man.stop," mm",function(v){ state.man.stop=v; render(); });
+    slider("sMax","최대 외력",25,45,0.1,state.man.maxf," N",function(v){ state.man.maxf=v; render(); });
+  } else {
+    var pc = Math.round(state.t*100);
+    var wrap = document.createElement("div");
+    wrap.className = "sl";
+    wrap.innerHTML = '<label for="sT">결함 정도</label>'+
+      '<input type="range" id="sT" min="0" max="100" step="1" value="'+pc+'">'+
+      '<output for="sT">'+pc+' %</output>';
+    var input = wrap.querySelector("input"), out = wrap.querySelector("output");
+    input.addEventListener("input", function(){
+      state.t = parseFloat(input.value)/100;
+      out.textContent = input.value + " %";
+      render();
+    });
+    slidersEl.appendChild(wrap);
+  }
+}
+Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"), function(b){
+  b.addEventListener("click", function(){
+    Array.prototype.forEach.call(document.querySelectorAll("#chips .chip"), function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    state.sp = b.dataset.sp;
+    var p = PRESETS[state.sp];
+    if (!p.manual) state.t = p.d;
+    buildSliders();
+    render();
+  });
+});
+buildSliders();
+render();
+
+/* ══ 5. 3단계 공정 ══════════════════════════════════════════ */
+var INSPECT_N = 6, GOOD_N = 12;
+var VERDICTS = ["ok","rec","ok","dis","rec","ok"];     // 시연용 1단계 결과
+var VLBL = { ok:"0", rec:"1·2", dis:"3·4" };
+var PHASES = [
+  { st:"PHASE 0 · STANDBY", h:"시작 전 — 대기 자세 정렬",
+    p:"대기 관절 자세로 이동하고 그리퍼를 닫습니다. 현재 Z 를 읽어 안전 상공을 동적 검사 원점으로 잡습니다. 검사 트레이는 아직 판정 전이고, 양품 버퍼는 가득 차 있습니다.",
+    k:["movej(standby_posj)","DO1=1 · DO2=0","get_current_posx"] },
+  { st:"PHASE 1 · INSPECTING", h:"1단계 — 전수 순응 가압 검사",
+    p:"슬롯을 하나씩 순회하며 상공 이동 → 외력 영점 → 순응 하강 → 100 Hz 곡선 획득 → 판정을 반복합니다. <b>이 단계에서는 아무것도 옮기지 않습니다</b> — 전수를 먼저 훑고, 결과를 모아두었다가 다음 단계에서 한 번에 처리합니다.",
+    k:["task_compliance_ctrl","amovel","|ΔFz| ≥ 30 N → QSTOP","evaluate_inspection"] },
+  { st:"PHASE 2 · DISCHARGING", h:"2단계 — 다원화 불량 선별 배출",
+    p:"불량 슬롯만 골라 <b>코드별로 다른 곳</b>으로 보냅니다. Code 1·2 는 재활용 박스, Code 3·4 는 폐기 박스. OK/NG 2분류였다면 여기서 정보가 사라집니다 — 왜 불량인지가 물리적으로 분리되어 남습니다.",
+    k:["get_defect_slots()","moveb · A* + LOS","mark_slot_empty()"] },
+  { st:"PHASE 3 · REPLENISHING", h:"3단계 — 양품 버퍼 자동 보충",
+    p:"비워진 슬롯을 양품 버퍼 트레이에서 순응 삽입으로 채웁니다. 검사 트레이는 다시 가득 찬 상태로 돌아가고, 공정을 그대로 반복할 수 있습니다. <b>양품이 고갈되면</b> 보충을 중단하고 경고를 남깁니다.",
+    k:["get_empty_slots()","allocate_good_syringe()","replenish_slot()"] }
+];
+
+var inspectEl = document.getElementById("inspectSlots");
+var goodEl    = document.getElementById("goodSlots");
+var fsmDesc   = document.getElementById("fsmDesc");
+var recCount  = document.getElementById("recCount");
+var disCount  = document.getElementById("disCount");
+
+function renderPhase(ph){
+  var iHTML = "", gHTML = "", rec = 0, dis = 0, used = 0;
+  for (var i=0;i<INSPECT_N;i++){
+    var v = VERDICTS[i], cls, txt;
+    if (ph === 0){ cls = ""; txt = i+1; }
+    else if (ph === 1){ cls = v; txt = VLBL[v]; }
+    else {
+      if (v === "ok"){ cls = "ok"; txt = "0"; }
+      else if (ph === 2){ cls = "empty"; txt = "—"; }
+      else { cls = "fresh"; txt = "新"; used++; }
+    }
+    iHTML += '<span class="slot '+cls+'">'+txt+'</span>';
+  }
+  if (ph >= 2){
+    VERDICTS.forEach(function(v){ if (v==="rec") rec++; else if (v==="dis") dis++; });
+  }
+  var remaining = GOOD_N - (ph === 3 ? used : 0);
+  for (var j=0;j<GOOD_N;j++) gHTML += '<span class="slot '+(j<remaining?"ok":"empty")+'">'+(j<remaining?"◆":"—")+'</span>';
+
+  inspectEl.innerHTML = iHTML;
+  goodEl.innerHTML = gHTML;
+  recCount.textContent = rec;
+  disCount.textContent = dis;
+
+  var d = PHASES[ph];
+  fsmDesc.innerHTML = '<span class="st">'+d.st+'</span><h3>'+d.h+'</h3>'+
+    '<p style="margin:0 0 12px;font-size:13px;color:var(--ink-dim);line-height:1.75">'+d.p+'</p>'+
+    '<div style="display:flex;gap:5px;flex-wrap:wrap">' +
+    d.k.map(function(x){ return '<span class="node">'+x+'</span>'; }).join("") + '</div>';
+}
+Array.prototype.forEach.call(document.querySelectorAll("#phbtns .chip"), function(b){
+  b.addEventListener("click", function(){
+    Array.prototype.forEach.call(document.querySelectorAll("#phbtns .chip"), function(x){ x.classList.remove("on"); });
+    b.classList.add("on");
+    renderPhase(parseInt(b.dataset.ph,10));
+  });
+});
+renderPhase(0);
+
+})();
+</script>

@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>협동로봇 촉각 품질검사 시스템 제안서 v2</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+
+  :root{
+    --navy:#0f2942;
+    --navy2:#1c3f61;
+    --teal:#0d9488;
+    --teal-l:#ccfbf1;
+    --amber:#b45309;
+    --red:#b91c1c;
+    --ink:#1a2733;
+    --muted:#5b6b7a;
+    --line:#d8e0e8;
+    --bg-soft:#f4f7fa;
+  }
+
+  *{ box-sizing:border-box; }
+
+  html{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+
+  body{
+    margin:0;
+    font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',
+                -apple-system,BlinkMacSystemFont,sans-serif;
+    color:var(--ink);
+    font-size:10.2pt;
+    line-height:1.72;
+    letter-spacing:-0.01em;
+  }
+
+  .page{ page-break-after:always; }
+  .page:last-child{ page-break-after:auto; }
+  .nobreak{ page-break-inside:avoid; }
+
+  /* ---------- 표지 ---------- */
+  .cover{
+    height:262mm;
+    display:flex; flex-direction:column; justify-content:space-between;
+    background:linear-gradient(145deg,var(--navy) 0%,var(--navy2) 55%,#245073 100%);
+    color:#fff;
+    padding:22mm 18mm;
+    border-radius:2px;
+    position:relative; overflow:hidden;
+  }
+  .cover::after{
+    content:''; position:absolute; right:-70mm; bottom:-70mm;
+    width:170mm; height:170mm; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,rgba(13,148,136,.32),transparent 62%);
+  }
+  .cover-tag{
+    display:inline-block; font-size:8.6pt; letter-spacing:.16em;
+    border:1px solid rgba(255,255,255,.42); border-radius:999px;
+    padding:5px 15px; opacity:.92; align-self:flex-start;
+  }
+  .cover h1{
+    font-size:30pt; line-height:1.28; margin:14mm 0 0; font-weight:800;
+    letter-spacing:-0.03em; position:relative; z-index:1;
+  }
+  .cover h1 em{ font-style:normal; color:#5eead4; }
+  .cover .sub{
+    font-size:12.4pt; margin-top:7mm; opacity:.93; font-weight:400;
+    line-height:1.62; max-width:135mm; position:relative; z-index:1;
+  }
+  .cover-rule{ width:46mm; height:3px; background:#5eead4; margin:9mm 0 0; border-radius:2px; }
+  .cover-meta{
+    display:flex; gap:12mm; font-size:9.4pt; opacity:.9;
+    border-top:1px solid rgba(255,255,255,.24); padding-top:6mm;
+    position:relative; z-index:1;
+  }
+  .cover-meta b{ display:block; font-size:8pt; letter-spacing:.12em; opacity:.68; font-weight:600; margin-bottom:2px; }
+
+  .cover-cond{ position:relative; z-index:1; }
+  .cover-cond div{
+    font-size:9.6pt; padding:4px 0 4px 20px; position:relative; opacity:.95;
+  }
+  .cover-cond div::before{
+    content:'✓'; position:absolute; left:0; color:#5eead4; font-weight:700;
+  }
+
+  /* ---------- 타이포 ---------- */
+  h2{
+    font-size:15pt; margin:0 0 5mm; padding-bottom:2.5mm; font-weight:800;
+    border-bottom:2.5px solid var(--navy); color:var(--navy); letter-spacing:-0.02em;
+  }
+  h2 .num{
+    display:inline-block; background:var(--navy); color:#fff;
+    width:8.5mm; height:8.5mm; line-height:8.5mm; text-align:center;
+    border-radius:5px; font-size:10.5pt; margin-right:3.5mm; vertical-align:2px;
+  }
+  h3{
+    font-size:11.4pt; margin:7mm 0 2.5mm; color:var(--navy2); font-weight:700;
+    letter-spacing:-0.015em;
+  }
+  h3::before{ content:'▍'; color:var(--teal); margin-right:2mm; }
+  p{ margin:0 0 3mm; }
+  strong{ color:var(--navy); font-weight:700; }
+  .muted{ color:var(--muted); font-size:9.2pt; }
+
+  /* ---------- 박스 ---------- */
+  .lead{
+    background:var(--bg-soft); border-left:4px solid var(--teal);
+    padding:5mm 6mm; margin:0 0 6mm; border-radius:0 6px 6px 0;
+    font-size:10.6pt; line-height:1.75;
+  }
+  .callout{
+    border:1px solid var(--line); border-radius:8px; padding:5mm 6mm;
+    background:#fff; margin:4mm 0;
+  }
+  .callout.warn{ border-color:#fbcfa4; background:#fffaf3; }
+  .callout.warn strong{ color:var(--amber); }
+  .callout h4{ margin:0 0 2mm; font-size:10.4pt; color:var(--navy); }
+
+  .grid2{ display:flex; gap:5mm; }
+  .grid2 > *{ flex:1; }
+
+  .stat{
+    border:1px solid var(--line); border-top:3px solid var(--teal);
+    border-radius:7px; padding:4mm; text-align:center; background:#fff;
+  }
+  .stat .v{ font-size:17pt; font-weight:800; color:var(--navy); line-height:1.2; }
+  .stat .k{ font-size:8.6pt; color:var(--muted); margin-top:1mm; }
+
+  /* ---------- 표 ---------- */
+  table{ width:100%; border-collapse:collapse; margin:3mm 0 5mm; font-size:9.5pt; }
+  th{
+    background:var(--navy); color:#fff; text-align:left; font-weight:600;
+    padding:2.6mm 3mm; font-size:9.2pt; letter-spacing:.01em;
+  }
+  td{ padding:2.4mm 3mm; border-bottom:1px solid var(--line); vertical-align:top; }
+  tbody tr:nth-child(even){ background:#fafcfd; }
+  .t-total td{ background:var(--teal-l)!important; font-weight:700; color:var(--navy); border-bottom:none; }
+  .num-c{ text-align:center; }
+  .num-r{ text-align:right; }
+
+  /* ---------- 시퀀스 ---------- */
+  ol.seq{ counter-reset:s; list-style:none; padding:0; margin:3mm 0 5mm; }
+  ol.seq li{
+    counter-increment:s; position:relative; padding:0 0 4mm 12mm;
+    border-left:2px dashed var(--line); margin-left:4mm;
+  }
+  ol.seq li:last-child{ border-left:2px solid transparent; padding-bottom:0; }
+  ol.seq li::before{
+    content:counter(s); position:absolute; left:-4.6mm; top:-0.5mm;
+    width:9mm; height:9mm; line-height:9mm; text-align:center;
+    background:var(--teal); color:#fff; border-radius:50%;
+    font-size:9.6pt; font-weight:700;
+  }
+  ol.seq b{ display:block; color:var(--navy); font-size:10.4pt; margin-bottom:0.6mm; }
+  ol.seq .why{
+    display:inline-block; margin-top:1.2mm; font-size:8.8pt; color:var(--teal);
+    background:var(--teal-l); padding:1mm 2.5mm; border-radius:4px;
+  }
+
+  /* ---------- 그림 ---------- */
+  figure{ margin:4mm 0 6mm; page-break-inside:avoid; }
+  figure svg{ width:100%; height:auto; display:block; }
+  figcaption{
+    font-size:8.8pt; color:var(--muted); margin-top:2mm;
+    padding-left:2.5mm; border-left:2.5px solid var(--teal);
+  }
+
+  code{
+    background:#eef3f7; padding:0.5mm 1.5mm; border-radius:3px;
+    font-family:'D2Coding','Consolas','Menlo',monospace; font-size:9pt; color:var(--navy2);
+  }
+  pre{
+    background:var(--navy); color:#d7e6f2; padding:4mm 5mm; border-radius:7px;
+    font-family:'D2Coding','Consolas','Menlo',monospace; font-size:8.8pt;
+    line-height:1.62; overflow:hidden; margin:3mm 0 5mm;
+  }
+  pre .c{ color:#7fb3d0; }
+  pre .k{ color:#5eead4; }
+
+  ul.tick{ list-style:none; padding:0; margin:2mm 0 4mm; }
+  ul.tick li{ position:relative; padding:1mm 0 1mm 6.5mm; }
+  ul.tick li::before{
+    content:''; position:absolute; left:0; top:3.1mm;
+    width:2.4mm; height:2.4mm; border-radius:50%; background:var(--teal);
+  }
+
+  .badge{
+    display:inline-block; font-size:8.2pt; font-weight:700; padding:0.8mm 2.4mm;
+    border-radius:4px; margin-right:1.5mm;
+  }
+  .b-ok{ background:#d1fae5; color:#065f46; }
+  .b-ng{ background:#fee2e2; color:#991b1b; }
+  .b-mid{ background:#fef3c7; color:#92400e; }
+
+  ul.cross{ list-style:none; padding:0; margin:2mm 0 4mm; }
+  ul.cross li{ position:relative; padding:1mm 0 1mm 6.5mm; }
+  ul.cross li::before{ content:'\00d7'; position:absolute; left:0; top:0.4mm; color:var(--red); font-weight:800; }
+  footer.docfoot{
+    margin-top:7mm; padding-top:3mm; border-top:1px solid var(--line);
+    font-size:8.4pt; color:var(--muted); display:flex; justify-content:space-between;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ 표지 ============ -->
+<div class="page">
+  <div class="cover">
+    <div>
+      <span class="cover-tag">PROJECT PROPOSAL</span>
+      <h1>손끝으로 잡아내는 불량<br><em>협동로봇 촉각 품질검사</em> 시스템</h1>
+      <div class="cover-rule"></div>
+      <div class="sub">
+        카메라가 보지 못하는 결함을 힘–변위 곡선으로 판별한다.<br>
+        두산 협동로봇의 순응제어·힘제어만으로 구현하는 저비용 전수 스크리닝 셀.
+      </div>
+    </div>
+
+    <div class="cover-cond">
+      <div>비전 및 LLM 미사용 &mdash; 힘·토크 센싱 단독 구성</div>
+      <div>두산 협동로봇 순응제어(Compliance) 및 힘제어(Force Control) 활용</div>
+      <div>의료소모품 품질관리 &mdash; 실제 산업 및 사회적 수요 존재</div>
+      <div>취출부터 분류 배출까지 &mdash; 총 구축비 7만원 이하의 완결된 검사 셀</div>
+      <div>적용범위 명시 &mdash; 확정 시험을 대체하지 않는 <b>전수 스크리닝</b>으로 위치 정의</div>
+    </div>
+
+    <div class="cover-meta">
+      <div><b>PROJECT</b>[로키] ROS 오프라인</div>
+      <div><b>DATE</b>2026. 08. 20.</div>
+      <div><b>DOC</b>v2.0 &middot; 리뷰 반영본</div>
+      <div><b>DUE</b>2026. 08. 28.</div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 1. 한눈에 보기 ============ -->
+<div class="page">
+  <h2><span class="num">1</span>한눈에 보기</h2>
+
+  <div class="lead">
+    주사기 플런저를 일정한 속도로 밀면서 <strong>힘–변위 곡선</strong>을 기록하고, 곡선의 형태로 정상품과 불량품을 판별하는
+    협동로봇 검사 셀을 제안합니다. 눈으로는 전혀 구분되지 않는 내부 결함을 <strong>촉각 하나로</strong> 잡아냅니다.
+  </div>
+
+  <div class="grid2 nobreak" style="margin-bottom:5mm;">
+    <div class="stat"><div class="v">7만원</div><div class="k">총 구축 비용 (샘플 100개 포함)</div></div>
+    <div class="stat"><div class="v">3개</div><div class="k">판정 지표 &mdash; 임계값 비교만으로 판별</div></div>
+    <div class="stat"><div class="v">5~20 N</div><div class="k">측정 힘 범위 &mdash; 센서 분해능에 최적</div></div>
+    <div class="stat"><div class="v">9일</div><div class="k">개발 기간 &mdash; 08/20 ~ 08/28</div></div>
+  </div>
+
+  <h3>제안 요지</h3>
+  <table>
+    <tr><th style="width:26mm;">구분</th><th>내용</th></tr>
+    <tr><td><b>대상</b></td><td>일회용 시린지(주사기)의 플런저 활강력(Glide Force) 검사</td></tr>
+    <tr><td><b>원리</b></td><td>순응제어로 접촉점을 탐색하고, 등속 가압하며 힘–변위 곡선을 획득해 3개 지표로 판정</td></tr>
+    <tr><td><b>구성</b></td><td>트레이 취출 &rarr; 지그 삽입 &rarr; 검사 &rarr; OK/NG 분류 배출까지 로봇 한 대가 담당하는 완결형 셀</td></tr>
+    <tr><td><b>차별점</b></td><td>비전으로 관측 불가능한 내부 마찰 결함을 검출. 비전 부재가 제약이 아닌 전제</td></tr>
+    <tr><td><b>산업 의의</b></td><td>만능재료시험기 기반 샘플링 검사 앞단에 <b>저비용 전수 스크리닝</b>을 추가. 성적서를 발행하는 확정 시험은 기존 공인 장비가 그대로 담당</td></tr>
+    <tr><td><b>사회적 의의</b></td><td>투약 정확도 및 환자 통증과 직결되는 품질 항목의 검사 범위 확대</td></tr>
+  </table>
+
+  <div class="callout nobreak">
+    <h4>왜 이 주제가 세 가지 조건을 모두 만족하는가</h4>
+    <ul class="tick" style="margin-bottom:0;">
+      <li><b>비전·LLM 불필요</b> &mdash; 검사 대상이 &ldquo;보이지 않는 마찰 특성&rdquo;이므로 카메라가 애초에 무용하며,
+          판정은 임계값 비교로 끝나 학습 모델이 필요 없습니다.</li>
+      <li><b>힘제어가 필수</b> &mdash; 접촉점 탐색, 등속 가압, 힘 기록 전 과정이 순응제어와 힘제어 없이는 성립하지 않습니다.
+          부가 기능이 아니라 시스템의 본체입니다.</li>
+      <li><b>실질적 임팩트</b> &mdash; 활강력은 국제 규격의 시험 항목이며, 프리필드 시린지·자동주사기 업계의 핵심 QC 지표입니다.</li>
+    </ul>
+  </div>
+
+  <footer class="docfoot"><span>협동로봇 촉각 품질검사 시스템 제안서</span><span>1</span></footer>
+</div>
+
+<!-- ============ 2. 적용범위 및 한계 (v2 신설) ============ -->
+<div class="page">
+  <h2><span class="num">2</span>적용범위 및 한계</h2>
+
+  <div class="lead">
+    이 장은 v2에서 새로 추가되었습니다. v1.0은 적용 환경과 생산 규모를 명시하지 않은 채
+    &ldquo;양산&rdquo;, &ldquo;로트&rdquo;, &ldquo;전수검사&rdquo; 같은 대량 생산 어휘를 사용했고,
+    그 결과 <strong>대량 양산 인라인 라인</strong>을 전제로 읽혔습니다.
+    그 기준에서는 이 제안이 성립하지 않습니다. <strong>명시하지 않은 전제는 읽는 사람이 채웁니다.</strong>
+    아래는 본 시스템이 무엇이고 무엇이 아닌지에 대한 확정 서술이며, 이후 모든 서술은 이 정의를 따릅니다.
+  </div>
+
+  <div class="grid2 nobreak">
+    <div class="callout" style="border-color:var(--teal);border-width:1.5px;">
+      <h4 style="color:var(--teal);">주장한다</h4>
+      <ul class="tick" style="margin-bottom:0;">
+        <li>관절 토크센서만으로 힘–변위 곡선을 획득할 수 있다</li>
+        <li>3개 지표로 비가시 마찰 결함을 <b>선별</b>할 수 있다</li>
+        <li>비전·학습 모델 없이 판정 근거를 수치로 제시할 수 있다</li>
+        <li>소량 생산 현장에서 <b>at-line 100% 스크리닝</b>이 가능하다</li>
+      </ul>
+    </div>
+    <div class="callout" style="border-color:#f4b8b8;background:#fffafa;">
+      <h4 style="color:var(--red);">주장하지 않는다</h4>
+      <ul class="cross" style="margin-bottom:0;">
+        <li>고속 충전 라인에 인라인 통합할 수 있다</li>
+        <li>만능재료시험기를 대체한다</li>
+        <li>규격 시험 성적서를 발행할 수 있다</li>
+        <li>충전 완료된 무균 완제품을 전수검사할 수 있다</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>공정 내 위치</h3>
+  <p>
+    본 시스템은 성적서를 발행하는 <strong>확정 시험 장비가 아니라 그 앞단의 스크리닝 도구</strong>입니다.
+    로봇 셀이 전량을 훑어 정상을 통과시키고, 경계·의심품만 공인 장비로 넘깁니다.
+    규격 적합성은 기존 공인 장비가 그대로 담당하므로 <strong>계측기 등급 요구의 적용 대상이 아닙니다.</strong>
+  </p>
+
+  <figure>
+    <svg viewBox="0 0 700 168" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+      <defs>
+        <marker id="pa" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#1c3f61"/></marker>
+        <marker id="pb" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#0d9488"/></marker>
+        <marker id="pc" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto"><path d="M0,0 L7,3.2 L0,6.4 z" fill="#b45309"/></marker>
+      </defs>
+      <rect width="700" height="168" fill="#fff"/>
+
+      <rect x="6" y="56" width="112" height="52" rx="7" fill="#f4f7fa" stroke="#d8e0e8"/>
+      <text x="62" y="79" text-anchor="middle" font-size="12.5" font-weight="700" fill="#0f2942">생산 로트</text>
+      <text x="62" y="96" text-anchor="middle" font-size="10.5" fill="#5b6b7a">100 %</text>
+
+      <line x1="118" y1="82" x2="166" y2="82" stroke="#1c3f61" stroke-width="2.2" marker-end="url(#pa)"/>
+
+      <rect x="170" y="38" width="166" height="88" rx="8" fill="#ecfeff" stroke="#0d9488" stroke-width="2"/>
+      <text x="253" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2942">협동로봇 촉각 셀</text>
+      <text x="253" y="81" text-anchor="middle" font-size="10.5" fill="#0f766e">100 % 스크리닝</text>
+      <text x="253" y="98" text-anchor="middle" font-size="10" fill="#5b6b7a">관절 토크센서 · 3지표</text>
+      <text x="253" y="114" text-anchor="middle" font-size="10" fill="#5b6b7a">성적서 발행 없음</text>
+
+      <path d="M336 62 L418 34" stroke="#0d9488" stroke-width="2.2" fill="none" marker-end="url(#pb)"/>
+      <text x="378" y="26" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0d9488">정상 (대다수)</text>
+      <path d="M336 104 L418 132" stroke="#b45309" stroke-width="2.2" fill="none" marker-end="url(#pc)"/>
+      <text x="378" y="154" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">경계 · 의심품 (소수)</text>
+
+      <rect x="422" y="12" width="116" height="44" rx="7" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.5"/>
+      <text x="480" y="32" text-anchor="middle" font-size="11.5" font-weight="700" fill="#065f46">공정 통과</text>
+      <text x="480" y="48" text-anchor="middle" font-size="10" fill="#5b6b7a">이력 데이터 축적</text>
+
+      <rect x="422" y="110" width="116" height="46" rx="7" fill="#fffaf3" stroke="#fbcfa4" stroke-width="1.5"/>
+      <text x="480" y="130" text-anchor="middle" font-size="11.5" font-weight="700" fill="#b45309">공인 시험 장비</text>
+      <text x="480" y="146" text-anchor="middle" font-size="10" fill="#5b6b7a">UTM · 교정 로드셀</text>
+
+      <line x1="538" y1="133" x2="580" y2="133" stroke="#1c3f61" stroke-width="2.2" marker-end="url(#pa)"/>
+      <rect x="584" y="110" width="110" height="46" rx="7" fill="#f4f7fa" stroke="#d8e0e8"/>
+      <text x="639" y="130" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">확정 판정</text>
+      <text x="639" y="146" text-anchor="middle" font-size="10" fill="#5b6b7a">성적서</text>
+    </svg>
+    <figcaption>그림 1. 시스템의 공정 내 위치 &mdash; 확정 시험 장비를 대체하지 않고 그 앞단에서 대상을 선별한다.
+      공인 장비 부하는 줄고 검사 커버리지는 넓어진다.</figcaption>
+  </figure>
+
+  <h3>적용 조건</h3>
+  <table>
+    <tr><th style="width:32mm;">항목</th><th>적용 범위</th><th style="width:58mm;">적용 제외</th></tr>
+    <tr><td><b>생산 규모</b></td><td>수십 ~ 수백 개/일 (소량 로트). 검사 인프라가 없어 <b>활강력 검사를 아예 못 하는 현장</b></td><td>분당 수십 개 이상의 연속 라인</td></tr>
+    <tr><td><b>공정 내 위치</b></td><td>at-line 스크리닝 · 공정 내 모니터링</td><td>출하 시험, 성적서 발행 공정</td></tr>
+    <tr><td><b>검사 대상 상태</b></td><td>멸균·충전 이전 부품 또는 미충전 시린지</td><td>충전 완료된 무균 완제품(PFS)</td></tr>
+    <tr><td><b>판정 성격</b></td><td>OK / 경계 / NG 3구간 선별</td><td>합·부 확정 판정</td></tr>
+    <tr><td><b>측정 정확도</b></td><td><b>08/21 실측으로 확정 예정</b> &mdash; 현재 미확정</td><td>공인 교정 등급 정확도</td></tr>
+    <tr><td><b>기술 성숙도</b></td><td>개념 검증(PoC) · 교육 프로젝트 · 개발 기간 9일</td><td>양산 도입 가능 완성품</td></tr>
+  </table>
+
+  <footer class="docfoot"><span>협동로봇 촉각 품질검사 시스템 제안서</span><span>2</span></footer>
+</div>
+
+<!-- ============ 2. 배경 ============ -->
+<div class="page">
+  <h2><span class="num">3</span>배경 &mdash; 왜 촉각인가</h2>
+
+  <h3>비전이 놓치는 영역</h3>
+  <p>
+    산업 검사 자동화는 대부분 비전에 의존합니다. 그러나 비전은 <strong>표면에 드러난 것만</strong> 봅니다.
+    치수, 색상, 스크래치, 이물 부착은 잡아내지만 다음과 같은 결함은 원리적으로 보이지 않습니다.
+  </p>
+  <ul class="tick">
+    <li>내부 마찰 특성의 이상 &mdash; 윤활 코팅 불균일, 부분 건조</li>
+    <li>미세 변형에 의한 걸림 &mdash; 육안 판별 한계 이하의 진원도 이탈</li>
+    <li>조립 체결의 불완전 &mdash; 겉보기에는 결합되었으나 체결력 미달</li>
+    <li>재료 물성의 편차 &mdash; 경화도, 탄성 계수의 로트 간 산포</li>
+  </ul>
+  <p>
+    이런 결함은 <strong>밀어봐야, 눌러봐야, 당겨봐야</strong> 압니다. 즉 힘–변위 곡선이라는 형태로만 관측됩니다.
+    숙련공이 손끝 감각으로 판정해 온 영역이며, 그래서 표준화와 전수검사가 어려웠던 영역이기도 합니다.
+  </p>
+
+  <h3>대상 선정 &mdash; 일회용 시린지</h3>
+  <p>
+    시린지 플런저는 밀 때의 힘이 일정해야 합니다. 뻑뻑하면 투약 속도를 제어할 수 없고 환자의 통증이 커지며,
+    반대로 너무 헐거우면 미세 투약량 조절이 불가능합니다. 원인은 <strong>실리콘 코팅 불균일, 배럴 변형, 가스켓 이물</strong>
+    등인데 모두 육안 검사로는 잡히지 않습니다.
+  </p>
+  <p>
+    활강력(Glide Force)은 ISO 7886 계열 규격의 시험 항목으로, 프리필드 시린지와 자동주사기 개발에서는
+    핵심 품질 지표로 관리됩니다. 다만 현장에서는 만능재료시험기로 <strong>샘플링 검사</strong>만 수행합니다.
+    장비가 고가이고 로딩·언로딩이 수작업이기 때문입니다.
+  </p>
+
+  <div class="callout warn nobreak">
+    <h4>문제 정의</h4>
+    <p style="margin:0;">
+      <strong>보이지 않는 결함을, 고가 장비로, 일부만 검사하고 있다.</strong><br>
+      → 협동로봇의 힘제어로 앞단에 전수 스크리닝을 두면, 장비를 늘리지 않고 검사 범위를 넓힐 수 있다.
+    </p>
+  </div>
+
+  <h3>선정 대안 검토</h3>
+  <p class="muted" style="margin-bottom:2mm;">동일 조건을 만족하는 후보 중 시린지를 선정한 근거입니다.</p>
+  <table>
+    <tr><th style="width:32mm;">후보</th><th class="num-c" style="width:22mm;">힘 범위</th><th>평가</th></tr>
+    <tr><td>기계식 키보드 스위치</td><td class="num-c">0.4~0.6 N</td>
+        <td><span class="badge b-ng">부적합</span>센서 분해능(약 0.2 N) 대비 신호가 작아 곡선이 뭉개짐</td></tr>
+    <tr><td>택트 스위치</td><td class="num-c">1.6~2.6 N</td>
+        <td><span class="badge b-mid">보통</span>측정은 가능하나 변위가 0.3 mm 수준으로 해상도 확보가 어려움</td></tr>
+    <tr><td><b>일회용 시린지</b></td><td class="num-c"><b>5~20 N</b></td>
+        <td><span class="badge b-ok">선정</span>힘·변위 모두 충분, 규격 존재, 불량 모사 용이, 단가 최저</td></tr>
+    <tr><td>스냅핏 버클</td><td class="num-c">10~30 N</td>
+        <td><span class="badge b-mid">보통</span>힘 범위는 좋으나 체결 규격이 제조사별로 상이</td></tr>
+  </table>
+
+  <footer class="docfoot"><span>협동로봇 촉각 품질검사 시스템 제안서</span><span>3</span></footer>
+</div>
+
+<!-- ============ 3. 시스템 구성 ============ -->
+<div class="page">
+  <h2><span class="num">4</span>제안 시스템</h2>
+
+  <figure>
+    <svg viewBox="0 0 720 350" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+      <rect width="720" height="350" fill="#f4f7fa" rx="8"/>
+
+      <!-- 로봇 베이스 -->
+      <rect x="60" y="268" width="96" height="16" rx="4" fill="#0f2942"/>
+      <rect x="84" y="246" width="48" height="26" rx="5" fill="#1c3f61"/>
+      <!-- 링크1 -->
+      <rect x="97" y="150" width="22" height="102" rx="11" fill="#2b587f"/>
+      <circle cx="108" cy="150" r="17" fill="#0f2942"/>
+      <circle cx="108" cy="150" r="6" fill="#5eead4"/>
+      <!-- 링크2 -->
+      <rect x="108" y="132" width="150" height="22" rx="11" fill="#2b587f"/>
+      <circle cx="252" cy="143" r="16" fill="#0f2942"/>
+      <circle cx="252" cy="143" r="5.5" fill="#5eead4"/>
+      <!-- 손목 -->
+      <rect x="243" y="143" width="20" height="52" rx="10" fill="#2b587f"/>
+      <circle cx="253" cy="196" r="14" fill="#0f2942"/>
+      <!-- 가압 팁 -->
+      <rect x="246" y="206" width="14" height="26" rx="3" fill="#0d9488"/>
+      <rect x="240" y="230" width="26" height="7" rx="3" fill="#14b8a6"/>
+
+      <!-- 힘 화살표 -->
+      <path d="M253 244 L253 262" stroke="#b91c1c" stroke-width="3" marker-end="url(#ar)"/>
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#b91c1c"/>
+        </marker>
+      </defs>
+      <text x="262" y="258" font-size="12" fill="#b91c1c" font-weight="700">F</text>
+
+      <!-- 시린지 -->
+      <rect x="236" y="266" width="34" height="62" rx="4" fill="#fff" stroke="#8fa3b5" stroke-width="1.8"/>
+      <rect x="240" y="270" width="26" height="24" rx="2" fill="#cfe3ef"/>
+      <line x1="236" y1="300" x2="270" y2="300" stroke="#8fa3b5" stroke-width="1"/>
+      <line x1="236" y1="310" x2="270" y2="310" stroke="#8fa3b5" stroke-width="1"/>
+      <line x1="236" y1="320" x2="270" y2="320" stroke="#8fa3b5" stroke-width="1"/>
+
+      <!-- 지그 -->
+      <path d="M214 262 L214 336 L292 336 L292 262" fill="none" stroke="#0f2942" stroke-width="5" stroke-linecap="round"/>
+      <rect x="196" y="336" width="114" height="12" rx="3" fill="#0f2942"/>
+      <text x="253" y="330" font-size="10" fill="#0f2942" text-anchor="middle" font-weight="600">JIG</text>
+
+      <!-- 데이터 흐름 -->
+      <path d="M300 180 L432 180" stroke="#0d9488" stroke-width="2.4" stroke-dasharray="7 5" marker-end="url(#ar2)"/>
+      <defs>
+        <marker id="ar2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#0d9488"/>
+        </marker>
+      </defs>
+      <text x="366" y="172" font-size="10.5" fill="#0d9488" text-anchor="middle" font-weight="700">힘 · 위치 스트림</text>
+
+      <!-- 컨트롤러 박스 -->
+      <rect x="440" y="72" width="238" height="86" rx="8" fill="#fff" stroke="#0f2942" stroke-width="2"/>
+      <text x="559" y="97" font-size="12.5" fill="#0f2942" text-anchor="middle" font-weight="700">제어 &middot; 수집</text>
+      <text x="559" y="118" font-size="10" fill="#5b6b7a" text-anchor="middle">DRL 순응제어 / 힘제어</text>
+      <text x="559" y="136" font-size="10" fill="#5b6b7a" text-anchor="middle">ROS 노드 &mdash; 곡선 기록</text>
+
+      <!-- 판정 박스 -->
+      <rect x="440" y="176" width="238" height="86" rx="8" fill="#0f2942"/>
+      <text x="559" y="201" font-size="12.5" fill="#fff" text-anchor="middle" font-weight="700">판정 로직</text>
+      <text x="559" y="222" font-size="10" fill="#9fc4dd" text-anchor="middle">Break-loose / Glide / 변동폭</text>
+      <text x="559" y="240" font-size="10" fill="#9fc4dd" text-anchor="middle">임계값 비교 → OK &middot; NG</text>
+
+      <path d="M559 158 L559 174" stroke="#0f2942" stroke-width="2.4" marker-end="url(#ar3)"/>
+      <defs>
+        <marker id="ar3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+          <path d="M0,0 L9,4.5 L0,9 z" fill="#0f2942"/>
+        </marker>
+      </defs>
+
+      <!-- 출력 -->
+      <rect x="440" y="280" width="112" height="46" rx="7" fill="#d1fae5" stroke="#0d9488" stroke-width="1.6"/>
+      <text x="496" y="309" font-size="13" fill="#065f46" text-anchor="middle" font-weight="800">OK</text>
+      <rect x="566" y="280" width="112" height="46" rx="7" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.6"/>
+      <text x="622" y="309" font-size="13" fill="#991b1b" text-anchor="middle" font-weight="800">NG</text>
+      <path d="M520 262 L500 278" stroke="#5b6b7a" stroke-width="1.8"/>
+      <path d="M598 262 L618 278" stroke="#5b6b7a" stroke-width="1.8"/>
+
+      <text x="150" y="40" font-size="11.5" fill="#0f2942" font-weight="700">두산 협동로봇</text>
+      <text x="150" y="58" font-size="9.5" fill="#5b6b7a">관절 토크센서 기반 힘 측정</text>
+    </svg>
+    <figcaption>그림 1. 시스템 구성 &mdash; 카메라가 없다. 로봇의 관절 토크센서가 유일한 감각 기관이다.</figcaption>
+  </figure>
+
+  <h3>구성 요소</h3>
+  <table>
+    <tr><th style="width:34mm;">요소</th><th>역할</th></tr>
+    <tr><td><b>협동로봇</b></td><td>접촉점 탐색, 등속 가압, 힘·위치 데이터 생성. 별도 로드셀 없이 관절 토크센서만 사용</td></tr>
+    <tr><td><b>공급 트레이</b></td><td>시린지 16개를 격자 배열. 팔레트 패턴 연산으로 좌표를 생성하므로 개별 티칭 불필요</td></tr>
+    <tr><td><b>고정 지그</b></td><td>시린지 배럴을 수직 고정. 3D 프린팅 또는 알루미늄 프로파일로 제작</td></tr>
+    <tr><td><b>엔드이펙터</b></td><td>그리퍼와 가압 팁을 한 플랜지에 병설. 손목 반전으로 전환해 툴 체인저를 생략</td></tr>
+    <tr><td><b>분류 슈트</b></td><td>OK / NG 배출부. 판정 결과가 물리적으로 분리되어 시연 시 결과가 즉시 보임</td></tr>
+    <tr><td><b>데이터 수집</b></td><td>ROS 노드로 힘·위치를 동기 수집하여 곡선 생성. 판정 후 디지털 출력으로 결과 통지</td></tr>
+  </table>
+
+  <div class="callout nobreak">
+    <h4>비전이 없어도 되는 이유</h4>
+    <p style="margin:0;">
+      플런저 헤드의 정확한 높이를 <strong>미리 알 필요가 없습니다.</strong> 순응제어를 켠 상태로 천천히 하강하면
+      접촉하는 순간 힘이 상승하고, 그 지점을 원점으로 삼으면 됩니다. 개체별 플런저 위치 편차를
+      <strong>촉각이 실시간으로 흡수</strong>하므로 위치 인식 장치가 불필요합니다.
+    </p>
+  </div>
+
+  <footer class="docfoot"><span>협동로봇 촉각 품질검사 시스템 제안서</span><span>4</span></footer>
+</div>
+
+<!-- ============ 4. 동작 시퀀스 ============ -->
+<div class="page">
+  <h2><span class="num">5</span>동작 시퀀스 및 모션 설계</h2>
+
+  <div class="lead">
+    검사 동작만 놓고 보면 &ldquo;누르기&rdquo; 하나입니다. 그러나 <strong>취출 &rarr; 삽입 &rarr; 검사 &rarr; 분류 배출</strong>의
+    완결된 셀로 구성하면 협동로봇의 모션 명령어를 폭넓게 활용하게 되며, 시스템으로서의 완성도도 함께 올라갑니다.
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 720 320" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+      <rect width="720" height="320" fill="#f4f7fa" rx="8"/>
+
+      <!-- 작업반경 -->
+      <path d="M110 250 A 250 250 0 0 1 610 250" fill="none" stroke="#c3d3e0"
+            stroke-width="1.6" stroke-dasharray="7 6"/>
+      <text x="614" y="252" font-size="9" fill="#8fa3b5">작업반경</text>
+
+      <!-- 로봇 베이스 -->
+      <circle cx="360" cy="56" r="27" fill="#0f2942"/>
+      <circle cx="360" cy="56" r="10" fill="#5eead4"/>
+      <text x="360" y="26" font-size="11" fill="#0f2942" text-anchor="middle" font-weight="700">협동로봇</text>
+
+      <!-- 트레이 -->
+      <rect x="66" y="170" width="182" height="126" rx="7" fill="#fff" stroke="#0f2942" stroke-width="2"/>
+      <g fill="#cfe3ef" stroke="#8fa3b5" stroke-width="1">
+        <circle cx="97"  cy="199" r="10"/><circle cx="132" cy="199" r="10"/>
+        <circle cx="167" cy="199" r="10"/><circle cx="202" cy="199" r="10"/>
+        <circle cx="97"  cy="227" r="10"/><circle cx="132" cy="227" r="10"/>
+        <circle cx="167" cy="227" r="10"/><circle cx="202" cy="227" r="10"/>
+        <circle cx="97"  cy="255" r="10"/><circle cx="132" cy="255" r="10"/>
+        <circle cx="167" cy="255" r="10"/><circle cx="202" cy="255" r="10"/>
+        <circle cx="97"  cy="283" r="10"/><circle cx="132" cy="283" r="10"/>
+        <circle cx="167" cy="283" r="10"/><circle cx="202" cy="283" r="10"/>
+      </g>
+      <text x="157" y="162" font-size="10.5" fill="#0f2942" text-anchor="middle" font-weight="700">공급 트레이 (패턴 4&times;4)</text>
+
+      <!-- 검사 지그 -->
+      <rect x="318" y="176" width="86" height="120" rx="7" fill="#fff" stroke="#0d9488" stroke-width="2.4"/>
+      <rect x="348" y="196" width="26" height="76" rx="3" fill="#fff" stroke="#8fa3b5" stroke-width="1.6"/>
+      <rect x="351" y="199" width="20" height="20" rx="2" fill="#cfe3ef"/>
+      <path d="M361 176 L361 192" stroke="#b91c1c" stroke-width="2.6" marker-end="url(#a1)"/>
+      <defs><marker id="a1" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 z" fill="#b91c1c"/></marker></defs>
+      <text x="361" y="168" font-size="10.5" fill="#0d9488" text-anchor="middle" font-weight="700">검사 지그</text>
+
+      <!-- 슈트 -->
+      <rect x="480" y="176" width="150" height="50" rx="7" fill="#d1fae5" stroke="#0d9488" stroke-width="1.8"/>
+      <text x="555" y="206" font-size="12" fill="#065f46" text-anchor="middle" font-weight="800">OK 슈트</text>
+      <rect x="480" y="246" width="150" height="50" rx="7" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.8"/>
+      <text x="555" y="276" font-size="12" fill="#991b1b" text-anchor="middle" font-weight="800">NG 슈트</text>
+
+      <!-- 경로 -->
+      <path d="M225 186 C265 128 300 128 340 178" fill="none" stroke="#1c3f61"
+            stroke-width="2.6" marker-end="url(#a2)"/>
+      <defs><marker id="a2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+        <path d="M0,0 L9,4.5 L0,9 z" fill="#1c3f61"/></marker></defs>
+      <text x="283" y="120" font-size="10" fill="#1c3f61" text-anchor="middle" font-weight="700">Move J</text>
+
+      <path d="M404 200 C440 178 452 186 476 194" fill="none" stroke="#0d9488"
+            stroke-width="2.4" marker-end="url(#a3)"/>
+      <defs><marker id="a3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+        <path d="M0,0 L9,4.5 L0,9 z" fill="#0d9488"/></marker></defs>
+      <text x="440" y="172" font-size="10" fill="#0d9488" text-anchor="middle" font-weight="700">Move C</text>
+
+      <path d="M404 268 C440 292 452 282 476 272" fill="none" stroke="#b91c1c"
+            stroke-width="2.4" marker-end="url(#a4)"/>
+      <defs><marker id="a4" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto">
+        <path d="M0,0 L9,4.5 L0,9 z" fill="#b91c1c"/></marker></defs>
+      <text x="440" y="308" font-size="10" fill="#b91c1c" text-anchor="middle" font-weight="700">Move C</text>
+    </svg>
+    <figcaption>그림 2. 검사 셀 배치 &mdash; 트레이 취출부터 분류 배출까지 로봇 한 대가 담당한다.</figcaption>
+  </figure>
+
+  <ol class="seq">
+    <li>
+      <b>트레이 취출</b>
+      패턴 연산으로 산출한 <i>n</i>번째 좌표로 <b>Move J</b> 접근 후, <b>Move L</b>로 하강해 파지한다.
+      순응제어와 접촉감지를 병행해 얇은 배럴의 파손을 방지한다.
+      <span class="why">Move J · Move L · 팔레트 패턴 · 순응제어</span>
+    </li>
+    <li>
+      <b>지그 삽입</b>
+      <b>Move L</b>로 직선 삽입하며 삽입력을 모니터링해 안착 여부를 확인한다.
+      규정 삽입력에 도달하지 않으면 미삽입으로 판정하고 재시도한다.
+      <span class="why">힘 기반 안착 검증</span>
+    </li>
+    <li>
+      <b>툴 전환</b>
+      플랜지에 그리퍼와 가압 팁을 병설하고, <b>Move JX</b>로 솔루션 스페이스를 전환해
+      손목을 반전시켜 툴을 바꾼다. 툴 체인저 없이 자세 전환만으로 해결한다.
+      <span class="why">Move JX · 솔루션 스페이스</span>
+    </li>
+    <li>
+      <b>접촉점 탐색</b>
+      순응제어를 켠 채 <b>Move Spiral</b>로 나선 탐색하며 플런저 헤드 중심을 찾는다.
+      접촉 임계값을 넘는 순간 정지하고 그 지점을 변위 원점으로 설정한다.
+      <span class="why">비전 없이 개체 편차를 흡수하는 핵심 단계</span>
+    </li>
+    <li>
+      <b>등속 가압 &amp; 곡선 획득</b>
+      일정 속도로 플런저를 밀며 힘과 변위를 동시 기록한다. 속도를 낮게 유지해야
+      동적 효과가 배제되고 마찰 특성이 순수하게 드러난다.
+      <span class="why">힘제어 · 곡선 획득 본 구간</span>
+    </li>
+    <li>
+      <b>판정</b>
+      Break-loose force, Glide force, 변동폭 세 지표를 산출해 임계값과 비교한다.
+    </li>
+    <li>
+      <b>NG 재검 루프</b>
+      변동폭 초과로 NG 판정된 경우, <b>Move Periodic</b>으로 시린지를 흔들어 이물 위치를 재분포시킨 뒤
+      1회에 한해 재측정한다. 재현되면 진성 불량으로 확정한다.
+      <span class="why">Move Periodic · If / Repeat 흐름제어</span>
+    </li>
+    <li>
+      <b>분류 배출</b>
+      판정 결과에 따라 <b>Move C</b>로 OK 또는 NG 슈트로 이송한다. 경유점에 반경을 부여해
+      블렌딩하면 정지 없이 흐르는 경로가 되어 사이클 타임이 단축된다.
+      <span class="why">Move C · 반경 블렌딩</span>
+    </li>
+    <li>
+      <b>인덱스 증가 후 반복</b>
+      패턴 인덱스를 증가시켜 트레이 16개를 모두 소진할 때까지 순환한다.
+      전 과정에서 <b>Thread</b>로 안전 신호를 병렬 감시한다.
+      <span class="why">Sub · Repeat · Thread</span>
+    </li>
+  </ol>
+
+  <footer class="docfoot"><span>협동로봇 촉각 품질검사 시스템 제안서</span><span>5</span></footer>
+</div>
+
+<!-- ============ 4-2. 모션 설계 ============ -->
+<div class="page">
+  <h2><span class="num">5</span>동작 시퀀스 및 모션 설계 <span style="font-size:9.5pt;font-weight:600;color:var(--muted);">— 계속</span></h2>
+
+  <h3>모션 명령어 구성</h3>
+  <p>
+    각 명령어는 연출을 위해 넣은 것이 아니라, 해당 단계에서 <strong>그 명령어라야 하는 이유</strong>가 있습니다.
+    결과적으로 교육 과정에서 다룬 모션·흐름제어 명령어를 대부분 실제 목적을 갖고 사용하게 됩니다.
+  </p>
+  <table>
+    <tr><th style="width:34mm;">단계</th><th style="width:36mm;">사용 명령어</th><th>선택 근거</th></tr>
+    <tr><td>트레이 접근</td><td><b>Move J</b></td><td>원거리 이동이며 특이점 영향을 받지 않음. 경로 예측이 불필요한 구간</td></tr>
+    <tr><td>파지 · 삽입</td><td><b>Move L</b> + 순응제어</td><td>근거리 정밀 접근. 경로가 예측 가능해야 배럴 파손을 막을 수 있음</td></tr>
+    <tr><td>트레이 인덱싱</td><td>팔레트 패턴 연산</td><td>16개 좌표를 개별 티칭하지 않고 수식으로 생성. 트레이 규격 변경에 대응 가능</td></tr>
+    <tr><td>툴 전환</td><td><b>Move JX</b> (솔루션 스페이스)</td><td>손목 반전으로 그리퍼&harr;가압 팁 전환. 툴 체인저 비용을 0으로 만드는 선택</td></tr>
+    <tr><td>접촉점 탐색</td><td><b>Move Spiral</b></td><td>헤드 중심 위치를 모르는 상태에서의 탐색. 교재에 명시된 Hole Search 용도와 동일</td></tr>
+    <tr><td>가압 검사</td><td>저속 <b>Move L</b> + 힘 모니터링</td><td>등속성이 곡선 품질을 좌우하므로 직선 등속 이동이 필수</td></tr>
+    <tr><td>재검 전 처리</td><td><b>Move Periodic</b></td><td>이물 위치를 재분포시켜 검출 재현성을 검증. 교재의 Shaking 모션 용도</td></tr>
+    <tr><td>분류 배출</td><td><b>Move C</b> + 반경 블렌딩</td><td>정지 없이 흐르는 곡선 경로로 사이클 타임 단축</td></tr>
+    <tr><td>흐름 제어</td><td><b>If / Sub / Repeat</b></td><td>판정 분기, 재검 루프, 트레이 순환</td></tr>
+    <tr><td>안전 감시</td><td><b>Thread</b> + 안전영역</td><td>메인 동작과 병렬로 신호 감시. 작업자 접근 시 감속 &mdash; 협동로봇의 정체성</td></tr>
+  </table>
+
+  <div class="callout warn nobreak">
+    <h4>시연 리듬 설계 &mdash; 느린 구간을 어떻게 다룰 것인가</h4>
+    <p style="margin:0 0 2.5mm;">
+      가압 검사 구간은 <strong>본질적으로 느립니다.</strong> 속도를 올리면 동적 효과가 섞여 마찰 특성이 왜곡되므로
+      물리적으로 타협할 수 없는 부분입니다. 따라서 속도를 올리는 대신 <strong>구성으로 해결</strong>합니다.
+    </p>
+    <ul class="tick" style="margin-bottom:0;">
+      <li><b>측정 스트로크를 짧게.</b> 전 구간을 밀 필요가 없습니다. 판정에 필요한 초기 피크와 등속 구간 일부만
+          확보하면 되므로 스트로크를 줄여 측정 시간을 압축합니다.</li>
+      <li><b>느린 구간에는 화면으로 시선을 옮깁니다.</b> 로봇이 천천히 미는 동안 모니터에 힘 곡선이 실시간으로
+          그려지게 하면, 정적인 구간이 오히려 가장 극적인 장면이 됩니다.</li>
+      <li><b>빠른 구간과의 대비를 만듭니다.</b> 취출과 배출은 블렌딩을 적극 적용해 경쾌하게,
+          측정은 정밀하게. 속도 대비가 리듬을 만듭니다.</li>
+      <li><b>협동 동작을 마지막에 배치합니다.</b> 작업자가 셀에 접근하면 감속하고, 벗어나면 복귀하는 장면은
+          펜스 없는 협동로봇만이 보여줄 수 있는 마무리입니다.</li>
+    </ul>
+  </div>
+
+  <h3>제어 구조</h3>
+  <pre><span class="c"># 1) 접촉점 탐색 — 순응제어로 물렁하게 만든 뒤 접근</span>
+set_ref_coord(DR_TOOL)
+task_compliance_ctrl(stx=[<span class="k">500</span>, <span class="k">500</span>, <span class="k">500</span>, <span class="k">100</span>, <span class="k">100</span>, <span class="k">100</span>])   <span class="c"># 낮은 강성 = 부드러운 접근</span>
+amovel(approach_pose, v=<span class="k">10</span>, a=<span class="k">10</span>)
+<span class="k">while</span> get_tool_force()[<span class="k">2</span>] &lt; CONTACT_THRESHOLD:   <span class="c"># Z축 접촉 감지</span>
+    wait(<span class="k">0.01</span>)
+stop(DR_SSTOP)
+origin = get_current_posx()[<span class="k">0</span>]                    <span class="c"># 변위 원점 확정</span>
+
+<span class="c"># 2) 등속 가압 — 곡선 획득 구간</span>
+set_stiffnessx(stx=[<span class="k">3000</span>, <span class="k">3000</span>, <span class="k">3000</span>, <span class="k">200</span>, <span class="k">200</span>, <span class="k">200</span>])
+amovel(press_pose, v=<span class="k">1.67</span>, a=<span class="k">5</span>)                  <span class="c"># 100 mm/min</span>
+<span class="c"># → 이 구간의 힘·위치를 ROS 측에서 고주기 샘플링</span>
+
+release_compliance_ctrl()                            <span class="c"># 반드시 해제</span></pre>
+
+  <div class="callout warn nobreak">
+    <h4>구현 시 주의</h4>
+    <ul class="tick" style="margin-bottom:0;">
+      <li><strong>순응제어 해제를 잊지 말 것.</strong> 켜둔 채 다음 동작으로 넘어가면 위치 정밀도가 무너집니다.</li>
+      <li><strong>기준 좌표계는 TOOL로.</strong> 가압 방향이 툴 Z축이어야 강성 설정이 직관적으로 맞아떨어집니다.</li>
+      <li><strong>데이터 수집은 ROS 측에서.</strong> DRL의 <code>tp_log()</code>로 찍으면 샘플링 주기가 느려
+          곡선이 계단처럼 끊깁니다. 힘 토픽을 구독해 고주기로 받아야 판정 가능한 해상도가 나옵니다.</li>
+    </ul>
+  </div>
+
+  <footer class="docfoot"><span>협동로봇 촉각 품질검사 시스템 제안서</span><span>6</span></footer>
+</div>
+
+<!-- ============ 5. 판정 지표 ============ -->
+<div class="page">
+  <h2><span class="num">6</span>판정 지표</h2>
+
+  <figure>
+    <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+      <rect width="720" height="400" fill="#fff"/>
+      <!-- 그리드 -->
+      <g stroke="#e6edf3" stroke-width="1">
+        <line x1="70" y1="60"  x2="680" y2="60"/>
+        <line x1="70" y1="112" x2="680" y2="112"/>
+        <line x1="70" y1="164" x2="680" y2="164"/>
+        <line x1="70" y1="216" x2="680" y2="216"/>
+        <line x1="70" y1="268" x2="680" y2="268"/>
+      </g>
+      <!-- 축 -->
+      <line x1="70" y1="320" x2="680" y2="320" stroke="#0f2942" stroke-width="2"/>
+      <line x1="70" y1="40"  x2="70"  y2="320" stroke="#0f2942" stroke-width="2"/>
+      <!-- 눈금 -->
+      <g font-size="10" fill="#5b6b7a" text-anchor="end">
+        <text x="63" y="324">0</text><text x="63" y="272">5</text>
+        <text x="63" y="220">10</text><text x="63" y="168">15</text>
+        <text x="63" y="116">20</text><text x="63" y="64">25</text>
+      </g>
+      <g font-size="10" fill="#5b6b7a" text-anchor="middle">
+        <text x="70"  y="340">0</text><text x="169" y="340">10</text>
+        <text x="267" y="340">20</text><text x="366" y="340">30</text>
+        <text x="464" y="340">40</text><text x="562" y="340">50</text>
+        <text x="660" y="340">60</text>
+      </g>
+      <text x="375" y="364" font-size="11" fill="#0f2942" text-anchor="middle" font-weight="700">플런저 변위 (mm)</text>
+      <text x="22" y="180" font-size="11" fill="#0f2942" text-anchor="middle" font-weight="700" transform="rotate(-90 22 180)">가압력 (N)</text>
+
+      <!-- 정상 곡선 -->
+      <path d="M70,320 L78,300 C85,240 87,140 90,118 C95,160 103,205 110,219
+               L150,222 L200,219 L250,224 L300,220 L350,225 L400,221
+               L450,226 L500,222 L550,227 L600,224 L611,225
+               C630,215 645,160 660,90"
+            fill="none" stroke="#0d9488" stroke-width="3"/>
+
+      <!-- Break-loose 주석 -->
+      <circle cx="90" cy="118" r="5" fill="#b91c1c"/>
+      <line x1="90" y1="118" x2="150" y2="78" stroke="#b91c1c" stroke-width="1.4" stroke-dasharray="4 3"/>
+      <rect x="150" y="58" width="152" height="34" rx="5" fill="#fee2e2" stroke="#b91c1c" stroke-width="1.2"/>
+      <text x="226" y="74" font-size="10.5" fill="#991b1b" text-anchor="middle" font-weight="700">① Break-loose force</text>
+      <text x="226" y="87" font-size="9" fill="#991b1b" text-anchor="middle">정지마찰 극복 피크</text>
+
+      <!-- Glide 주석 -->
+      <line x1="150" y1="222" x2="600" y2="222" stroke="#b45309" stroke-width="1.4" stroke-dasharray="5 4"/>
+      <rect x="330" y="243" width="140" height="34" rx="5" fill="#fef3c7" stroke="#b45309" stroke-width="1.2"/>
+      <text x="400" y="259" font-size="10.5" fill="#92400e" text-anchor="middle" font-weight="700">② Glide force</text>
+      <text x="400" y="272" font-size="9" fill="#92400e" text-anchor="middle">등속 구간 평균</text>
+      <line x1="400" y1="243" x2="400" y2="224" stroke="#b45309" stroke-width="1.4"/>
+
+      <!-- 변동폭 주석 -->
+      <rect x="470" y="214" width="130" height="18" fill="#0d9488" opacity="0.16"/>
+      <line x1="612" y1="214" x2="612" y2="232" stroke="#0f2942" stroke-width="1.4"/>
+      <line x1="608" y1="214" x2="616" y2="214" stroke="#0f2942" stroke-width="1.4"/>
+      <line x1="608" y1="232" x2="616" y2="232" stroke="#0f2942" stroke-width="1.4"/>
+      <rect x="516" y="150" width="150" height="34" rx="5" fill="#e6f7f4" stroke="#0d9488" stroke-width="1.2"/>
+      <text x="591" y="166" font-size="10.5" fill="#0f5c54" text-anchor="middle" font-weight="700">③ 변동폭 (p-p)</text>
+      <text x="591" y="179" font-size="9" fill="#0f5c54" text-anchor="middle">이물 · 긁힘 시 증가</text>
+      <line x1="612" y1="184" x2="612" y2="212" stroke="#0d9488" stroke-width="1.4" stroke-dasharray="4 3"/>
+
+      <text x="640" y="105" font-size="9" fill="#5b6b7a" text-anchor="end">바닥 접촉</text>
+    </svg>
+    <figcaption>그림 3. 정상품의 전형적 힘–변위 곡선과 세 가지 판정 지표.</figcaption>
+  </figure>
+
+  <table>
+    <tr><th style="width:38mm;">지표</th><th style="width:44mm;">정의</th><th>판정 의미</th></tr>
+    <tr>
+      <td><b>① Break-loose force</b></td>
+      <td>플런저가 처음 움직이기 시작하는 최대 힘</td>
+      <td>과도하게 높으면 실리콘 코팅 부족 또는 장기 보관에 의한 고착</td>
+    </tr>
+    <tr>
+      <td><b>② Glide force</b></td>
+      <td>등속 이동 구간의 평균 가압력</td>
+      <td>규격 범위를 벗어나면 마찰 특성 불량. 투약 제어성에 직접 영향</td>
+    </tr>
+    <tr>
+      <td><b>③ 변동폭 (peak-to-peak)</b></td>
+      <td>등속 구간 내 힘의 최대–최소 차이</td>
+      <td>국부적으로 튀면 이물 혼입, 배럴 내벽 긁힘, 진원도 이탈</td>
+    </tr>
+  </table>
+
+  <div class="callout nobreak">
+    <h4>판정 알고리즘 &mdash; 임계값 비교로 충분한 이유</h4>
+    <p style="margin:0 0 2mm;">
+      세 지표는 모두 <strong>스칼라 값</strong>입니다. 정상 샘플 30개의 평균과 표준편차를 구해
+      <code>평균 ± 3σ</code>를 관리 한계로 잡으면 그대로 판정 기준이 됩니다.
+      통계적 공정관리(SPC)의 표준적 접근이며, 학습 모델이 개입할 여지가 없습니다.
+    </p>
+    <p style="margin:0;" class="muted">
+      단순함이 오히려 장점입니다. 판정 근거를 수치로 설명할 수 있어야 품질 문서로 인정받습니다.
+    </p>
+  </div>
+
+  <footer class="docfoot"><span>협동로봇 촉각 품질검사 시스템 제안서</span><span>7</span></footer>
+</div>
+
+<!-- ============ 6. 불량 유형 ============ -->
+<div class="page">
+  <h2><span class="num">7</span>불량 유형과 곡선 형태</h2>
+
+  <div class="lead">
+    정상품만 구매해 <strong>의도적으로 결함을 만들어</strong> 검증합니다. 추가 비용이 발생하지 않으며,
+    불량 유형별로 곡선 모양이 다르게 나타나므로 <strong>단순 판정을 넘어 원인 추정</strong>까지 목표할 수 있습니다.
+  </div>
+
+  <figure>
+    <svg viewBox="0 0 720 400" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+      <rect width="720" height="400" fill="#fff"/>
+      <g stroke="#e6edf3" stroke-width="1">
+        <line x1="70" y1="60"  x2="680" y2="60"/>
+        <line x1="70" y1="112" x2="680" y2="112"/>
+        <line x1="70" y1="164" x2="680" y2="164"/>
+        <line x1="70" y1="216" x2="680" y2="216"/>
+        <line x1="70" y1="268" x2="680" y2="268"/>
+      </g>
+      <line x1="70" y1="320" x2="680" y2="320" stroke="#0f2942" stroke-width="2"/>
+      <line x1="70" y1="40"  x2="70"  y2="320" stroke="#0f2942" stroke-width="2"/>
+      <g font-size="10" fill="#5b6b7a" text-anchor="end">
+        <text x="63" y="324">0</text><text x="63" y="272">5</text>
+        <text x="63" y="220">10</text><text x="63" y="168">15</text>
+        <text x="63" y="116">20</text><text x="63" y="64">25</text>
+      </g>
+      <g font-size="10" fill="#5b6b7a" text-anchor="middle">
+        <text x="70"  y="340">0</text><text x="267" y="340">20</text>
+        <text x="464" y="340">40</text><text x="660" y="340">60</text>
+      </g>
+      <text x="375" y="364" font-size="11" fill="#0f2942" text-anchor="middle" font-weight="700">플런저 변위 (mm)</text>
+      <text x="22" y="180" font-size="11" fill="#0f2942" text-anchor="middle" font-weight="700" transform="rotate(-90 22 180)">가압력 (N)</text>
+
+      <!-- 실리콘 부족 -->
+      <path d="M70,320 L76,290 C82,180 86,70 90,52 C96,100 104,145 112,152
+               L200,150 L300,155 L400,151 L500,156 L600,153 L611,154
+               C630,140 645,90 660,45"
+            fill="none" stroke="#b91c1c" stroke-width="2.6"/>
+      <!-- 배럴 변형 -->
+      <path d="M70,320 L78,300 C85,245 87,145 90,120 C96,162 104,207 110,220
+               L200,222 L260,220 C300,215 320,150 360,140 C400,132 430,190 470,218
+               L520,222 L570,224 L611,225 C630,215 645,160 660,90"
+            fill="none" stroke="#7c3aed" stroke-width="2.6"/>
+      <!-- 이물 혼입 -->
+      <path d="M70,320 L78,300 C85,245 87,150 90,125 C96,165 104,208 110,220
+               L160,222 L180,222 L185,190 L190,222 L240,224 L280,223 L285,185 L292,224
+               L340,222 L400,225 L430,224 L436,178 L443,225 L500,223 L560,226 L611,225
+               C630,215 645,160 660,90"
+            fill="none" stroke="#b45309" stroke-width="2.6"/>
+      <!-- 정상 -->
+      <path d="M70,320 L78,300 C85,240 87,140 90,118 C95,160 103,205 110,219
+               L150,222 L200,219 L250,224 L300,220 L350,225 L400,221
+               L450,226 L500,222 L550,227 L600,224 L611,225
+               C630,215 645,160 660,90"
+            fill="none" stroke="#0d9488" stroke-width="3.4"/>
+
+      <!-- 범례 -->
+      <g font-size="10.5">
+        <rect x="392" y="248" width="288" height="66" rx="6" fill="#fafcfd" stroke="#d8e0e8"/>
+        <line x1="404" y1="262" x2="428" y2="262" stroke="#0d9488" stroke-width="3.4"/>
+        <text x="436" y="266" fill="#1a2733" font-weight="600">정상품</text>
+        <line x1="404" y1="280" x2="428" y2="280" stroke="#b91c1c" stroke-width="2.6"/>
+        <text x="436" y="284" fill="#1a2733">실리콘 코팅 부족 — 전 구간 상승</text>
+        <line x1="404" y1="298" x2="428" y2="298" stroke="#b45309" stroke-width="2.6"/>
+        <text x="436" y="302" fill="#1a2733">가스켓 이물 — 국부 스파이크</text>
+        <line x1="546" y1="262" x2="570" y2="262" stroke="#7c3aed" stroke-width="2.6"/>
+        <text x="578" y="266" fill="#1a2733">배럴 변형</text>
+      </g>
+    </svg>
+    <figcaption>그림 4. 불량 유형별 예상 곡선. 결함의 물리적 성격이 곡선 형태로 그대로 드러난다.</figcaption>
+  </figure>
+
+  <table>
+    <tr>
+      <th style="width:34mm;">불량 유형</th>
+      <th style="width:44mm;">모사 방법</th>
+      <th>곡선 특징 &amp; 반응 지표</th>
+    </tr>
+    <tr>
+      <td><b>실리콘 코팅 부족</b></td>
+      <td>알코올로 내부 윤활 제거</td>
+      <td>전 구간이 위로 이동. <span class="badge b-ng">①②</span> 두 지표 동시 상승</td>
+    </tr>
+    <tr>
+      <td><b>가스켓 이물</b></td>
+      <td>미세 이물(실밥, 분진) 부착</td>
+      <td>평균은 정상이나 특정 지점에서 스파이크. <span class="badge b-ng">③</span> 변동폭만 증가</td>
+    </tr>
+    <tr>
+      <td><b>배럴 변형</b></td>
+      <td>배럴 측면을 눌러 진원도 이탈 유발</td>
+      <td>중간 구간에서 완만한 융기 후 복귀. <span class="badge b-ng">③</span> 구간 편차 증가</td>
+    </tr>
+    <tr>
+      <td><b>플런저 편심</b></td>
+      <td>사선으로 삽입한 이력 부여</td>
+      <td>초기 피크 이후 불규칙. <span class="badge b-ng">①③</span> 복합 반응</td>
+    </tr>
+  </table>
+
+  <p class="muted">
+    ※ 위 곡선은 물리적 원리에 기반한 예상 형태이며, 실제 형상과 임계값은 실험을 통해 확정합니다.
+    정상 샘플 30개 이상으로 기준선을 먼저 수립하는 것이 1차 목표입니다.
+  </p>
+
+  <footer class="docfoot"><span>협동로봇 촉각 품질검사 시스템 제안서</span><span>8</span></footer>
+</div>
+
+<!-- ============ 7. 비용 · 일정 ============ -->
+<div class="page">
+  <h2><span class="num">8</span>비용 산정</h2>
+
+  <table>
+    <tr><th style="width:52mm;">항목</th><th>사양 및 비고</th><th class="num-r" style="width:26mm;">비용</th></tr>
+    <tr><td>실험용 시린지 10 mL</td><td>100개입. 산업용 디스펜서 시린지 사용 (구매 제한 없음)</td><td class="num-r">10,000 ~ 20,000</td></tr>
+    <tr><td>배럴 고정 지그</td><td>3D 프린팅 또는 알루미늄 프로파일 조합</td><td class="num-r">10,000 ~ 30,000</td></tr>
+    <tr><td>가압 팁 (그리퍼 병설)</td><td>3D 프린팅 + 고무 패드</td><td class="num-r">5,000 이하</td></tr>
+    <tr><td>공급 트레이 · 분류 슈트</td><td>3D 프린팅 또는 아크릴 가공</td><td class="num-r">10,000 ~ 20,000</td></tr>
+    <tr><td>예비 소모품</td><td>불량 모사용 알코올, 이물 시료 등</td><td class="num-r">5,000 이하</td></tr>
+    <tr class="t-total"><td colspan="2">합계</td><td class="num-r">70,000원 이하</td></tr>
+  </table>
+
+  <div class="callout nobreak">
+    <h4>비용 절감 포인트</h4>
+    <ul class="tick" style="margin-bottom:0;">
+      <li><strong>별도 로드셀 불필요.</strong> 로봇의 관절 토크센서를 그대로 힘 센서로 사용합니다.
+          <span class="badge b-mid">미검증</span> 센서 분해능 약 0.2 N은 <strong>실측값이 아닌 가정</strong>이며,
+          08/21까지 기지 하중으로 실측해 확정합니다. 미달 시 로드셀을 병설합니다.</li>
+      <li><strong>불량 샘플을 사지 않습니다.</strong> 정상품을 직접 가공해 결함을 만들므로 추가 지출이 없고,
+          결함의 종류와 정도를 의도대로 제어할 수 있어 실험 설계가 오히려 유리합니다.</li>
+      <li><strong>사전 검증은 볼펜으로.</strong> 노크식 볼펜(개당 300원)의 클릭 곡선으로 데이터 수집 파이프라인을
+          먼저 검증한 뒤 대상만 교체합니다. 초기 개발에 시린지를 소모하지 않습니다.</li>
+    </ul>
+  </div>
+
+  <h2 style="margin-top:9mm;"><span class="num">9</span>추진 일정</h2>
+
+  <p style="font-size:9.6pt;color:var(--muted);margin-bottom:3mm;">
+    최종 발표 마감은 <strong style="color:var(--navy)">2026. 08. 28.(금)</strong>이며,
+    08/20 기준 <strong style="color:var(--navy)">9일 · 실작업 6일</strong>이 남았습니다.
+    산출물은 로봇 셀에서 실행하는 데모이며, 별도 설비 제작을 전제하지 않습니다.
+    지그·트레이·슈트는 보유 기자재와 기성 클램프로 대체하고 남은 시간을 측정과 판정에 씁니다.
+  </p>
+
+  <figure>
+    <svg viewBox="0 0 656 226" xmlns="http://www.w3.org/2000/svg" font-family="sans-serif">
+    <rect width="656" height="226" fill="#fff"/>
+    <rect x="285" y="30" width="51" height="180" fill="#f4f7fa"/>
+    <rect x="336" y="30" width="51" height="180" fill="#f4f7fa"/>
+    <g font-size="9.5" text-anchor="middle">
+    <text x="208.5" y="14" fill="#5b6b7a" font-weight="600">08/20</text>
+    <text x="208.5" y="26" fill="#5b6b7a" font-size="8.5">목</text>
+    <text x="259.5" y="14" fill="#5b6b7a" font-weight="600">08/21</text>
+    <text x="259.5" y="26" fill="#5b6b7a" font-size="8.5">금</text>
+    <text x="310.5" y="14" fill="#b91c1c" font-weight="600">08/22</text>
+    <text x="310.5" y="26" fill="#b91c1c" font-size="8.5">토</text>
+    <text x="361.5" y="14" fill="#b91c1c" font-weight="600">08/23</text>
+    <text x="361.5" y="26" fill="#b91c1c" font-size="8.5">일</text>
+    <text x="412.5" y="14" fill="#5b6b7a" font-weight="600">08/24</text>
+    <text x="412.5" y="26" fill="#5b6b7a" font-size="8.5">월</text>
+    <text x="463.5" y="14" fill="#5b6b7a" font-weight="600">08/25</text>
+    <text x="463.5" y="26" fill="#5b6b7a" font-size="8.5">화</text>
+    <text x="514.5" y="14" fill="#5b6b7a" font-weight="600">08/26</text>
+    <text x="514.5" y="26" fill="#5b6b7a" font-size="8.5">수</text>
+    <text x="565.5" y="14" fill="#5b6b7a" font-weight="600">08/27</text>
+    <text x="565.5" y="26" fill="#5b6b7a" font-size="8.5">목</text>
+    <text x="616.5" y="14" fill="#5b6b7a" font-weight="600">08/28</text>
+    <text x="616.5" y="26" fill="#5b6b7a" font-size="8.5">금</text>
+    </g>
+    <g stroke="#e6edf3" stroke-width="1">
+    <line x1="234" y1="30" x2="234" y2="210"/>
+    <line x1="285" y1="30" x2="285" y2="210"/>
+    <line x1="336" y1="30" x2="336" y2="210"/>
+    <line x1="387" y1="30" x2="387" y2="210"/>
+    <line x1="438" y1="30" x2="438" y2="210"/>
+    <line x1="489" y1="30" x2="489" y2="210"/>
+    <line x1="540" y1="30" x2="540" y2="210"/>
+    <line x1="591" y1="30" x2="591" y2="210"/>
+    </g>
+    <line x1="183" y1="30" x2="183" y2="210" stroke="#0f2942" stroke-width="1.6"/>
+    <g font-size="10.5" fill="#1a2733">
+    <text x="175" y="53" text-anchor="end" font-weight="600">실험 1 · 힘 측정 능력</text>
+    <rect x="186" y="40" width="96" height="18" rx="4" fill="#0f2942"/>
+    <text x="194" y="53" font-size="9" fill="#9fc4dd">측정 능력 확정</text>
+    <text x="175" y="89" text-anchor="end" font-weight="600">데이터 수집 · 곡선 획득</text>
+    <rect x="186" y="76" width="198" height="18" rx="4" fill="#1c3f61"/>
+    <text x="175" y="125" text-anchor="end" font-weight="600">판정 기준 수립</text>
+    <rect x="390" y="112" width="96" height="18" rx="4" fill="#0d9488"/>
+    <text x="398" y="125" font-size="9" fill="#e6f7f4">정상 · 불량 대비</text>
+    <text x="175" y="161" text-anchor="end" font-weight="600">데모 시퀀스 통합</text>
+    <rect x="492" y="148" width="45" height="18" rx="4" fill="#14b8a6"/>
+    <text x="175" y="197" text-anchor="end" font-weight="600">리허설 · 최종 발표</text>
+    <rect x="543" y="184" width="96" height="18" rx="4" fill="#5eead4"/>
+    </g>
+    <path d="M259.5 212 l4.5 4.5 l-4.5 4.5 l-4.5 -4.5 z" fill="#b45309"/>
+    <text x="259.5" y="226" text-anchor="middle" font-size="9" font-weight="700" fill="#b45309">Go / No-Go</text>
+    <path d="M514.5 212 l4.5 4.5 l-4.5 4.5 l-4.5 -4.5 z" fill="#b91c1c"/>
+    <text x="514.5" y="226" text-anchor="middle" font-size="9" font-weight="700" fill="#b91c1c">기능 동결</text>
+    </svg>
+    <figcaption>그림 5. 08/20~08/28 실행 일정. 회색 구간은 주말로, 로봇 없이 가능한 작업(판정 로직·문서)만 배치한다.
+      08/21 측정 능력 확인 결과로 구성을 확정하고, 08/26 18시 이후에는 새 기능을 추가하지 않는다.</figcaption>
+  </figure>
+
+  <div class="callout nobreak">
+    <h4>기간 내 수행하는 것 — 관제 웹</h4>
+    <p style="margin:0 0 4pt;font-size:9.6pt;">
+      가압 구간이 느리다는 점(§5 시연 리듬)을 화면으로 받는다. 로봇이 미는 동안
+      <strong>힘–변위 곡선이 실시간으로 그려지고, 3지표와 OK / 경계 / NG 판정이 함께 표시</strong>된다.
+      검사 시작·정지도 화면에서 한다. 검사 이력은 로컬에 남겨 곡선을 다시 볼 수 있게 한다.
+    </p>
+    <p style="margin:0;font-size:9.6pt;">
+      <strong>화면의 정지 버튼은 안전장치가 아니다.</strong> 브라우저에서 컨트롤러까지 여러 단계를
+      거치는 소프트 정지이며, 안전장치는 물리 E-Stop 하나다. 발표에서도 이렇게 설명한다.
+    </p>
+  </div>
+
+  <div class="callout warn nobreak">
+    <h4>기간 내 수행하지 않는 것</h4>
+    <p style="margin:0;font-size:9.6pt;">
+      현업 인터뷰, 규격 원문 확인, 비파괴성 검증 실험, 로드셀 병설(Go/No-Go 미달 시에만),
+      연속 운전(트레이 자동 교체), 로트 단위 품질 추이 관리.
+      미확인 항목이 확인된 것처럼 읽히지 않도록 발표에도 명시합니다.
+    </p>
+  </div>
+
+  <footer class="docfoot"><span>협동로봇 촉각 품질검사 시스템 제안서</span><span>9</span></footer>
+</div>
+
+<!-- ============ 9. 리스크 · 기대효과 ============ -->
+<div class="page">
+  <h2><span class="num">10</span>리스크 및 대응</h2>
+
+  <table>
+    <tr><th style="width:44mm;">리스크</th><th class="num-c" style="width:18mm;">영향도</th><th>대응 방안</th></tr>
+    <tr>
+      <td><b>힘 데이터 해상도 부족</b></td>
+      <td class="num-c"><span class="badge b-ng">높음</span></td>
+      <td><strong>분해능 0.2 N은 미검증 가정이며 본 과제 최대 리스크.</strong> 08/21까지 기지 하중으로 실측해
+          Go/No-Go 를 판단한다. DRL 로그 대신 ROS로 고주기 수집하고, 부족하면 이동 평균 필터 또는
+          가압 속도 하향. 그래도 미달이면 로드셀을 주 측정 경로로 전환</td>
+    </tr>
+    <tr>
+      <td><b>실장비 미확보</b></td>
+      <td class="num-c"><span class="badge b-ng">높음</span></td>
+      <td>시뮬레이터는 힘 데이터가 실제와 달라 본 주제에 부적합. 장비 사용 일정을 사전 확보하는 것이
+          프로젝트 성립의 전제 조건</td>
+    </tr>
+    <tr>
+      <td><b>개체 산포가 결함보다 큼</b></td>
+      <td class="num-c"><span class="badge b-mid">중간</span></td>
+      <td>동일 로트로 샘플을 통일해 산포를 줄이고, 결함 강도를 단계적으로 조절해 검출 한계를 측정.
+          &ldquo;어느 정도 결함부터 잡히는가&rdquo; 자체가 유의미한 실험 결과</td>
+    </tr>
+    <tr>
+      <td><b>지그 강성 부족</b></td>
+      <td class="num-c"><span class="badge b-mid">중간</span></td>
+      <td>지그가 휘면 그 변형이 곡선에 섞임. 금속 프로파일로 제작하고, 빈 지그를 가압해
+          지그 자체의 응답을 측정한 뒤 보정</td>
+    </tr>
+    <tr>
+      <td><b>가압 팁 미끄러짐</b></td>
+      <td class="num-c"><span class="badge b-ok">낮음</span></td>
+      <td>고무 패드 부착 및 플런저 헤드 형상에 맞춘 오목 팁 설계</td>
+    </tr>
+  </table>
+
+  <h2 style="margin-top:9mm;"><span class="num">11</span>기대효과 및 확장</h2>
+
+  <h3>기대효과</h3>
+  <ul class="tick">
+    <li><b>기술적</b> &mdash; 순응제어와 힘제어를 부가 기능이 아닌 시스템의 본체로 다루는 경험.
+        접촉점 탐색, 강성 튜닝, 힘 데이터 해석까지 힘제어의 전 주기를 관통합니다.</li>
+    <li><b>산업적</b> &mdash; 고가 시험기에 의존하던 샘플링 검사를 저비용 전수 스크리닝으로 보완하는 구체적 대안 제시.
+        확정 시험 건수를 줄이면서 검사 범위는 넓힙니다. 동일 원리가 커넥터 삽입력, 스냅핏 체결력,
+        스프링 강성 검사로 그대로 이식됩니다.</li>
+    <li><b>사회적</b> &mdash; 투약 정확도와 환자 통증에 직결되는 품질 항목의 검사 범위 확대.
+        숙련공의 손끝 감각에 의존하던 판정을 수치로 표준화합니다.
+        같은 원리가 <b>병원 약제부의 조제 안전</b>으로 이어집니다.</li>
+  </ul>
+
+  <h3>확장 방향</h3>
+  <p style="font-size:9.6pt;color:var(--muted);margin-bottom:2mm;">
+    우선 확장처는 공장이 아니라 <strong style="color:var(--navy)">좁은 현장</strong>입니다.
+    적용범위(&sect;2)에서 정의한 대로, 대량 라인의 속도·경제성 제약이 적용되지 않는 쪽이 실제 미충족 수요입니다.
+  </p>
+  <table>
+    <tr><th style="width:34mm;">단계</th><th>내용</th></tr>
+    <tr><td><b>우선 적용처</b></td><td><b>병원 약제부 무균조제 보조</b> &mdash; 좁은 클린룸, 소량 다품종, 세포독성 약물 취급.
+        여기서 힘 곡선은 품질검사가 아니라 <b>조제 공정 무결성 검증</b>으로 쓰입니다.
+        플런저 활강 저항으로 니들 막힘·약물 석출·공기 혼입을, 격막 관통력으로 고무 코어링을 감지합니다.
+        1건당 수 분이 정상 작업 시간이므로 속도 제약이 없고, 조제 1건 = 환자 1명분이라 전수가 기본 단위입니다</td></tr>
+    <tr><td><b>단기</b></td><td>불량 유형 분류 &mdash; OK/NG를 넘어 곡선 형태로 결함 원인까지 추정</td></tr>
+    <tr><td><b>중기</b></td><td>연속 운전 &mdash; 트레이 자동 교체 및 이력 데이터 축적으로 로트 단위 품질 추이 관리</td></tr>
+    <tr><td><b>장기</b></td><td>대상 확대 &mdash; 커넥터 삽입력, 버클 체결력 등 동일 원리의 촉각 검사 항목으로 수평 전개</td></tr>
+  </table>
+
+  <div class="callout nobreak" style="border-color:var(--teal); border-width:1.5px;">
+    <h4>한 줄 요약</h4>
+    <p style="margin:0; font-size:11pt;">
+      <strong>카메라를 달지 않는 것이 이 프로젝트의 한계가 아니라 출발점입니다.</strong>
+      보이지 않는 결함을 손끝으로 잡아내는 일은, 비전이 아니라 힘제어만이 할 수 있습니다.
+    </p>
+  </div>
+
+  <footer class="docfoot"><span>협동로봇 촉각 품질검사 시스템 제안서</span><span>10</span></footer>
+</div>
+
+</body>
+</html>

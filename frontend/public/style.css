@@ -1,0 +1,1843 @@
+:root{
+  --ground:#edf2f7;
+  --surface:#ffffff;
+  --surface-2:#f6f9fc;
+  --surface-3:#e8eef5;
+  --ink:#102030;
+  --muted:#5d7184;
+  --line:#d4dee8;
+  --accent:#0f6a8b;
+  --accent-2:#d9eef5;
+  --grid:#dfe7ef;
+  --ok:#1e7a57;
+  --warn:#9a6a16;
+  --ng:#b23a3a;
+  --ok-bg:#e3f1ea;
+  --warn-bg:#f8efdf;
+  --ng-bg:#f7e2e2;
+  --shadow:0 18px 40px rgba(16,32,48,.08);
+}
+/* ── 다크 팔레트 ───────────────────────────────────────────────────────
+   같은 값을 **두 번** 적는다. CSS 에는 선언 블록을 재사용하는 문법이 없다.
+   한쪽을 고치면 반드시 다른 쪽도 고쳐야 한다 — 어긋나면 "설정에서 다크" 와
+   "시스템이 다크" 가 서로 다른 화면이 되고, 그게 제일 찾기 어려운 종류다.
+
+     ① 시스템이 다크인데 사용자가 라이트로 못 박지 않았을 때
+     ② 사용자가 설정에서 다크를 골랐을 때 (시스템과 무관)
+
+   data-theme 은 theme.js 가 <head> 에서 붙인다. */
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){                 /* ① */
+    --ground:#0c1218;
+    --surface:#121b24;
+    --surface-2:#18222c;
+    --surface-3:#21303d;
+    --ink:#e9f1f8;
+    --muted:#91a5b6;
+    --line:#2a3947;
+    --accent:#68b7d9;
+    --accent-2:#183244;
+    --grid:#23313d;
+    --ok:#56b488;
+    --warn:#d6a251;
+    --ng:#de7070;
+    --ok-bg:#11281f;
+    --warn-bg:#2d2417;
+    --ng-bg:#2f1d1d;
+    --shadow:0 24px 48px rgba(0,0,0,.24);
+  }
+}
+:root[data-theme="dark"]{                          /* ② — ①과 같은 값 */
+  --ground:#0c1218;
+  --surface:#121b24;
+  --surface-2:#18222c;
+  --surface-3:#21303d;
+  --ink:#e9f1f8;
+  --muted:#91a5b6;
+  --line:#2a3947;
+  --accent:#68b7d9;
+  --accent-2:#183244;
+  --grid:#23313d;
+  --ok:#56b488;
+  --warn:#d6a251;
+  --ng:#de7070;
+  --ok-bg:#11281f;
+  --warn-bg:#2d2417;
+  --ng-bg:#2f1d1d;
+  --shadow:0 24px 48px rgba(0,0,0,.24);
+}
+
+/* 브라우저 기본 UI(스크롤바·폼 컨트롤)도 같이 따라가게 한다.
+   이게 없으면 다크로 못 박아도 스크롤바만 하얗게 남는다. */
+:root{color-scheme:light}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){color-scheme:dark}
+}
+:root[data-theme="dark"]{color-scheme:dark}
+:root[data-theme="light"]{color-scheme:light}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    linear-gradient(115deg, rgba(255,255,255,.06) 0 10%, transparent 10% 20%, rgba(255,255,255,.04) 20% 30%, transparent 30%),
+    radial-gradient(circle at top left, rgba(15,106,139,.10), transparent 30%),
+    radial-gradient(circle at top right, rgba(154,106,22,.08), transparent 24%),
+    linear-gradient(180deg, var(--ground), color-mix(in srgb, var(--ground) 85%, #fff 15%));
+  color:var(--ink);
+  font-family:"IBM Plex Sans KR","Pretendard","Segoe UI",sans-serif;
+  /* 15px -> 16px. 여러 사람이 "글자가 작다" 고 했다. 3pt(≈4px) 를 한 번에
+     올리자는 요청이었지만, 레이아웃이 헤더·패널·표에 촘촘히 맞춰져 있어
+     통째로 키우면 줄바꿈이 어긋난다. 본문만 한 단계 올리고, 나머지는
+     레이아웃을 손볼 때 같이 본다 (docs/hmi-feedback.md F-9). */
+  font-size:16px;
+  line-height:1.5;
+}
+
+/* 화면 맨 위 세 층을 **성격별로** 가른다. 예전에는 이동 링크(히스토리·설정),
+   상태 표시(연결됨·idle·SSH 사용 중), 명령(검사 시작·정지·긴급 정지)이 전부
+   같은 알약 모양으로 한 줄에 섞여 있어서, 누르면 페이지가 넘어가는 것과
+   로봇이 움직이는 것이 구분되지 않았다.
+
+     ① .header-top   브랜드 + 이동 — 같은 가로선, 세 화면에서 같은 자리
+     ② .status-strip  상태 — 읽는 것. 누를 수 없다
+     ③ .action-strip  명령 — 누르면 로봇이 움직인다
+
+   헤더 전체가 sticky top:0 이라 스크롤해도 셋 다 손에 닿는다 (긴급 정지). */
+header{
+  display:grid;
+  grid-template-rows:auto auto;
+  gap:14px;
+  padding:16px 24px 16px;
+  border-bottom:1px solid var(--line);
+  /* **불투명이다. 반투명으로 되돌리지 않는다.** 이 띠는 sticky 라서 본문이
+     그 밑을 지나간다. 예전에는 blur 가 되는 브라우저에서만 88% 로 낮췄는데,
+     blur 가 실제로 걸리는 크로미움에서도 로봇 상태 카드가 헤더를 뚫고
+     비쳤다 — 마스터 PC 에서 났다.
+
+     본문 **글자**는 12% 투명 + blur 로 회색 얼룩이 되어 안 보이지만, 카드는
+     불투명한 색면 덩어리다 (캔버스가 `background:var(--surface)`, 카드에
+     테두리·그림자). 색면은 흐려도 색면이라 그대로 눈에 띈다. 알파를 조금
+     남기는 것으로는 안 되고 1 이어야 한다.
+
+     회귀 테스트: backend/tests/test_pages.py 의 `test_헤더가_불투명하다`. */
+  background:var(--surface);
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+
+/* ① 브랜드 + 이동 — **같은 가로선**.
+   nav 를 브랜드 블록에 세로 가운데로 맞추면 부제가 한 줄이냐 두 줄이냐에
+   따라 위아래로 흔들린다. 위쪽 기준으로 고정하고 h1 줄에 맞춰 내린다 —
+   세 화면에서 같은 자리가 되게. */
+.header-top{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:18px 24px;
+  flex-wrap:wrap;
+}
+.header-top .nav{margin-top:6px}
+
+/* ② 상태 + 명령 — 브랜드 줄 아래 */
+/* 상태와 명령을 **한 줄에** 나란히 놓는다. 세로로 쌓으면 헤더가 그만큼
+   높아지고, 그 높이는 sticky 라 본문에서 영구히 빠진다 — 아래 넷(곡선·판정
+   요약·운전 패널·로봇 조작)이 한 화면에 들어오느냐를 가르는 예산이다.
+   좁아지면 flex-wrap 이 알아서 두 줄로 되돌린다. */
+.right{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  justify-content:flex-end;
+  gap:10px 22px;
+  position:relative;
+}
+
+/* 상태·명령 묶음. 라벨은 레포의 panel-kicker 와 같은 결로 맞춘다 —
+   줄을 더 쓰지 않게 스트립 왼쪽에 인라인으로 붙인다.
+   width:100% 를 주면 둘이 각자 한 줄을 차지해 버린다 (그게 예전 모습). */
+.hgroup{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  justify-content:flex-end;
+  flex:0 1 auto;
+  min-width:0;
+}
+.hgroup-label{
+  margin:0;
+  flex:0 0 auto;
+  font:700 10px/1.1 ui-monospace,monospace;
+  letter-spacing:.16em;
+  text-transform:uppercase;
+  color:var(--muted);
+  opacity:.7;
+}
+.brand{min-width:0}
+.eyebrow{
+  margin:0 0 6px;
+  font:700 11px/1.2 ui-monospace,monospace;
+  letter-spacing:.18em;
+  color:var(--accent);
+}
+.brand-row{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  gap:10px 14px;
+}
+h1{
+  margin:0;
+  font-size:34px;
+  line-height:1;
+  letter-spacing:-.04em;
+  font-weight:800;
+}
+.subtitle{
+  margin:0;
+  color:var(--muted);
+  font-size:14px;
+}
+/* 한국어는 **어절 단위**로 끊는다.
+   기본값은 낱말 가운데를 잘라서 좁은 칸에서 "검사 시 / 작", "긴급 정 / 지",
+   "수동 / 조작 잠김" 처럼 나온다 — 모바일에서 특히 심하다.
+   긴 URL·식별자처럼 어절이 칸보다 긴 것만 예외로 아무 데서나 끊는다. */
+body{word-break:keep-all;overflow-wrap:break-word}
+
+.status-strip,.action-strip{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:flex-end;
+}
+
+/* 주요 화면 이동 — 세 페이지에서 **같은 자리에 같은 세 개**가 있어야 한다.
+   예전에는 검사 화면만 히스토리·설정 링크를 갖고, 히스토리·설정에는
+   "← 검사 화면" 하나뿐이라 히스토리에서 설정으로 바로 못 갔다. 지금 어느
+   화면인지도 알 수 없었다 — aria-current 로 표시한다. */
+.nav{
+  display:flex;
+  gap:6px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.nav-link{
+  display:inline-flex;
+  align-items:center;
+  padding:6px 13px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  color:var(--muted);
+  font:600 12.5px/1 inherit;
+  text-decoration:none;
+  white-space:nowrap;
+  transition:border-color .16s ease, background-color .16s ease, color .16s ease;
+}
+.nav-link:hover{background:var(--surface-3);color:var(--ink)}
+.nav-link[aria-current="page"]{
+  border-color:var(--accent);
+  background:var(--accent-2);
+  color:var(--accent);
+  font-weight:700;
+}
+.nav-link:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.settings-card{
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  align-items:center;
+  padding:14px;
+  border-radius:16px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+}
+.settings-copy strong{
+  display:block;
+  font-size:15px;
+  letter-spacing:-.02em;
+}
+.settings-copy p{
+  margin:6px 0 0;
+  font-size:12.5px;
+  color:var(--muted);
+}
+
+.chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  min-height:30px;
+  padding:4px 10px;
+  border-radius:999px;
+  border:1px solid transparent;
+  background:var(--surface-3);
+  color:var(--muted);
+  font:600 12px/1.1 ui-monospace,monospace;
+}
+/* 마스터 PC 가 main 이 아닐 때만 나온다. 늘 떠 있는 경고는 무시되므로
+   평소에는 아예 없다 (`[hidden]`). 나올 때는 확실히 눈에 띄어야 한다. */
+.chip.branch-bad{
+  background:var(--ng-bg);
+  border-color:var(--ng);
+  color:var(--ng);
+  font-weight:700;
+}
+.chip.auth{
+  border-color:var(--line);
+  cursor:pointer;
+  background:var(--surface);
+}
+.chip.settings{
+  border-color:var(--line);
+  cursor:pointer;
+  background:var(--surface);
+  text-decoration:none;
+}
+/* 로봇 링크 — 세 상태를 색으로 갈라 보여준다. "다른 곳에서 돌고 있다" 를
+   놓치면 남의 작업을 끊게 되므로 제일 눈에 띄어야 한다. */
+.chip.link-ours{border:1px solid var(--ok);color:var(--ok);background:var(--ok-bg);font-weight:600}
+.chip.link-external{border:1px solid var(--warn);color:var(--warn);background:var(--warn-bg);font-weight:700}
+.chip.link-starting{border:1px solid var(--line);color:var(--muted);background:var(--surface-2)}
+.chip.link-down{border:1px solid var(--line);color:var(--muted);background:var(--surface-2)}
+.chip.stale{border:1px solid var(--ng);color:var(--ng);background:var(--ng-bg)}
+.chip.busy{border:1px solid var(--warn);color:var(--warn);background:var(--warn-bg);
+  font-weight:600}
+.chip.auth.locked{
+  border-color:var(--warn);
+  color:var(--warn);
+  background:var(--warn-bg);
+}
+
+button{
+  font:600 14px/1.1 inherit;
+  padding:10px 16px;
+  border-radius:999px;
+  cursor:pointer;
+  border:1px solid var(--accent);
+  background:var(--accent);
+  color:#fff;
+  transition:transform .16s ease, filter .16s ease, border-color .16s ease, background-color .16s ease, color .16s ease;
+}
+button:hover:not(:disabled){transform:translateY(-1px);filter:brightness(1.04)}
+button.ghost{
+  background:transparent;
+  color:var(--accent);
+}
+button:disabled{opacity:.45;cursor:not-allowed;transform:none}
+button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* `hidden` 속성이 **작성자 규칙에 뚫린다.** `[hidden]{display:none}` 은
+   브라우저 기본(UA) 원본이고, `.control-page #ops{display:grid}` 같은 우리
+   규칙은 작성자 원본이라 특정도와 무관하게 이긴다.
+
+   실제로 그랬다 — 1180px 이상 `/control` 에서 `#ops` 의 `hidden` 이 안 먹어서,
+   tmux 없는 PC 라면 "tmux 가 없습니다" 배너와 운전 패널이 **같이** 떴다.
+   그리드 자식에 `display` 를 주는 순간 어디서든 다시 날 수 있다. */
+[hidden]{display:none !important}
+
+/* ── 검사 화면 본문 (/) — 곡선 | 판정 요약, 그 아래 이력 ─────────
+ *
+ * 예전에는 여기에 운전 패널과 로봇 조작까지 넷이 들어 있었다. 세로가
+ * 모자라 1000px 화면에서 넷 중 둘만 보였다 — 열을 어떻게 나눠도 로봇
+ * 조작(1950px)은 윗동강밖에 안 걸렸다. 검사를 지켜보는 일과 팔을
+ * 움직이는 일은 동시에 하지 않으므로, 그 둘은 /control 로 나갔다. */
+main{
+  display:grid;
+  grid-template-columns:minmax(0,1.5fr) minmax(320px,.9fr);
+  gap:18px;
+  padding:22px 24px 18px;
+  align-items:start;
+}
+/* 검사 화면만 두 열의 **바닥을 맞춘다.** 기본 `start` 면 두 열이 각자 제
+   내용 높이를 갖고 서서, 오른쪽 카드가 왼쪽보다 짧거나 길게 끝나 어긋난
+   것으로 보인다. `.control-main` 은 자기 `align-items:start` 를 따로
+   갖고 있어 이 줄에 안 걸린다 — 조작 화면은 자기 media query 에서 따로
+   `stretch` 로 간다 (`.control-page` 를 100dvh 에 못박는 블록). 두 화면이
+   같은 곳을 보고 있으니, 한쪽을 고칠 때 다른 쪽도 같이 볼 것. */
+.inspect-main{align-items:stretch}
+/* ── 읽는 영역 (.read-panel) — 곡선·판정 요약·최근 판정이 **한 카드** ──
+ *
+ *     ┌────────────────────────────┬────────┐
+ *     │              │ 판정 요약     │ 로봇   │
+ *     │  힘–변위 곡선  ├─────────────│ 상태   │
+ *     │              │ 최근 판정     │────────│
+ *     │              │  #21 OK      │ 로봇   │
+ *     │              │  #20 NG      │ 움직임  │
+ *     └────────────────────────────┴────────┘
+ *      ← 두 열의 바닥이 맞는다 (.inspect-main{align-items:stretch})
+ *
+ * 셋을 카드 셋으로 띄워 놓으면 눈이 그 사이를 건너뛴다. 이 화면의 용법은
+ * **곡선을 보면서 지표와 직전 개체를 대조하는 것**이라 한 덩어리여야 한다.
+ * 카드 사이 그림자·여백이 사라지면서 세로도 40px 남짓 돌아온다.
+ *
+ * 껍데기는 `.read-panel` 이 갖고, 안쪽 셋은 배경·테두리를 벗는다. 가르는
+ * 것은 테두리가 아니라 **연한 구분선 하나**다. */
+.read-panel{
+  min-width:0;
+  display:grid;
+  grid-template-columns:1fr;
+  /* 카드 규칙(.plot-wrap, aside, .ops)과 같은 결. color-mix 폴백도 같다. */
+  background:var(--surface);
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:var(--shadow);
+  position:relative;
+  overflow:hidden;
+}
+/* 안쪽 조각은 껍데기를 벗는다 — 카드 안의 카드가 되지 않게.
+   `.plot-wrap::after`(오른쪽 위 원형 워시)는 살려 둔다. 바깥 카드가
+   `overflow:hidden` 이라 밖으로 안 샌다. */
+.read-panel > .plot-wrap,
+.read-panel .side-decision,
+.read-panel .side-log{
+  background:none;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+}
+/* 카드마다 있던 위쪽 그라데이션은 **바깥 카드에 한 번만** 남긴다.
+   안쪽에 그대로 두면 같은 워시가 세 번 겹쳐 얼룩진다. */
+.read-panel > .plot-wrap::before,
+.read-panel .side-decision::before,
+.read-panel .side-log::before{content:none}
+.read-panel::before{
+  content:"";
+  position:absolute;
+  inset:0 auto auto 0;
+  width:100%;
+  height:120px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent);
+  pointer-events:none;
+}
+.rp-side{
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+  min-width:0;
+}
+/* 판정 요약과 최근 판정 사이 — 안쪽 구분선 */
+.read-panel .side-log{border-top:1px solid var(--line)}
+
+/* ── 오른쪽 얇은 열 — 로봇 상태 **한 카드** ──────────────────
+ *
+ * 로봇 움직임은 따로 뜬 카드였다가 이 카드의 마지막 조각으로 들어왔다.
+ * 카드 둘이 나란히 서면 자리를 많이 먹고, 둘 다 "지금 로봇이 무엇을 하고
+ * 있나" 라 나눌 이유가 없다. 껍데기는 `#robot-status` 가 갖고, 안쪽
+ * 조각은 위쪽 구분선 하나로만 갈린다 — 읽는 영역과 같은 관용구다. */
+.rs-motion{
+  margin-top:14px;
+  padding-top:12px;
+  border-top:1px solid var(--line);
+  min-width:0;
+  /* 목록이 남는 높이를 먹고 그 안에서 스크롤한다 (아래 1180px 블록) */
+  display:grid;
+  grid-template-rows:auto minmax(0,1fr);
+}
+/* 카드 안이라 머리를 한 줄로 줄인다 — 바깥 카드였을 때의 위 여백은
+   `.rs-motion` 의 padding 이 대신한다 */
+.rs-motion .history-head{margin:0 0 8px}
+.rs-motion .history-head h2{font-size:13px}
+.rs-motion-all{
+  margin-left:auto;
+  font-size:11.5px;
+  color:var(--muted);
+  white-space:nowrap;
+}
+.rs-motion-all:hover{color:var(--accent)}
+/* 카드 안의 곁들이라 최근 판정보다 한 단 작게 — "굉장히 작게" 가 요구였다.
+   줄이 42px 이면 좁은 칸에 두 줄 반밖에 안 들어간다. */
+.rs-motion .history{font-size:12px}
+.rs-motion .history li{padding:6px 8px;border-radius:9px}
+.rs-motion .history li .t{font-size:10.5px}
+
+.side-log{min-width:0}
+
+/* 2열 — 읽는 영역 | 로봇 열. 읽는 영역 속도 같이 편다:
+   곡선 | 판정 요약·최근 판정.
+
+   **읽는 영역이 뷰포트를 넘지 않게 잡고, 남는 차이는 최근 판정 목록이
+   스크롤로 흡수한다.** 안 그러면 목록 아랫동강이 화면 밖으로 잘려서,
+   "몇 개나 더 있나" 를 알 수 없다. 곡선·판정 요약은 잘리면 안 되는 것이라
+   목록이 양보하는 쪽이 맞다.
+
+   181px = 헤더 141 + main 위 여백 22 + 아래 18. 헤더는 이 폭에서 항상
+   141px 이다 (브랜드·네비 한 줄 + 상태·명령 한 줄). 좁아져서 헤더가
+   접히는 폭에서는 이 블록 자체가 안 걸린다. */
+@media (min-width:1180px){
+  .inspect-main{grid-template-columns:minmax(0,1.55fr) minmax(300px,.62fr)}
+  .read-panel{grid-template-columns:minmax(0,1.55fr) minmax(276px,1fr)}
+  /* 곡선과 옆줄 사이 — 안쪽 구분선 */
+  .read-panel .rp-side{border-left:1px solid var(--line)}
+  /* 목록만 짧게 잡고 그 안에서 스크롤한다. 카드째 뷰포트에 맞추려고
+     `max-height` 를 걸어 봤는데, 그리드 행이 `auto` 라 자식이 안 줄고
+     넘치기만 했다 — 곡선이 2,245px 로 늘어나 잘렸다.
+
+     **기준은 뷰포트가 아니라 곡선의 키다.** 목록을 짧게 잡아 옆줄(판정 +
+     머리·안내·여백 + 목록)이 곡선의 제 높이를 안 넘게 하면 카드가 늘어나지
+     않고, 그러면 헤더가 몇 px 자라도 안 넘친다. 실제로 한 번 자랐다 —
+     다른 세션이 `#run-entry` 한 줄을 넣어 헤더가 141 → 156px 이 됐다.
+
+     168px = **네 줄** (한 줄 42px). 더 보려면 목록 안에서 스크롤한다 —
+     길어져도 아래 것들을 밀어내지 않는다. */
+  .read-panel #history{max-height:168px}
+
+  /* 오른쪽 카드의 바닥을 왼쪽에 맞춘다. 늘어나는 것은 **마지막 조각인
+     로봇 움직임 하나**다 — 상태·개략도·좌표는 제 높이가 있어야 읽힌다.
+
+     `minmax(0,1fr)` 이라야 목록이 길 때 그 안에서 스크롤한다. `auto` 로
+     두면 자식이 안 줄고 카드가 늘어나 바닥이 도로 어긋난다 (읽는 영역에서
+     똑같이 겪었다 — 위 주석).
+
+     `repeat(6,auto)` 의 6 은 **움직임 앞 자식 수**다 (머리·텔레메트리·
+     개략도·안내·경고·좌표). 자식이 늘면 이 수도 같이 고칠 것 —
+     test_pages.py 의 `test_로봇_상태_카드의_자식_수` 가 잡는다. */
+  .inspect-main #robot-status{
+    display:grid;
+    grid-template-rows:repeat(6, auto) minmax(0,1fr);
+    align-content:stretch;
+  }
+  /* 목록이 **자기 높이를 카드에 보태지 않게** 띄운다.
+
+     그냥 `max-height:none` 으로 풀었더니 정반대가 났다: 목록이 50건까지
+     자라 카드를 밀고, `align-items:stretch` 가 왼쪽을 거기 맞춰 늘려서
+     둘 다 2,764px 이 됐다. 바닥은 맞는데 화면 세 배짜리 페이지가 됐다.
+
+     `stretch` 는 **짧은 쪽을 긴 쪽에 맞추는** 것이라, 오른쪽이 제 내용만큼
+     자라면 그게 곧 기준이 된다. 그래서 목록을 절대 배치로 띄워 레이아웃
+     높이 계산에서 빼고, 남는 칸(`inset:0`)을 채우게 한다. 카드의 키는
+     목록 앞 조각들만으로 정해지고, 왼쪽이 더 길면 그만큼 목록이 길어진다.
+
+     1180px 미만에서는 손대지 않는다 — 거기서는 한 줄로 쌓이므로 목록이
+     흐름 안에서 `.history` 의 320px 을 그대로 쓰는 편이 맞다.
+
+     104px = **세 줄 남짓** (한 줄 32px). 목록 앞 조각들만으로 잰 카드가
+     689px, 읽는 영역이 759px 이라 그 차이(70px)만으로는 두 줄이 안 된다.
+     그래서 최소값을 두고, 이 만큼은 왼쪽이 짧아도 지킨다 — 늘어나는 쪽은
+     왼쪽이 맡는다. 왼쪽이 더 길어지면 목록이 그만큼 길어진다. */
+  .inspect-main .rs-motion-box{position:relative;min-height:104px}
+  .inspect-main #motion{
+    position:absolute;
+    inset:0;
+    max-height:none;
+    min-height:0;
+  }
+}
+
+/* ── 로봇 조작 화면 (/control) ──────────────────────────────────
+ *
+ * 운전 패널(브링업·검사 노드) | 로봇 조작(개략도·텔레옵·버튼) 두 열.
+ * 로봇 조작 쪽이 훨씬 길어서 각 열이 **독립된 세로 쌓기**여야 한다 —
+ * 한 그리드에 행으로 놓으면 긴 쪽이 행 높이를 끌어올려 운전 패널이
+ * 화면 밖으로 밀린다 (검사 화면에서 겪었던 그것이다).
+ *
+ * 이 화면의 기준은 **한 화면에 다 들어오는 것**이다. 스크롤을 내려야
+ * 보이는 조작 버튼은 급할 때 없는 것과 같다. 여백·로그 높이·캔버스 폭이
+ * 아래에서 다 묶여 있는 이유다 (1854×950 뷰포트 기준으로 맞췄다). */
+.control-main{
+  display:grid;
+  grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr);
+  gap:16px;
+  padding:16px 20px 12px;
+  align-items:start;
+}
+.control-page #ops,
+.control-page #ops-manual{margin:0;min-width:0}
+/* 두 카드는 같은 안쪽 여백을 쓴다 — 나란히 놓인 카드의 여백이 다르면
+   한쪽이 더 빽빽해 보인다. 18px 은 이 화면에서 세로가 모자란다. */
+.control-page #ops,
+.control-page #ops-manual{padding:14px}
+
+/* 운전 패널 속은 **브링업 위, 검사 노드 아래**로 쌓는다.
+   나란히 두면 한 줄에 셀렉트·이름칸·버튼 넷이 들어가 칸마다 줄이 접히고,
+   그때그때 접히는 줄 수에 따라 패널 높이가 들쭉날쭉했다. 위아래로 쌓으면
+   같은 폭을 둘이 나눠 쓰지 않아 브링업 한 줄이 한 줄로 끝난다. */
+.system-status.in-ops{margin:2px 0 0;padding-top:10px}
+.ops .system-status .history-head{margin:0 0 8px}
+.ops .system-status h2{font-size:16px}
+
+/* 운전 패널 안의 로그는 짧게 — 둘을 세로로 쌓으므로 180px 두 개면
+   패널만으로 한 화면을 넘긴다. 마지막 대여섯 줄이면 무엇이 도는지는 안다. */
+.ops .proc-log{height:104px}
+
+/* 개략도 캔버스는 `width:100%` 다 (아래쪽 #robot-view). 넓은 열에 그대로
+   두면 부풀어 그림 하나가 450px 을 먹는다 — 읽는 그림이지 정밀도를 보는
+   그림이 아니므로 폭을 묶는다.
+
+   조작 화면 쪽은 아래 `.control-page #robot-view` 가 따로 잡는다 (텔레옵
+   패드와 가로선을 맞춰야 해서 값이 다르다). 여기는 검사 화면 몫이다. */
+.robot-status #robot-view{max-width:560px}
+
+/* 로봇 상태 카드의 머리 — 조작 카드(.proc>header)와 같은 결로 */
+.rs-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+}
+.rs-head strong{font-size:15px}
+.rs-head .chip{margin-left:auto}
+/* 비상정지·서보오프. .proc.alert 와 같은 표시다 */
+.robot-status.alert{
+  border-color:var(--ng);
+  box-shadow:0 0 0 1px var(--ng) inset;
+}
+
+/* tmux 가 없으면 app.js 가 운전 패널·조작 카드를 안 펼친다 (로봇 상태는
+   tmux 와 무관하게 남는다 — 텔레메트리는 ROS 에서 온다). 왜 반쯤 비었는지를
+   대신 말한다. */
+.ops-absent{
+  grid-column:1 / -1;
+  margin:0;
+  padding:14px 18px;
+  border:1px solid var(--line);
+  border-radius:16px;
+  background:var(--surface);
+  color:var(--muted);
+  font-size:13px;
+}
+
+/* ── 로봇 조작 카드 ─────────────────────────────────────────────
+ *
+ * 위 = 보는 것(개략도 | 텔레옵), 아래 = 시키는 것(버튼). */
+.manual-cols{display:grid;gap:12px}
+.control-page #manual > header{margin-bottom:10px}
+.mpane{
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:11px 13px 9px;
+  background:var(--surface-2);
+}
+.mpane-head{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:30px;
+  margin:0 0 9px;
+}
+.mpane-head strong{font-size:14px;flex:none}
+/* 제목 옆 한 줄 설명. 좁아지면 이것부터 접힌다 — 없어도 화면은 읽힌다. */
+.mpane-note{
+  font-size:11.5px;
+  color:var(--muted);
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  min-width:0;
+}
+/* 카드 안의 버튼·수치는 헤더 것보다 한 치수 작다. 다 굵으면 "지금 누를 것"이
+   안 보이고, 한 줄마다 몇 px 씩 붙어 카드가 화면을 넘긴다. */
+.mpane-head button{margin-left:auto;flex:none;padding:7px 13px;font-size:12.5px}
+/* 제목줄 다음 한 줄 — 왼쪽은 텔레메트리, 오른쪽은 그리퍼 줄이 온다.
+   `.mpane` 을 앞에 붙여야 아래쪽의 .telemetry·.grip-row 여백을 이긴다. */
+.mpane .mpane-meta{margin:0 0 9px}
+.mpane .telemetry div{padding:6px 9px}
+.mpane .telemetry dt{font-size:10.5px}
+.mpane .telemetry dd{margin-top:2px;font-size:14px}
+.mpane-foot .hint{margin:0;line-height:1.5}
+.mpane-foot .proc-msg{margin:6px 0 0}
+
+/* 두 칸의 **가로선을 맞춘다.** 제목줄·보조줄·캔버스·설명이 각각 같은 행을
+   나눠 갖도록 subgrid 로 묶는다. 칸마다 따로 쌓으면 왼쪽 텔레메트리(46px)와
+   오른쪽 그리퍼 줄(36px) 높이가 달라 캔버스 두 장이 10px 씩 어긋난다 —
+   좌우를 번갈아 보는 화면에서 그 어긋남이 제일 먼저 눈에 걸린다.
+   subgrid 를 모르는 브라우저는 이 줄만 버리고 각자 쌓기로 떨어진다. */
+@media (min-width:900px){
+  .manual-cols{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    grid-template-rows:auto auto auto 1fr;
+    gap:0 14px;
+  }
+  .mpane{grid-row:span 4;display:grid;grid-template-rows:subgrid;row-gap:0}
+}
+/* 캔버스 두 장은 같은 내부 비율(480×195)이라 폭만 같으면 높이가 같다.
+   `align-self:start` 가 없으면 그리드가 replaced 요소를 행 높이만큼 늘려
+   그림이 세로로 찌그러진다. 폭은 묶는다 — 읽는 그림이지 정밀도를 보는
+   그림이 아니라서, 열 폭을 다 쓰면 개략도 하나가 세로 300px 을 먹는다. */
+.control-page #robot-view,
+.control-page #teleop-pad{
+  width:100%;
+  max-width:520px;
+  margin:0 auto;
+  align-self:start;
+}
+
+/* 텔레옵 칸은 .mpane 과 같은 카드다. 여백을 여기서 다시 못박는 이유는
+   .teleop 규칙이 이 파일 아래쪽에 있어 padding 을 되돌려 놓기 때문이다 —
+   2px 차이지만 그만큼 오른쪽 캔버스가 좁아져 두 그림의 높이가 갈렸다. */
+.manual-cols .teleop{margin:0;padding:11px 13px 9px}
+
+/* 아래 줄 — 조그 · 동작 · 티칭 좌표. 셋이 한 줄에 들어가야 카드가
+   한 화면에 남는다. 좁아지면 티칭 좌표부터 아래로 내려간다. */
+.manual-drive{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) minmax(0,1.12fr) minmax(0,.98fr);
+  gap:12px 14px;
+  margin-top:6px;
+}
+.drive-box{
+  min-width:0;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:11px 13px;
+  background:var(--surface-2);
+}
+.drive-label{
+  margin:0 0 9px;
+  font:800 10px/1 inherit;
+  letter-spacing:.09em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+/* 조그는 **축마다 한 칸**으로 세운다 — 한 열에 −/+ 가 위아래로 붙어 있어
+   손이 열만 고르면 된다. 2열 3행으로 두면 같은 여섯 개가 한 행 더 먹어
+   그만큼 카드가 화면 밖으로 나갔다. DOM 순서(X−,X+,Y−,Y+,Z−,Z+)는 그대로
+   두고 열 방향으로만 채운다 — 키보드 순서는 축 짝 그대로다. */
+.manual-drive .jog-grid{
+  margin:0 0 8px;
+  max-width:none;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  grid-template-rows:repeat(2,auto);
+  grid-auto-flow:column;
+}
+.manual-drive .jog-grid button{padding:7px 12px;font-size:13px}
+.manual-drive .shortcut-hint{margin:0}
+/* 제목 줄에 그 칸의 설정 하나를 같이 태운다 (조그 = 스텝). 아래로 한 줄
+   더 쌓으면 그 한 줄이 그대로 긴급 정지를 화면 밖으로 밀어낸다. */
+.drive-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin:0 0 8px;
+}
+.drive-head .drive-label{margin:0}
+.jog-step{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted)}
+.jog-step select{
+  font:inherit;
+  font-size:12.5px;
+  padding:6px 9px;
+  border:1px solid var(--line);
+  border-radius:11px;
+  background:var(--surface);
+  color:var(--ink);
+}
+.manual-drive .controls + .controls{margin-top:8px}
+.manual-drive .controls button,
+.manual-drive .controls select{padding:8px 12px;font-size:12.5px}
+/* 홈·누르기는 즉시 실행, 실습·데모 7종은 한 줄 실행기로 압축한다. */
+.motion-shortcuts button{flex:1 1 0}
+.motion-runner{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto auto;
+  gap:8px;
+  margin-top:8px;
+}
+.motion-runner select{
+  min-width:0;
+  width:100%;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  color:var(--ink);
+  font:inherit;
+  font-size:12.5px;
+}
+.motion-runner button{padding:8px 12px;font-size:12.5px;white-space:nowrap}
+.motion-box #practice-msg{margin:6px 0 0;min-height:0}
+.manual-drive .posbox{margin:0}
+.manual-drive .posbox .hint{margin:3px 0 0;line-height:1.5}
+
+/* 긴급 정지는 두 줄 아래 전폭이다 — 개략도를 보고 있든 버튼을 누르고 있든
+   같은 자리에 있어야 한다. 아래 두 줄(결과·주의)은 붙여 둔다. */
+.manual .estop-wide{margin-top:6px;padding:9px 0}
+.manual > #rb-msg{margin:6px 0 0}
+.manual > .hint{margin:5px 0 0;line-height:1.5}
+
+/* 셋은 좁아져도 **한 줄로 버틴다.** 칸이 좁으면 칸 안에서 버튼이 한 줄 접히는데
+   (+43px), 둘로 줄여 티칭 좌표를 아래로 내리면 한 줄이 통째로 더 생긴다
+   (+130px). 세로가 곧 스크롤인 화면이라 접히는 쪽이 싸다 — 1600×1050 에서
+   둘로 줄였더니 개략도가 최소 크기(219×90)까지 밀렸다.
+   한 열로 쌓는 것은 정말 좁을 때(<900px)뿐이다. */
+@media (max-width:899px){
+  .manual-drive{grid-template-columns:1fr}
+  .manual-drive .drive-box:last-child{grid-column:auto}
+}
+
+/* ── 한 화면 고정 — 남는 높이를 로그와 캔버스가 흡수한다 ─────────
+ *
+ * 픽셀을 세어 맞추는 방식은 **다른 브라우저에서 깨진다.** 크로미움에서
+ * 943px 로 맞춰 놓은 것이 파이어폭스에서는 폰트 줄높이가 몇 px 씩 커져
+ * 그대로 넘쳤다 — 스크롤바가 한 뼘 생긴다.
+ *
+ * 그래서 세는 것을 그만두고 **높이를 뷰포트에 못박는다.** 남거나 모자란
+ * 만큼은 왼쪽에서 로그가, 오른쪽에서 캔버스가 흡수한다. 둘 다 줄어도 쓸모가
+ * 남는 것들이다 (로그는 마지막 몇 줄, 개략도는 작아도 자세는 읽힌다).
+ * 반대로 **버튼 줄과 긴급 정지는 절대 안 줄인다** — 손이 가는 것들이라
+ * 크기가 그때그때 달라지면 안 된다.
+ *
+ * 두 열은 `align-items:stretch` 라 **높이가 정확히 같다.**
+ *
+ * 창이 작으면(<1101px 또는 <820px) 이 블록은 통째로 꺼지고 예전처럼 흐른다.
+ * 820px 은 캔버스를 최소(90px)까지 줄여도 설명 줄이 안 넘치는 선이다 —
+ * 그 아래에서 억지로 밀어 넣으면 텔레옵 설명이 버튼 줄에 깔려 잘렸다.
+ * 좁은 화면에서는 스크롤되는 편이 맞다. */
+@media (min-width:1101px) and (min-height:820px){
+  body.control-page{
+    height:100vh;             /* dvh 를 모르는 브라우저 몫 — 먼저 온다 */
+    height:100dvh;            /* 모바일 주소창이 접혀도 안 흔들린다 */
+    display:flex;
+    flex-direction:column;
+  }
+  body.control-page > header{flex:0 0 auto}
+  .control-main{flex:1 1 auto;min-height:0;align-items:stretch}
+  /* 패널이 안 뜨는 경우(tmux 없음)까지 늘리면 배너 하나가 화면을 다 먹는다 */
+  .ops-absent{align-self:start}
+
+  /* 두 카드 = 열 높이 전체 */
+  .control-page #ops,
+  .control-page #ops-manual{display:flex;flex-direction:column;min-height:0}
+
+  /* 왼쪽 — 브링업과 검사 노드가 남는 높이를 반씩 나눈다 (flex:1 1 0).
+     `min-height:0` 이 없으면 flex 자식은 내용보다 작아지지 않아서, 로그가
+     안 줄고 카드가 그대로 넘친다. */
+  .control-page #ops > .proc,
+  .control-page #ops > .system-status{
+    flex:1 1 0;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  .control-page #ops .system-node{
+    flex:1 1 auto;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  .control-page #ops .proc-log{flex:1 1 auto;height:auto;min-height:46px}
+
+  /* 오른쪽 — 캔버스 두 장이 남는 높이를 먹는다 */
+  .control-page #manual{
+    flex:1 1 auto;
+    display:flex;
+    flex-direction:column;
+    min-height:0;
+  }
+  .control-page .manual-cols{
+    flex:1 1 auto;
+    min-height:0;
+    grid-template-rows:auto auto minmax(90px,1fr) auto;
+  }
+  /* 캔버스는 **폭·높이를 둘 다 auto 로 두고 최대치만 준다.** 그래야 한쪽이
+     걸릴 때 브라우저가 나머지 한쪽을 비율대로 다시 계산해 준다
+     (CSS 2.1 §10.4 replaced 요소 — 둘 다 auto 일 때만 그렇게 한다).
+     칸이 넓으면 max-width 에 걸려 474×193, 칸이 낮으면 max-height 에 걸려
+     325×132 처럼 **비율을 지키며** 작아진다.
+
+     `width:100%` 나 `height:100%` 로 잡으면 안 된다. 지정된 쪽은 그대로 두고
+     반대쪽만 잘라서 그림이 찌그러진다 — 실제로 1200px 창에서 474×374 로
+     늘어났다. object-fit 으로 가리는 것도 답이 아니다: 텔레옵은 마우스
+     좌표를 **박스 크기 기준으로** 비트맵 좌표에 매핑하는데(app.js tpEvtPx),
+     레터박스가 생기면 그 매핑이 어긋나 그린 곳과 로봇이 가는 곳이 달라진다.
+
+     grid 자식은 기본이 stretch 라 replaced 요소도 늘어난다 — center 로 막는다. */
+  .control-page #robot-view,
+  .control-page #teleop-pad{
+    width:auto;
+    height:auto;
+    max-width:100%;
+    max-height:100%;
+    justify-self:center;
+    align-self:center;
+  }
+}
+
+.plot-wrap,
+aside,
+.ops{
+  /* 두 줄이 일부러 겹친다. color-mix 를 모르는 브라우저는 아래 줄을 통째로
+     버리므로, 먼저 온 불투명 값이 남는다. 없으면 배경이 아예 안 그려져
+     카드가 투명해진다. 아는 브라우저는 아래 줄로 덮어써 원래대로 뜬다. */
+  background:var(--surface);
+  background:color-mix(in srgb, var(--surface) 92%, transparent);
+  border:1px solid var(--line);
+  border-radius:22px;
+  box-shadow:var(--shadow);
+}
+
+.plot-wrap{
+  padding:18px 18px 14px;
+  position:relative;
+  overflow:hidden;
+}
+.plot-wrap::before,
+aside::before,
+.ops::before{
+  content:"";
+  position:absolute;
+  inset:0 auto auto 0;
+  width:100%;
+  height:120px;
+  background:linear-gradient(180deg, color-mix(in srgb, var(--accent) 8%, transparent), transparent);
+  pointer-events:none;
+}
+.plot-wrap::after{
+  content:"";
+  position:absolute;
+  right:-80px;
+  top:40px;
+  width:220px;
+  height:220px;
+  border-radius:50%;
+  background:radial-gradient(circle, color-mix(in srgb, var(--accent) 18%, transparent), transparent 68%);
+  pointer-events:none;
+}
+aside{
+  padding:18px 18px 16px;
+  position:relative;
+  overflow:hidden;
+}
+canvas{width:100%;height:auto;display:block}
+.axis-note{
+  margin:10px 2px 0;
+  font-size:12px;
+  color:var(--muted);
+}
+
+.panel-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-end;
+  gap:16px;
+  margin-bottom:14px;
+  position:relative;
+  z-index:1;
+}
+/* 사이드 패널의 머리. 제목과 설명을 가로로 붙이면 폭이 좁을 때 **제목이
+   단어 중간에서 잘린다** ("판정 요 / 약"). 설명이 제목을 밀어내기 때문인데,
+   제목은 줄어들 여지가 없으므로 설명 쪽만 양보하게 한다. */
+.panel-head.side{
+  margin-bottom:16px;
+  flex-wrap:wrap;
+  align-items:flex-start;
+}
+.panel-head.side > div{flex:0 0 auto}
+.panel-head.side .panel-title{white-space:nowrap}
+.panel-head.side .panel-copy{flex:1 1 160px;min-width:0}
+.panel-kicker{
+  margin:0 0 6px;
+  font:700 11px/1.1 ui-monospace,monospace;
+  letter-spacing:.16em;
+  color:var(--accent);
+  text-transform:uppercase;
+}
+.panel-title{
+  margin:0;
+  font-size:22px;
+  line-height:1.05;
+  letter-spacing:-.03em;
+  color:var(--ink);
+  text-transform:none;
+}
+.panel-copy{
+  margin:0;
+  max-width:360px;
+  font-size:12.5px;
+  color:var(--muted);
+  text-align:right;
+}
+
+.hero-band{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin:0 0 14px;
+  opacity:.84;
+}
+.hero-band span{
+  display:inline-flex;
+  align-items:center;
+  padding:7px 10px;
+  border-radius:999px;
+  background:color-mix(in srgb, var(--surface-2) 82%, transparent);
+  border:1px solid color-mix(in srgb, var(--line) 75%, transparent);
+  color:var(--muted);
+  font:700 11px/1 ui-monospace,monospace;
+  letter-spacing:.12em;
+}
+
+.spotlight-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin:0 0 14px;
+}
+.spotlight-card{
+  position:relative;
+  overflow:hidden;
+  margin:0;
+  padding:14px 14px 14px;
+  border-radius:18px;
+  border:1px solid var(--line);
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 11%, transparent), transparent 52%),
+    var(--surface);
+}
+.spotlight-card::after{
+  content:"";
+  position:absolute;
+  inset:auto -10px -18px auto;
+  width:90px;
+  height:90px;
+  border-radius:50%;
+  background:rgba(255,255,255,.16);
+}
+.spotlight-label{
+  display:block;
+  margin-bottom:8px;
+  color:var(--accent);
+  font:700 11px/1 ui-monospace,monospace;
+  letter-spacing:.14em;
+  text-transform:uppercase;
+}
+.spotlight-card strong{
+  display:block;
+  font-size:18px;
+  line-height:1.1;
+  letter-spacing:-.03em;
+}
+.spotlight-card p{
+  margin:8px 0 0;
+  font-size:12.5px;
+  color:var(--muted);
+}
+
+.verdict{
+  position:relative;
+  overflow:hidden;
+  font-size:34px;
+  font-weight:800;
+  letter-spacing:-.04em;
+  text-align:left;
+  padding:18px 18px 20px;
+  border-radius:18px;
+  background:var(--surface-2);
+  color:var(--muted);
+  border:1px solid var(--line);
+}
+.verdict::after{
+  content:"";
+  position:absolute;
+  inset:auto -18px -18px auto;
+  width:120px;
+  height:120px;
+  border-radius:50%;
+  background:rgba(255,255,255,.28);
+}
+.verdict.ok{background:var(--ok-bg);color:var(--ok)}
+.verdict.margin{background:var(--warn-bg);color:var(--warn)}
+/* 자세 개략도 머리의 버튼 + 칩. 버튼이 칩보다 크면 줄이 흔들려서
+   panel-head 가 두 줄이 된다 — 같은 높이로 눌러 둔다. */
+.pose-actions{display:flex;align-items:center;gap:8px}
+.pose-actions button{padding:5px 12px;font-size:12.5px;border-radius:999px}
+
+.verdict.ng{background:var(--ng-bg);color:var(--ng)}
+
+.decision-strip{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin:12px 0 0;
+}
+.decision-strip span{
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  min-height:34px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:var(--surface-2);
+  font:700 11px/1 ui-monospace,monospace;
+  letter-spacing:.12em;
+  color:var(--muted);
+}
+.decision-strip span:nth-child(1){
+  color:var(--ok);
+  background:color-mix(in srgb, var(--ok-bg) 82%, var(--surface) 18%);
+}
+.decision-strip span:nth-child(2){
+  color:var(--warn);
+  background:color-mix(in srgb, var(--warn-bg) 82%, var(--surface) 18%);
+}
+.decision-strip span:nth-child(3){
+  color:var(--ng);
+  background:color-mix(in srgb, var(--ng-bg) 82%, var(--surface) 18%);
+}
+
+.metrics{
+  margin:16px 0 0;
+  display:grid;
+  gap:10px;
+}
+.metrics div{
+  display:flex;
+  justify-content:space-between;
+  align-items:end;
+  gap:10px;
+  padding:10px 12px;
+  border:1px solid var(--line);
+  border-radius:14px;
+  background:var(--surface-2);
+}
+.metrics dt{
+  font-size:12px;
+  color:var(--muted);
+  margin:0;
+}
+.metrics dd{
+  margin:0;
+  font:700 18px/1 ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;
+}
+
+.reasons{
+  font-size:12.5px;
+  color:var(--ng);
+  margin:14px 0 0;
+  min-height:1em;
+  white-space:pre-line;
+}
+
+h2{
+  font-size:12px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--muted);
+  margin:0;
+  font-weight:700;
+}
+.history-head{
+  margin:18px 0 10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:8px;
+}
+.history{
+  list-style:none;
+  margin:0;
+  padding:0;
+  font-size:13px;
+  max-height:320px;
+  overflow-y:auto;
+}
+.history li{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  padding:10px 10px;
+  border:1px solid transparent;
+  border-bottom:1px solid var(--line);
+  border-radius:12px;
+  font-variant-numeric:tabular-nums;
+  cursor:pointer;
+  transition:background-color .15s ease, border-color .15s ease;
+}
+.history li:hover{background:var(--surface-2)}
+.history li.sel{
+  background:var(--surface-2);
+  border-color:color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+.history .v{
+  font-weight:700;
+  font-family:ui-monospace,monospace;
+}
+.history .v.ok{color:var(--ok)}
+.history .v.margin{color:var(--warn)}
+.history .v.ng{color:var(--ng)}
+.history li .t{color:var(--muted);font-size:11px}
+#live-badge{cursor:pointer}
+#live-badge.review{background:var(--warn-bg);color:var(--warn)}
+.hint{font-size:11.5px;color:var(--muted);margin:8px 0 0}
+/* 값을 못 믿는 상태 — 되읽기가 안 되거나 DO 극성이 안 정해졌을 때.
+   조작자가 "이건 추정" 을 눈으로 알아야 한다 (app/gripper_do.py). */
+.hint.stale{color:var(--warn)}
+#grip-src{margin:4px 0 0;line-height:1.4}
+
+.ops{
+  /* main 의 그리드 칸이라 바깥 여백은 grid gap 이 준다 */
+  margin:0;
+  padding:18px;
+  position:relative;
+  overflow:hidden;
+}
+/* 판정 요약과 같은 처리 — 설명이 제목을 밀어 "운전 패 / 널" 로 잘렸다.
+   제목은 줄어들 여지가 없으니 설명 쪽만 양보한다. */
+.ops-head .panel-title{white-space:nowrap}
+.ops-head > div{flex:0 0 auto}
+.ops-head .ops-note{flex:1 1 160px;min-width:0}
+.ops-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  flex-wrap:wrap;
+  gap:10px 16px;
+  margin-bottom:14px;
+  position:relative;
+  z-index:1;
+}
+.ops-note{
+  max-width:540px;
+  font-size:12.5px;
+  color:var(--muted);
+  margin:0;
+  text-align:right;
+}
+.ops-note strong{color:var(--warn)}
+
+.proc-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+}
+.proc{
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:14px;
+  background:color-mix(in srgb, var(--ground) 60%, var(--surface) 40%);
+  min-width:0;
+}
+.proc>header{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  margin-bottom:12px;
+  padding:0;
+  background:none;
+  border:0;
+}
+.dot{
+  width:10px;
+  height:10px;
+  border-radius:50%;
+  background:var(--muted);
+  flex:none;
+  box-shadow:0 0 0 5px color-mix(in srgb, currentColor 12%, transparent);
+}
+.dot.starting{background:var(--warn)}
+.dot.running,.dot.connected,.dot.authority{background:var(--warn)}
+.dot.ready{background:var(--ok)}
+.dot.stopped{background:var(--ng)}
+.phase{margin-left:auto}
+
+.controls{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+}
+.controls select,
+.controls input{
+  font:inherit;
+  font-size:13px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  color:var(--ink);
+  min-width:0;
+}
+.controls input{width:140px}
+
+.proc-msg{
+  font-size:12.5px;
+  color:var(--warn);
+  margin:8px 0 0;
+  min-height:1em;
+}
+.proc-msg.bad{color:var(--ng);font-weight:700}
+
+/* ⚠ 경고는 순환에서 뺀 뒤 전부 세워둔다. 넷이 동시에 뜨면 순환에서는 각각
+   16초 중 4초만 보이는데, 그 4초를 놓친 조작자에게는 없는 것과 같다. */
+.proc-warnings{
+  list-style:none;
+  margin:8px 0 0;
+  padding:0;
+  display:grid;
+  gap:4px;
+}
+.proc-warnings[hidden]{display:none}
+.proc-warnings li{
+  font-size:13px;
+  font-weight:700;
+  line-height:1.4;
+  color:var(--ng);
+}
+
+/* 나머지(운전 상태·명령 결과)는 한 칸에서 한 건씩 보여준다.
+   자식은 모두 같은 흐름에 있지만 JS가 하나만 hidden 해제하므로 겹칠 수 없다. */
+.proc-message-cycle{
+  min-height:2.8em;
+  margin:8px 0 0;
+  display:flex;
+  align-items:flex-start;
+  gap:8px;
+}
+.proc-message-cycle[hidden],
+.proc-message-cycle > [hidden]{display:none}
+.proc-message-cycle .run-info,
+.proc-message-cycle .proc-msg{
+  flex:1 1 auto;
+  min-width:0;
+  min-height:0;
+  margin:0;
+  line-height:1.4;
+}
+.proc-message-page{
+  flex:none;
+  margin-top:1px;
+  padding:2px 6px;
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--muted);
+  font-size:10px;
+  font-family:ui-monospace,monospace;
+}
+.proc-log{
+  margin:12px 0 0;
+  background:var(--surface-2);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:10px 12px;
+  height:180px;
+  overflow-y:auto;
+  font-family:ui-monospace,monospace;
+  font-size:11.5px;
+  line-height:1.45;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  color:var(--ink);
+}
+
+.estop{background:var(--ng);border-color:var(--ng);font-weight:800}
+
+/* 헤더 명령 줄이 다섯 개가 되면서 긴급 정지가 "정지" 바로 옆에 붙었다.
+   급할 때 헛누르지 않도록 한 칸 떨어뜨린다. */
+.action-strip .estop{margin-left:8px}
+
+/* 초기화는 명령이 아니라 정리다. 맨 앞에 두고 나머지와 한 칸 떼어 놓는다.
+   글씨를 흐리게 해서 평소에 눈이 안 가게 한다 — 자주 누를 것이 아니다. */
+.action-strip .reset{margin-right:8px;color:var(--muted)}
+.action-strip .reset:hover{color:var(--ink)}
+
+.telemetry{
+  margin:0 0 12px;
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+}
+.telemetry div{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:8px 10px;
+}
+.telemetry dt{font-size:11px;color:var(--muted);margin:0}
+.telemetry dd{
+  margin:4px 0 0;
+  font-family:ui-monospace,monospace;
+  font-weight:700;
+  font-variant-numeric:tabular-nums;
+  font-size:15px;
+}
+
+.jog-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:6px;
+  margin-bottom:10px;
+  max-width:320px;
+}
+.jog-grid button{
+  background:var(--surface);
+  color:var(--ink);
+  border-color:var(--line);
+  font-family:ui-monospace,monospace;
+}
+.jog-grid button:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.manual .controls label{
+  font-size:12.5px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+#robot-view{
+  width:100%;
+  height:auto;
+  display:block;
+  margin:0 0 4px;
+  border-radius:14px;
+  background:var(--surface);
+  border:1px solid var(--line);
+}
+.estop-wide{width:100%;margin-top:8px;padding:12px 0;font-size:14px}
+.run-info{font-size:13px;margin:8px 0 0;min-height:0}
+.run-info.real{color:var(--ng);font-weight:700}
+.run-info.virtual{color:var(--muted)}
+.proc.mode-real{border-color:var(--ng);box-shadow:0 0 0 1px var(--ng) inset}
+
+.descent{
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:12px 14px;
+  margin-bottom:14px;
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 60%),
+    var(--surface-2);
+  transition:opacity .2s;
+}
+.descent.idle{opacity:.56}
+.descent-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  font-size:12.5px;
+  color:var(--muted);
+  gap:10px;
+}
+.descent-head .sub{font-family:ui-monospace,monospace;font-size:11px}
+.dz{
+  font-family:ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;
+  font-weight:700;
+  font-size:14px;
+  color:var(--ink);
+}
+.descent .bar{
+  position:relative;
+  height:14px;
+  border-radius:999px;
+  margin:9px 0 8px;
+  background:var(--surface);
+  border:1px solid var(--line);
+  overflow:hidden;
+}
+.descent .fill{
+  height:100%;
+  width:0;
+  border-radius:999px;
+  background:linear-gradient(90deg, color-mix(in srgb, var(--accent) 80%, #fff), var(--accent));
+  transition:width .08s linear,background-color .15s;
+}
+.descent.near .fill{background:var(--warn)}
+.descent.hit .fill{background:var(--ok)}
+.descent.miss .fill{background:var(--ng)}
+.contact-z{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.contact-z.hit{color:var(--ok);font-weight:700}
+.contact-z.miss{color:var(--ng);font-weight:700}
+
+.chip.danger{background:var(--ng);color:#fff;border-color:var(--ng);font-weight:700}
+.proc.alert{border-color:var(--ng);box-shadow:0 0 0 1px var(--ng) inset}
+
+.teleop{
+  margin:10px 0;
+  border:1px solid var(--line);
+  border-radius:18px;
+  padding:12px 14px;
+  background:var(--surface-2);
+}
+.teleop-head{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.teleop-head button{margin-left:auto}
+#teleop-pad{
+  width:100%;
+  height:auto;
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:14px;
+  cursor:not-allowed;
+  touch-action:none;
+  user-select:none;
+}
+.teleop.armed #teleop-pad{cursor:crosshair;border-color:var(--accent)}
+.teleop.dragging #teleop-pad{
+  border-color:var(--ng);
+  box-shadow:0 0 0 1px var(--ng) inset;
+}
+
+.system-status{margin:22px 0 18px;padding-top:18px;border-top:1px solid var(--line)}
+.system-status .history-head{margin:0 0 10px}
+.system-node{padding:14px;background:var(--surface-2);box-shadow:none}
+.system-node .controls{margin-top:10px}
+.system-node .proc-log{max-height:120px}
+.shortcut-hint{margin:8px 0 12px;color:var(--muted);font-size:12.5px}
+.shortcut-hint span{white-space:nowrap}
+kbd{
+  display:inline-flex;min-width:25px;min-height:24px;align-items:center;justify-content:center;
+  margin:0 2px;padding:2px 6px;border:1px solid var(--line);border-bottom-width:2px;
+  border-radius:7px;background:var(--surface);color:var(--ink);
+  font:700 11px/1 ui-monospace,monospace;
+}
+.settings-main{display:block;max-width:960px;margin:0 auto;padding:28px 24px 48px}
+.settings-shell{
+  padding:24px;border:1px solid var(--line);border-radius:24px;
+  background:var(--surface);box-shadow:var(--shadow);
+}
+.settings-notice{
+  margin-top:16px;padding:14px 16px;border-left:3px solid var(--accent);
+  border-radius:0 14px 14px 0;background:var(--surface-2);
+}
+.settings-notice p{margin:6px 0 0;color:var(--muted);font-size:13px;line-height:1.6}
+
+/* 테마 선택 — 셋 중 하나. 라디오가 아니라 버튼인 이유는 누른 것이 곧
+   적용이라서다 (저장 버튼이 따로 없다). 고른 것은 aria-pressed 로 표시한다. */
+.theme-choice{display:flex;gap:6px;flex-wrap:wrap}
+.theme-choice button{
+  padding:8px 14px;
+  font:600 13px/1.1 inherit;
+  border:1px solid var(--line);
+  background:var(--surface);
+  color:var(--muted);
+}
+.theme-choice button:hover:not(:disabled){background:var(--surface-2)}
+.theme-choice button[aria-pressed="true"]{
+  border-color:var(--accent);
+  background:var(--accent-2);
+  color:var(--accent);
+  font-weight:700;
+}
+
+.posbox{margin:10px 0;display:grid;gap:6px}
+/* posbox 는 그리드다 — 행의 자동 최소 너비가 input 의 기본 폭(~180px)이라
+   좁은 칸에서는 행이 칸 밖으로 삐져나가 [복사] 가 잘렸다. 0 으로 풀어준다. */
+.posrow{display:flex;gap:6px;align-items:center;min-width:0}
+.poslabel{
+  font-family:ui-monospace,monospace;
+  font-size:12px;
+  color:var(--muted);
+  width:36px;
+  flex:none;
+}
+.posrow input{
+  flex:1;
+  font-family:ui-monospace,monospace;
+  font-size:12.5px;
+  padding:8px 10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  color:var(--ink);
+  min-width:0;
+}
+.posrow input.stale{opacity:.55}
+.posrow button{padding:8px 12px;font-size:12.5px;flex:none}
+
+.grip-row{
+  display:flex;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin:0 0 8px;
+}
+button.grip{
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+  padding:8px 14px 8px 10px;
+}
+button.grip:hover:not(:disabled){border-color:var(--accent)}
+button.grip[aria-pressed="true"]{
+  border-color:var(--accent);
+  background:var(--surface-2);
+}
+.grip-jaw{position:relative;width:22px;height:18px;flex:none}
+.grip-jaw i{
+  position:absolute;
+  top:0;
+  width:6px;
+  height:18px;
+  border-radius:1px;
+  background:var(--muted);
+  transition:transform .18s ease,background-color .18s;
+}
+.grip-jaw i:first-child{left:0}
+.grip-jaw i:last-child{right:0}
+button.grip.open .grip-jaw i{background:var(--accent)}
+button.grip.open .grip-jaw i:first-child{transform:translateX(-3px)}
+button.grip.open .grip-jaw i:last-child{transform:translateX(3px)}
+button.grip.closed .grip-jaw i{background:var(--ng)}
+button.grip.closed .grip-jaw i:first-child{transform:translateX(4px)}
+button.grip.closed .grip-jaw i:last-child{transform:translateX(-4px)}
+
+.view-rot{
+  font-size:12.5px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:6px;
+  margin-left:auto;
+}
+.view-rot select{
+  font:inherit;
+  font-size:12.5px;
+  padding:6px 9px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--surface);
+  color:var(--ink);
+}
+
+@media (max-width:1100px){
+  .header-top{align-items:flex-start}
+  .header-top .nav{margin-top:0}
+  .right{justify-content:flex-start}
+  .status-strip,.action-strip{justify-content:flex-start}
+  .hgroup{justify-content:flex-start;flex-wrap:wrap}
+  /* 한 줄로 쌓는다. DOM 순서가 곧 화면 순서다 —
+     검사: 곡선 → 판정 요약 → 로봇 상태 → 이력
+     조작: 운전 패널 → 로봇 상태 → 로봇 조작 */
+  main,
+  .control-main{grid-template-columns:1fr}
+  .side-log{grid-column:auto}
+  .ops .proc-log{height:150px}
+}
+
+/* ── 히스토리 화면 (/history) ───────────────────────────────────
+ *
+ * 개략도 두 장(이동·자세)과 목록이 **한 화면에 같이** 들어와야 하는
+ * 화면이다. 고른 행을 바꿔가며 되짚는 것이 이 화면의 용법이라, 스크롤을
+ * 오르내리게 만들면 그 용법이 죽는다. 그래서 검사 화면보다 여백·글자를
+ * 한 단계씩 줄여 둔다.
+ */
+.hist-main{display:block;max-width:1180px;margin:0 auto;padding:16px 20px 32px}
+.history-page header{padding:14px 20px 12px}
+.history-page h1{font-size:26px}
+.history-page .subtitle{font-size:12.5px}
+.history-page .panel-title{font-size:17px}
+.history-page .panel-kicker{margin:0 0 3px;font-size:10px}
+.history-page .panel-head.side{margin-bottom:10px}
+.hist-toolbar{
+  display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;
+  padding:8px 14px;margin:0 0 10px;
+  border:1px solid var(--line);border-radius:14px;background:var(--surface);
+}
+.hist-filter{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.hist-flabel{
+  font-size:10.5px;color:var(--muted);
+  font-family:ui-monospace,monospace;margin-right:2px;
+}
+.hist-filter button{padding:4px 10px;font-size:12px;min-height:0}
+.hist-filter button.sel{
+  border-color:var(--accent);
+  background:var(--accent-2);
+  color:var(--accent);
+  font-weight:700;
+}
+.hist-filter select{
+  padding:4px 8px;font-size:12px;border-radius:8px;
+  border:1px solid var(--line);background:var(--surface);color:var(--ink);
+}
+
+.hist-stats{
+  display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;
+}
+.hist-stat{
+  flex:1 1 130px;
+  padding:7px 11px;border:1px solid var(--line);border-radius:11px;
+  background:var(--surface-2);
+  display:flex;flex-direction:column;gap:2px;
+}
+.hist-stat .k{font-size:10.5px;color:var(--muted)}
+.hist-stat .v{
+  font:700 13px/1.2 ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;
+}
+.hist-empty{color:var(--muted);font-size:13px;display:block;line-height:1.7}
+.hist-stats:has(.hist-empty){
+  display:block;padding:12px 14px;
+  border:1px solid var(--line);border-radius:12px;background:var(--surface-2);
+}
+
+.hist-grid{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;align-items:start}
+/* 왼쪽은 개략도 두 장이 세로로 쌓인다 — 같은 동작을 두 각도로 본다. */
+.hist-col{display:grid;gap:12px}
+.hist-shell{
+  padding:14px 16px;border:1px solid var(--line);border-radius:16px;
+  background:var(--surface);box-shadow:var(--shadow);
+}
+#trace-view,#pose-view{
+  width:100%;height:auto;display:block;
+  border-radius:12px;background:var(--surface-2);border:1px solid var(--line);
+}
+.hist-detail{
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));
+  gap:6px;margin:10px 0 0;
+}
+.hist-detail>div{
+  display:flex;justify-content:space-between;gap:8px;
+  padding:5px 9px;border-radius:9px;background:var(--surface-2);
+}
+.hist-detail dt{font-size:11px;color:var(--muted)}
+.hist-detail dd{
+  margin:0;font:600 11.5px/1.3 ui-monospace,monospace;
+  font-variant-numeric:tabular-nums;text-align:right;
+}
+/* 목록이 이 화면의 주인공이다. 왼쪽 개략도 두 장과 키를 맞춘다. */
+.hist-list{max-height:620px}
+.history-page .hint{margin:6px 0 0;line-height:1.55}
+
+@media (max-width:980px){
+  .hist-grid{grid-template-columns:1fr}
+  .hist-list{max-height:320px}
+}
+
+@media (max-width:820px){
+  body{font-size:14px}
+  header{padding:14px 16px 12px}
+  h1{font-size:28px}
+  .subtitle{font-size:13px}
+  main{padding:16px}
+  .ops{margin:0 16px 16px;padding:14px}
+  .ops-head,
+  .panel-head{
+    flex-direction:column;
+    align-items:flex-start;
+  }
+  .panel-copy,
+  .ops-note{text-align:left;max-width:none}
+  .proc-grid{grid-template-columns:1fr}
+  .telemetry{grid-template-columns:1fr}
+  .spotlight-grid{grid-template-columns:1fr}
+}
+
+@media (max-width:560px){
+  .plot-wrap,
+  aside,
+  .ops,
+  .proc,
+  .teleop,
+  .descent{border-radius:18px}
+  .action-strip,
+  .status-strip{width:100%}
+  .link-lost{flex-basis:100%;max-width:none;width:100%}
+  .control-stack{width:100%}
+
+  /* flex 로 다섯을 한 줄에 균등 배분하면 390px 화면에서 버튼 하나가 64px 이
+     된다 — 글자가 세 줄로 쪼개지고 border-radius:999px 이라 원형이 된다.
+     2열로 접고, **긴급 정지는 한 줄을 통째로** 쓴다 (급할 때 가장 크게). */
+  .action-strip{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:8px;
+  }
+  .action-strip button{
+    flex:none;
+    min-height:46px;      /* 손가락 터치 최소치 */
+    border-radius:14px;   /* 999px 은 좁고 높은 칸에서 원이 된다 */
+    padding:10px 8px;
+    white-space:normal;
+  }
+  /* 여섯이 되면 2열에 빈칸이 생긴다. 초기화는 맨 위 한 줄, 긴급 정지는
+     맨 아래 한 줄로 두고 가운데 넷만 2열로 둔다 —
+       ──── 초기화 ────
+       브링업     검사 노드
+       검사 시작   정지
+       ──── 긴급 정지 ──── */
+  .action-strip .reset{grid-column:1/-1;margin-right:0}
+  .action-strip .estop{grid-column:1/-1;margin-left:0}
+  .run-entry{text-align:right}
+  .controls{align-items:stretch}
+  .controls input,
+  .controls select,
+  .controls button{width:100%}
+  .jog-grid,
+  .telemetry{max-width:none}
+  .posrow{flex-wrap:wrap}
+  .poslabel{width:auto}
+  .view-rot{margin-left:0}
+}
+
+/* CONTROL 열 — 버튼 줄 위에, 실행 중 한 줄 아래에. .hgroup 이 flex row 라
+ * 감싸지 않으면 한 줄이 버튼 **옆에** 붙는다 (실제로 그랬다). */
+.control-stack{
+  display:flex;
+  flex-direction:column;
+  align-items:flex-end;
+}
+
+/* 실행 중인 진입점 한 줄 — 디버그용.
+ *
+ * 검사가 도는 동안만 보이고 끝나면 사라진다. display 가 아니라 opacity 로
+ * 감추는 이유: 이 줄 위가 [검사 시작][정지][긴급 정지] 라, 줄이 나타났다
+ * 사라질 때마다 버튼이 위아래로 밀린다. 급할 때 긴급 정지를 헛누르게 된다.
+ * 자리는 늘 잡아두고 투명도만 바꾼다. */
+.run-entry {
+  margin: 4px 0 0;
+  min-height: 1.1em;
+  font-size: 11px;
+  line-height: 1.1em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted, #8a94a6);
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity .35s ease;
+  pointer-events: none;
+}
+.run-entry.on { opacity: .75; }
+
+/* 검사 중 로봇 연결 단절 — STATUS 왼쪽의 작은 경고 박스.
+   전체 폭 배너는 sticky 헤더 높이를 키워 아래 작업 영역을 통째로 민다.
+   전문은 title 로 남기고 화면에는 최대 두 줄만 보인다. */
+.link-lost{
+  flex:0 1 360px;
+  max-width:360px;
+  margin:0;
+  padding:7px 10px;
+  border-radius:9px;
+  background:var(--ng-bg);
+  border:1px solid var(--ng);
+  color:var(--ng);
+  font-weight:700;
+  font-size:11.5px;
+  line-height:1.35;
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+}
+.link-lost[hidden]{display:none}
+
+/* 명령의 답이 실패일 때 — 진입점 표시(흐린 회색)와 같은 무게로 두면 못 본다. */
+.run-entry.bad { color: var(--ng); opacity: 1; font-weight: 600; }
+
+/* 기동 버튼 켜짐 (브링업·검사 노드) — 글씨(ON/OFF)가 주된 신호이고,
+   점은 곁들이다. 색만으로 알리지 않는다 (색각 이상·흑백 화면). */
+.action-strip button[aria-pressed="true"] {
+  border-color: var(--ok);
+  color: var(--ok);
+  font-weight: 700;
+}
+.action-strip button[aria-pressed="true"]::before {
+  content: "";
+  display: inline-block;
+  width: 7px; height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--ok);
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .run-entry { transition: none; }
+}

@@ -1,0 +1,14 @@
+# 백엔드 의존성.  python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt
+fastapi==0.115.6
+uvicorn[standard]==0.34.0
+python-dotenv==1.0.1
+
+# rclpy 는 pip 로 설치하지 않는다. ROS 2 Jazzy 를 소싱하면 들어온다.
+#   source /opt/ros/jazzy/setup.bash
+# 소싱하지 않아도 백엔드는 뜬다 (합성 스트림으로 동작).
+
+# ROS 연동 모드에 필요. venv 는 격리되어 있어서 rclpy 메시지가 쓰는 numpy 를
+# venv 안에서 다시 찾는다 — 없으면 합성 곡선으로 떨어진다 (마스터 PC 에서 실제 발생).
+# Jazzy 는 numpy 1.x 기준이라 2.x 는 피한다. setuptools 는 pkg_resources 용.
+numpy<2
+setuptools

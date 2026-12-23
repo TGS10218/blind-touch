@@ -1,0 +1,12 @@
+# 테스트 전용 의존성.  운영에는 필요 없다.
+#
+#   cd backend && source .venv/bin/activate
+#   pip install -r requirements.txt -r requirements-dev.txt
+#   python3 -m pytest tests -q
+#
+# requirements.txt 에 섞지 않는 이유: 마스터 PC 는 운영용으로만 설치한다.
+pytest==8.3.4
+
+# 린트. 스타일이 아니라 **버그만** 본다 (ruff.toml 참고) — 미정의 이름,
+# 안 쓰는 import, placeholder 없는 f-string. CI 가 같은 설정으로 돌린다.
+ruff==0.16.4

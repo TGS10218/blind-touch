@@ -1,0 +1,603 @@
+<title>촉각 검사 셀 웹 계층</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --ground:#f6f8fa; --surface:#ffffff; --surface-2:#eef2f6;
+  --ink:#16212b; --ink-2:#3c4b59; --muted:#5c6b7a;
+  --line:#dbe2e9; --line-2:#c3cedb;
+  --accent:#1a5f86; --accent-soft:#e3edf4;
+  --ok:#2e7d5b; --warn:#a8741a; --ng:#b03a3a;
+  --ok-bg:#e6f2ec; --warn-bg:#f7efe0; --ng-bg:#f7e7e7;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0f151b; --surface:#161e26; --surface-2:#1c262f;
+    --ink:#e4ebf2; --ink-2:#b9c6d3; --muted:#8b9bab;
+    --line:#27323d; --line-2:#35434f;
+    --accent:#6cb2dd; --accent-soft:#17303e;
+    --ok:#4fae83; --warn:#d19b4a; --ng:#d96a6a;
+    --ok-bg:#132a22; --warn-bg:#2b2418; --ng-bg:#2c1c1c;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0f151b; --surface:#161e26; --surface-2:#1c262f;
+  --ink:#e4ebf2; --ink-2:#b9c6d3; --muted:#8b9bab;
+  --line:#27323d; --line-2:#35434f;
+  --accent:#6cb2dd; --accent-soft:#17303e;
+  --ok:#4fae83; --warn:#d19b4a; --ng:#d96a6a;
+  --ok-bg:#132a22; --warn-bg:#2b2418; --ng-bg:#2c1c1c;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--ground); color:var(--ink);
+  font-family:"IBM Plex Sans KR",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-weight:400; font-size:16px; line-height:1.75;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1080px; margin:0 auto; padding:0 28px 120px}
+.col{max-width:68ch}
+
+/* ── 머리말 ───────────────────────────── */
+.masthead{border-bottom:2px solid var(--ink); padding:56px 0 26px; margin-bottom:44px}
+.eyebrow{
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; font-weight:500;
+  letter-spacing:.16em; text-transform:uppercase; color:var(--accent); margin:0 0 14px
+}
+h1{
+  font-size:clamp(30px,4.6vw,44px); line-height:1.18; font-weight:600;
+  margin:0 0 14px; letter-spacing:-.02em; text-wrap:balance;
+}
+.dek{font-size:17.5px; color:var(--ink-2); margin:0 0 26px; max-width:60ch; text-wrap:balance}
+.meta{
+  display:flex; flex-wrap:wrap; gap:0 34px; font-family:"IBM Plex Mono",monospace;
+  font-size:12px; color:var(--muted); letter-spacing:.02em;
+}
+.meta b{color:var(--ink-2); font-weight:500}
+
+/* ── 섹션 ─────────────────────────────── */
+section{margin:0 0 60px; scroll-margin-top:20px}
+h2{
+  font-size:22px; font-weight:600; letter-spacing:-.01em; margin:0 0 18px;
+  padding-bottom:10px; border-bottom:1px solid var(--line); text-wrap:balance;
+  display:flex; align-items:baseline; gap:12px;
+}
+h2 .num{
+  font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:600;
+  color:var(--accent); letter-spacing:.06em; flex:none;
+}
+h3{font-size:16.5px; font-weight:600; margin:32px 0 10px; letter-spacing:-.005em}
+p{margin:0 0 15px}
+ul,ol{margin:0 0 15px; padding-left:20px}
+li{margin:0 0 7px}
+strong{font-weight:600}
+code{
+  font-family:"IBM Plex Mono",monospace; font-size:.855em;
+  background:var(--surface-2); border:1px solid var(--line);
+  padding:1px 5px; border-radius:3px; white-space:nowrap;
+}
+a{color:var(--accent)}
+a:focus-visible,summary:focus-visible{outline:2px solid var(--accent); outline-offset:3px; border-radius:2px}
+
+/* ── 강조 박스 ────────────────────────── */
+.note{
+  background:var(--surface); border:1px solid var(--line);
+  border-left:3px solid var(--accent); padding:16px 20px; margin:0 0 20px; border-radius:0 4px 4px 0;
+}
+.note.alert{border-left-color:var(--ng)}
+.note.good{border-left-color:var(--ok)}
+.note p:last-child{margin-bottom:0}
+.note .lbl{
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; font-weight:600;
+  letter-spacing:.13em; text-transform:uppercase; color:var(--accent);
+  display:block; margin-bottom:6px;
+}
+.note.alert .lbl{color:var(--ng)}
+.note.good .lbl{color:var(--ok)}
+
+/* ── 표 ───────────────────────────────── */
+.tw{overflow-x:auto; margin:0 0 22px; border:1px solid var(--line); border-radius:5px; background:var(--surface)}
+table{border-collapse:collapse; width:100%; font-size:14px; min-width:520px}
+th,td{padding:9px 14px; text-align:left; border-bottom:1px solid var(--line); vertical-align:top}
+thead th{
+  background:var(--surface-2); font-weight:600; font-size:11.5px; letter-spacing:.07em;
+  text-transform:uppercase; color:var(--muted); white-space:nowrap;
+}
+tbody tr:last-child td{border-bottom:none}
+td code{white-space:nowrap}
+.num-col{font-family:"IBM Plex Mono",monospace; font-variant-numeric:tabular-nums; white-space:nowrap}
+
+/* ── 칩 ───────────────────────────────── */
+.chip{
+  display:inline-block; font-family:"IBM Plex Mono",monospace; font-size:10.5px;
+  font-weight:600; letter-spacing:.05em; padding:2px 7px; border-radius:3px;
+  border:1px solid var(--line-2); color:var(--muted); white-space:nowrap;
+}
+.chip.p0{background:var(--ng-bg); color:var(--ng); border-color:transparent}
+.chip.p1{background:var(--warn-bg); color:var(--warn); border-color:transparent}
+.chip.p2{background:var(--surface-2); color:var(--muted); border-color:transparent}
+.chip.done{background:var(--ok-bg); color:var(--ok); border-color:transparent}
+.chip.id{background:var(--accent-soft); color:var(--accent); border-color:transparent}
+
+/* ── 아키텍처 도식 ────────────────────── */
+.arch{
+  display:flex; flex-direction:column; gap:0; align-items:center;
+  background:var(--surface); border:1px solid var(--line); border-radius:5px;
+  padding:26px 20px; margin:0 0 12px; overflow-x:auto;
+}
+.box{
+  width:100%; max-width:440px; border:1px solid var(--line-2); border-radius:4px;
+  background:var(--ground); padding:12px 16px; text-align:center;
+}
+.box.hi{border-color:var(--accent); background:var(--accent-soft)}
+.box .t{font-weight:600; font-size:14.5px}
+.box .s{font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--muted); margin-top:3px}
+.link{
+  font-family:"IBM Plex Mono",monospace; font-size:11px; color:var(--accent);
+  padding:7px 0; text-align:center; line-height:1.5;
+}
+.link::before{content:"↕"; display:block; color:var(--line-2); font-size:15px}
+.cap{font-size:12.5px; color:var(--muted); text-align:center; margin:0 0 24px}
+
+/* ── 일정 레일 ────────────────────────── */
+.rail{border-left:2px solid var(--line); margin:0 0 20px; padding-left:0}
+.day{display:grid; grid-template-columns:88px 1fr; gap:0 20px; padding:0 0 22px; position:relative}
+.day::before{
+  content:""; position:absolute; left:-6px; top:7px; width:10px; height:10px;
+  border-radius:50%; background:var(--line-2); border:2px solid var(--ground);
+}
+.day.key::before{background:var(--accent)}
+.day.freeze::before{background:var(--ng)}
+.day .d{
+  font-family:"IBM Plex Mono",monospace; font-size:12px; font-weight:600;
+  color:var(--ink-2); padding-left:18px; padding-top:2px; white-space:nowrap;
+}
+.day .d em{display:block; font-style:normal; font-weight:400; color:var(--muted); font-size:11px}
+.day .body{padding-top:1px}
+.day .h{font-weight:600; font-size:15px; margin:0 0 4px}
+.day .body p{font-size:14px; color:var(--ink-2); margin:0 0 6px}
+.day.rest .h,.day.rest .body p{color:var(--muted)}
+.tags{display:flex; flex-wrap:wrap; gap:6px; margin-top:6px}
+
+@media (max-width:640px){
+  .wrap{padding:0 18px 80px}
+  .day{grid-template-columns:1fr; gap:2px}
+  .day .d{padding-left:18px}
+  .day .body{padding-left:18px}
+  h2{flex-direction:column; gap:2px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <p class="eyebrow">실행계획 · D-8</p>
+  <h1>촉각 검사 셀 웹 계층</h1>
+  <p class="dek">시린지 활강력 검사 셀에 실시간 곡선·판정·운전 제어·이력을 붙인다.
+     08/28 발표까지 남은 8일 안에 무엇을 만들고 무엇을 자를지 정한다.</p>
+  <div class="meta">
+    <span><b>PROJECT</b> 협동로봇 촉각 품질검사</span>
+    <span><b>DATE</b> 2026. 08. 20.</span>
+    <span><b>DUE</b> 2026. 08. 28.</span>
+    <span><b>STACK</b> FastAPI + 정적 HTML/JS</span>
+  </div>
+</header>
+
+<!-- ─────────── 1 ─────────── -->
+<section>
+  <h2><span class="num">§1</span> 결정 요약</h2>
+  <div class="col">
+  <p>웹 계층은 <strong>08/28 데모 안에</strong> 들어간다. 네 가지를 맡되 각각 얇게 만든다.</p>
+  </div>
+
+  <div class="tw"><table>
+    <thead><tr><th>역할</th><th>내용</th><th>우선순위</th></tr></thead>
+    <tbody>
+      <tr><td>실시간 곡선</td><td>가압 중 힘–변위를 고주기로 받아 그린다</td><td><span class="chip p0">P0</span></td></tr>
+      <tr><td>판정 표시</td><td>3지표 값과 OK / 경계 / NG를 화면에 띄운다</td><td><span class="chip p0">P0</span></td></tr>
+      <tr><td>운전 제어</td><td>검사 시작·정지, 트레이 인덱스 리셋</td><td><span class="chip p1">P1</span></td></tr>
+      <tr><td>이력 저장·조회</td><td>샘플별 곡선과 지표를 남기고 다시 본다</td><td><span class="chip p2">P2</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note good">
+    <span class="lbl">해결됨 — 제안서 §9 수정 완료</span>
+    <p>제안서 v2 §9 <em>기간 내 수행하지 않는 것</em>에 <strong>이력 DB와 HMI가 명시</strong>돼 있었다.
+       운전 제어와 이력을 넣기로 했으므로 그 목록에서 빼고, <em>기간 내 수행하는 것 — 관제 웹</em> 문단을
+       새로 넣었다. 발표 자료와 데모가 같은 말을 한다.</p>
+    <p>§9에 남긴 미수행 항목 — 현업 인터뷰, 규격 원문 확인, 비파괴성 검증 실험,
+       로드셀 병설(Go/No-Go 미달 시에만), <strong>연속 운전(트레이 자동 교체)</strong>,
+       로트 단위 품질 추이 관리.</p>
+    <p>실시간 곡선 뷰어는 애초에 충돌이 아니었다. 제안서 §5가 이미 요구한다 —
+       “느린 구간에는 화면으로 시선을 옮깁니다 … 모니터에 힘 곡선이 실시간으로 그려지게 하면,
+       정적인 구간이 오히려 가장 극적인 장면이 됩니다.”</p>
+  </div>
+</section>
+
+<!-- ─────────── 2 ─────────── -->
+<section>
+  <h2><span class="num">§2</span> 원칙 — 로봇 없이 개발한다</h2>
+  <div class="col">
+  <p>오늘(08/20) 로봇망 랜선이 빠져 있어 몇 시간 동안 실물에 접근하지 못했다.
+     08/21에는 힘 분해능 Go/No-Go 실험이 잡혀 있고, 그 결과에 따라 측정 구성이 바뀔 수 있다.
+     <strong>웹 작업이 로봇 가용성에 묶이면 8일 중 며칠을 통째로 잃는다.</strong></p>
+  <p>그래서 순서를 뒤집는다. 데이터 계약을 먼저 확정하고, 웹은 <strong>리플레이 소스</strong>를 상대로 완성한 뒤
+     마지막에 실기로 갈아끼운다. 4명이 병렬로 움직일 수 있는 유일한 구성이기도 하다.</p>
+  <ul>
+    <li><strong>계약 우선</strong> — 토픽·메시지·판정 결과 스키마를 08/20에 못 박는다.</li>
+    <li><strong>리플레이 소스</strong> — CSV를 읽어 같은 토픽으로 흘려보내는 노드를 만든다.
+        웹은 실기와 리플레이를 구분하지 못한다.</li>
+    <li><strong>실기 연결은 하루짜리 작업으로</strong> — 계약이 같으므로 소스만 바꾸면 된다.</li>
+  </ul>
+  </div>
+  <div class="note good">
+    <span class="lbl">부수 효과</span>
+    <p>리플레이 노드는 발표 백업이기도 하다. 당일 로봇이 말을 안 들어도
+       저장된 곡선으로 화면 시연은 그대로 된다.</p>
+  </div>
+</section>
+
+<!-- ─────────── 3 ─────────── -->
+<section>
+  <h2><span class="num">§3</span> 아키텍처</h2>
+
+  <div class="arch">
+    <div class="box hi"><div class="t">브라우저 — 정적 HTML/JS</div><div class="s">uPlot · 곡선 / 판정 / 제어 / 이력</div></div>
+    <div class="link">WebSocket 곡선 스트림 &nbsp;·&nbsp; REST 제어·이력<br>IF-01</div>
+    <div class="box hi"><div class="t">FastAPI + rclpy 노드</div><div class="s">backend/app · 별도 스레드에서 spin</div></div>
+    <div class="link">Topic / Service<br>IF-02</div>
+    <div class="box hi"><div class="t">inspection_node</div><div class="s">ws_cobot1/src/syringe_inspection</div></div>
+    <div class="link">DSR_ROBOT2 서비스 · /rt_topic<br>IF-03</div>
+    <div class="box"><div class="t">dsr_controller2 → M0609</div><div class="s">기존 구간 · 이미 동작</div></div>
+  </div>
+  <p class="cap">그림 1. 위 세 칸이 새로 만드는 것. 아래 한 칸은 이미 돌아간다.</p>
+
+  <div class="col">
+  <h3>왜 백엔드와 검사 노드를 나누는가</h3>
+  <p><code>DSR_ROBOT2</code>의 API는 전부 서비스 호출이고 <code>spin_until_future_complete</code>에
+     <strong>타임아웃이 없다.</strong> 컨트롤러가 응답하지 않으면 그 스레드는 영원히 멈춘다.
+     오늘 이것 때문에 노드가 로그 한 줄 없이 멈추는 일을 여러 번 겪었다.</p>
+  <p>따라서 <strong>백엔드는 로봇 API를 직접 부르지 않는다.</strong> 검사 시퀀스는
+     <code>inspection_node</code> 안에서 자기 스레드로 돌고, 백엔드는 토픽을 구독하고 서비스를 부를 뿐이다.
+     로봇이 멈춰도 웹은 살아 있어야 원인을 볼 수 있다.</p>
+  <p>백엔드 쪽 rclpy 노드도 <code>MultiThreadedExecutor</code>를 별도 스레드에서 돌리고,
+     FastAPI 핸들러는 큐를 통해서만 접근한다. asyncio 이벤트 루프에서 직접 spin하면 안 된다.</p>
+  </div>
+</section>
+
+<!-- ─────────── 4 ─────────── -->
+<section>
+  <h2><span class="num">§4</span> 인터페이스 계약</h2>
+  <div class="col">
+  <p>08/20 안에 확정한다. 이게 정해져야 네 명이 각자 붙을 수 있다.</p>
+
+  <h3>힘·변위를 고주기로 받는 법 — 이미 있다</h3>
+  <p>제안서 §5는 “DRL의 <code>tp_log()</code>로 찍으면 곡선이 계단처럼 끊긴다,
+     힘 토픽을 구독해 고주기로 받아야 한다”고 적었다. <strong>그 토픽이 컨트롤러에 이미 있다.</strong></p>
+  <p><code>dsr_controller2</code>는 <code>use_rt_topic_pub</code> 파라미터를 켜면
+     <code>/rt_topic/&lt;key&gt;</code> 토픽들을 <code>rt_timer_ms</code> 주기로 발행한다.
+     기본값은 <strong>꺼짐 / 10 ms(100 Hz)</strong>다.</p>
+  </div>
+
+  <div class="tw"><table>
+    <thead><tr><th>rt_topic key</th><th>내용</th><th>쓰는 곳</th></tr></thead>
+    <tbody>
+      <tr><td><code>external_tcp_force</code></td><td>외부 TCP 힘·모멘트 [6]</td><td>가압력 — Z 성분</td></tr>
+      <tr><td><code>actual_tcp_position</code></td><td>TCP 위치·자세 [6]</td><td>변위 — Z 성분</td></tr>
+      <tr><td><code>time_stamp</code></td><td>컨트롤러 타임스탬프</td><td>샘플 동기</td></tr>
+      <tr><td><code>raw_force_torque</code></td><td>보정 전 힘·토크 [6]</td><td>Go/No-Go 실험 비교용</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note alert">
+    <span class="lbl">미검증 — 08/21에 반드시 확인</span>
+    <p>위 내용은 <code>dsr_controller2.cpp</code> 소스에서 확인한 것이고 <strong>실기에서 돌려본 적이 없다.</strong>
+       파라미터를 켜고 <code>ros2 topic hz /dsr01/rt_topic/external_tcp_force</code> 로
+       <strong>실제 발행 주기와 값의 타당성</strong>을 먼저 재야 한다.
+       에뮬레이터에서는 힘 값이 실물과 다르므로 판단 근거로 쓸 수 없다.</p>
+    <p>안 되면 대안은 <code>get_tool_force()</code> 서비스 폴링이다. 왕복 지연 때문에 주기가 크게 떨어지므로,
+       그때는 가압 속도를 더 낮춰 샘플 밀도를 확보한다.</p>
+  </div>
+
+  <div class="col">
+  <h3>우리가 정의하는 것</h3>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>이름</th><th>종류</th><th>내용</th><th>요구사항</th></tr></thead>
+    <tbody>
+      <tr><td><code>/inspection/sample</code></td><td>Topic</td><td><code>{t, disp_mm, force_n}</code> — 원점 보정된 곡선 점</td><td><span class="chip id">ROS-03</span></td></tr>
+      <tr><td><code>/inspection/state</code></td><td>Topic</td><td>idle · picking · searching · pressing · judging · sorting · error</td><td><span class="chip id">ROS-03</span></td></tr>
+      <tr><td><code>/inspection/result</code></td><td>Topic</td><td>3지표 + 판정 + 트레이 인덱스</td><td><span class="chip id">FR-19</span></td></tr>
+      <tr><td><code>/inspection/start</code></td><td>Service</td><td>검사 시작 (트레이 인덱스 지정 가능)</td><td><span class="chip id">ROS-04</span></td></tr>
+      <tr><td><code>/inspection/stop</code></td><td>Service</td><td>안전한 지점에서 정지</td><td><span class="chip id">ROS-05</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="col">
+  <p><strong>변위 원점은 노드가 잡는다.</strong> 접촉 감지 지점의 TCP Z를 원점으로 삼아
+     <code>disp_mm</code>을 계산해서 내보낸다. 웹이 원점을 계산하게 만들면 재검·재시작 때 어긋난다.</p>
+  <p>판정 결과 스키마 — 이력 테이블과 화면이 같은 모양을 쓴다.</p>
+  <ul>
+    <li><code>break_loose_n</code> — 정지마찰 극복 피크</li>
+    <li><code>glide_mean_n</code> — 등속 구간 평균</li>
+    <li><code>ripple_pp_n</code> — 등속 구간 peak-to-peak</li>
+    <li><code>verdict</code> — <span class="chip">ok</span> <span class="chip">margin</span> <span class="chip">ng</span></li>
+    <li><code>limits</code> — 판정에 쓴 관리한계 (평균 ± 3σ). 기준이 바뀌어도 과거 판정을 재현할 수 있어야 한다.</li>
+  </ul>
+  </div>
+</section>
+
+<!-- ─────────── 5 ─────────── -->
+<section>
+  <h2><span class="num">§5</span> 우선순위와 잘라낼 선</h2>
+  <div class="col">
+  <p>“최소로 만든다”와 “네 가지 다 한다”는 그냥 두면 서로 안 맞는다. 순서를 못 박아서 맞춘다.
+     <strong>위에서부터 완성하고, 시간이 없으면 아래를 버린다.</strong></p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>순위</th><th>범위</th><th>없으면</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip p0">P0</span></td><td>실시간 곡선 + 3지표 + 판정 표시</td><td><strong>데모가 성립하지 않는다.</strong> 제안서가 전제한 화면</td></tr>
+      <tr><td><span class="chip p1">P1</span></td><td>시작·정지 버튼, 현재 상태 표시</td><td>터미널에서 실행하면 된다. 데모 완성도만 떨어짐</td></tr>
+      <tr><td><span class="chip p2">P2</span></td><td>이력 저장(SQLite)·조회, 곡선 겹쳐 보기</td><td>CSV로 남기고 발표에는 정적 그래프를 쓴다</td></tr>
+    </tbody>
+  </table></div>
+  <div class="note">
+    <span class="lbl">기능 동결</span>
+    <p><strong>08/26(수) 18시 이후 새 기능을 추가하지 않는다.</strong> 제안서 §9의 기능 동결 시점과 같다.
+       그 시점에 P2가 미완이면 <strong>완성하지 말고 잘라낸다.</strong> 반쯤 된 이력 화면보다
+       없는 편이 발표에 낫다.</p>
+  </div>
+</section>
+
+<!-- ─────────── 6 ─────────── -->
+<section>
+  <h2><span class="num">§6</span> 일정</h2>
+  <div class="col">
+  <p>로봇이 필요한 작업과 아닌 작업을 나눠 배치했다. 주말은 로봇 없이 가능한 것만 둔다.</p>
+  </div>
+
+  <div class="note alert">
+    <span class="lbl">병목이 바뀌었다 — inspection_node 에 주인이 필요하다</span>
+    <p>웹은 임재범 혼자 맡는다. 그런데 <strong>웹은 더 이상 병목이 아니다.</strong>
+       계약·판정·리플레이·백엔드·화면이 이미 서 있고, 남은 것은 실기 연결과 다듬기뿐이며
+       대부분 로봇 없이 된다.</p>
+    <p>지금 크리티컬 패스는 <code>inspection_node</code> 다. 실제로 취출 → 삽입 → 접촉점 탐색 →
+       등속 가압 → 분류를 하는 노드로, <strong>이것이 없으면 운전 제어(P1)는 제어할 대상이 없고
+       실기 곡선도 나오지 않는다.</strong> 웹 담당이 아닌 사람이 내일 아침 바로 집어야 한다.</p>
+    <p>골격은 만들어뒀다 — <code>syringe_inspection/inspection_node.py</code>.
+       계약에 맞춘 토픽·서비스·상태 전이·데이터 수집은 붙어 있고
+       <code>TODO(티칭)</code> 7곳만 채우면 된다. <code>dry_run:=true</code> 로 두면
+       로봇 없이도 떠서 상태 전이와 곡선 발행을 확인할 수 있다.</p>
+  </div>
+
+  <div class="tw"><table>
+    <thead><tr><th>담당</th><th>맡는 것</th><th>첫 작업</th><th>로봇</th></tr></thead>
+    <tbody>
+      <tr><td><strong>한현준</strong><br><span class="chip">시퀀스 · 로봇</span></td>
+          <td><code>inspection_node</code> 의 <code>TODO(티칭)</code> 7곳.
+              트레이 팔레트 패턴, 지그 삽입, 접촉점 탐색 모션, 분류 배출.
+              <strong>크리티컬 패스</strong></td>
+          <td><a href="task-inspection-node.md">task-inspection-node.md</a> 한 장으로 시작</td>
+          <td>계속</td></tr>
+      <tr><td><strong>박성은</strong><br><span class="chip">실험 · 데이터</span></td>
+          <td>정상 30개 기준선 수립, 불량 모사 3종(코팅 제거·이물·변형),
+              <strong>결함 강도별 검출 한계 측정</strong>, 지그 세팅</td>
+          <td>08/21 세션에 현준과 동행. 실험 절차·기록</td>
+          <td>08/21 · 24~25</td></tr>
+      <tr><td><strong>이원호</strong><br><span class="chip">UI 디자인 · 발표</span></td>
+          <td><code>frontend/public/</code> 의 <strong>화면 디자인</strong>. 발표 자료.
+              데이터 수신은 이미 되어 있으므로 보이는 것만 맡는다</td>
+          <td>동작하는 화면이 선 뒤 인계 (08/23 목표).
+              <a href="task-ui-design.md">task-ui-design.md</a> 한 장으로 시작</td>
+          <td>불필요</td></tr>
+      <tr><td><strong>임재범</strong><br><span class="chip">통합 · PM</span></td>
+          <td>백엔드·ROS 브리지·계약·통합·일정·기능 동결 판단.
+              <strong>화면 1차</strong>까지 만들어 원호에게 넘긴다</td>
+          <td>이력 SQLite, 화면 1차, 08/24 실기 연결 준비</td>
+          <td>08/24 이후</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="note">
+    <span class="lbl">배분 근거</span>
+    <p><strong>실험을 화공 전공이 맡는다.</strong> 제안서 §7이 “정상 샘플 30개 이상으로
+       기준선을 먼저 수립하는 것이 1차 목표”라고 했고, §10은 “결함 강도를 단계적으로 조절해
+       검출 한계를 측정 — 어느 정도 결함부터 잡히는가 자체가 유의미한 실험 결과”라고 썼다.
+       알코올 농도·처리 시간으로 코팅 제거 정도를 통제하고 재현성을 확보하는 일이며,
+       코딩이 아니라 실험 설계 문제다. <strong>여기가 무너지면 제안 전체가 무너진다.</strong>
+       진입 장벽도 낮다 — <code>session_check.sh capture</code> 한 줄이면 곡선이 CSV 로 떨어진다.</p>
+    <p><strong>화면은 두 단계로 넘긴다.</strong> 원호는 Claude 가 아닌 다른 도구를 쓰므로,
+       세션 맥락에 기대는 인계는 성립하지 않는다. 그래서 재범이 <strong>동작하는 화면 1차</strong>를
+       먼저 세우고, 그 위에 디자인을 얹는 형태로 넘긴다. 인계 문서
+       <a href="task-ui-design.md">task-ui-design.md</a> 한 장이면 어떤 도구로도 시작할 수 있게 썼다.</p>
+    <p>프론트엔드를 <strong>프레임워크·빌드 도구 없이</strong> 만든 것이 여기서 값을 한다.
+       파일 세 개를 고치고 새로고침하면 끝이라, 도구가 달라도 인계 비용이 거의 없다.
+       React·Vite 였다면 환경 구축부터 막혔을 것이다.</p>
+    <p><strong>08/21 세션은 둘이 들어간다.</strong> 크리티컬 패스와 로봇 세션이 한 사람에게
+       몰리면 그 사람이 막히는 순간 전체가 멈춘다. 현준이 노드를 돌리고 성은이 실험 절차·기록을
+       맡으면 부하가 나뉘고, 성은은 로봇 환경을 자연스럽게 익힌다.</p>
+  </div>
+
+  <div class="rail">
+    <div class="day key">
+      <div class="d">08/20 목<em>오늘</em></div>
+      <div class="body">
+        <p class="h">계약 확정 · 뼈대 세우기</p>
+        <p>토픽·메시지·판정 스키마를 문서로 못 박는다. FastAPI 프로젝트 생성,
+           <code>/ws/stream</code> 이 더미 사인파를 흘려보내는 것까지.</p>
+        <div class="tags"><span class="chip">로봇 불필요</span><span class="chip id">SW-07</span><span class="chip id">SW-08</span></div>
+      </div>
+    </div>
+    <div class="day key">
+      <div class="d">08/21 금</div>
+      <div class="body">
+        <p class="h">Go / No-Go · rt_topic 실측</p>
+        <p>힘 분해능 실측(기존 계획)에 <strong>rt_topic 발행 주기 측정</strong>을 함께 붙인다.
+           같은 로봇 점유 시간에 끝난다. 여기서 나온 실측 곡선이 그대로 리플레이 소스가 된다.</p>
+        <div class="tags"><span class="chip p0">로봇 필요</span><span class="chip">최대 리스크</span></div>
+      </div>
+    </div>
+    <div class="day rest">
+      <div class="d">08/22 토</div>
+      <div class="body">
+        <p class="h">곡선 뷰어 완성 · 판정 로직</p>
+        <p>리플레이 노드 + uPlot 실시간 그래프. 3지표 산출 함수와 단위 테스트.
+           정상 샘플 곡선으로 관리한계 계산 코드를 먼저 만든다.</p>
+        <div class="tags"><span class="chip">로봇 불필요</span><span class="chip p0">P0</span></div>
+      </div>
+    </div>
+    <div class="day rest">
+      <div class="d">08/23 일</div>
+      <div class="body">
+        <p class="h">판정 표시 · 이력 스키마</p>
+        <p>화면에 3지표와 OK/경계/NG 배지. SQLite 스키마와 저장 경로까지.</p>
+        <div class="tags"><span class="chip">로봇 불필요</span><span class="chip p0">P0</span><span class="chip p2">P2</span></div>
+      </div>
+    </div>
+    <div class="day key">
+      <div class="d">08/24 월</div>
+      <div class="body">
+        <p class="h">실기 연결</p>
+        <p>리플레이를 실기로 교체한다. 계약이 같으므로 소스만 바뀐다.
+           정상 샘플 30개로 관리한계를 실제로 수립한다.</p>
+        <div class="tags"><span class="chip p0">로봇 필요</span></div>
+      </div>
+    </div>
+    <div class="day">
+      <div class="d">08/25 화</div>
+      <div class="body">
+        <p class="h">운전 제어 · 불량 대비</p>
+        <p>시작·정지 서비스와 버튼 연결. 불량 모사 샘플로 곡선 대비를 확보한다.</p>
+        <div class="tags"><span class="chip p0">로봇 필요</span><span class="chip p1">P1</span></div>
+      </div>
+    </div>
+    <div class="day freeze">
+      <div class="d">08/26 수<em>18시 동결</em></div>
+      <div class="body">
+        <p class="h">데모 시퀀스 통합 · 기능 동결</p>
+        <p>취출 → 검사 → 분류까지 한 번에 흐르는지. 18시 이후 새 기능 없음.
+           P2 미완이면 잘라낸다.</p>
+        <div class="tags"><span class="chip p0">로봇 필요</span><span class="chip p2">P2 컷</span></div>
+      </div>
+    </div>
+    <div class="day">
+      <div class="d">08/27 목</div>
+      <div class="body">
+        <p class="h">리허설 · 백업 준비</p>
+        <p>실행 순서를 대본으로. <strong>리플레이 모드로도 전체 시연이 되는지 확인한다.</strong>
+           당일 로봇이 안 되는 경우의 대비다.</p>
+        <div class="tags"><span class="chip p0">로봇 필요</span></div>
+      </div>
+    </div>
+    <div class="day key">
+      <div class="d">08/28 금</div>
+      <div class="body">
+        <p class="h">최종 발표</p>
+        <div class="tags"><span class="chip done">마감</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─────────── 7 ─────────── -->
+<section>
+  <h2><span class="num">§7</span> 요구사항 문서와의 관계</h2>
+  <div class="note alert">
+    <span class="lbl">먼저 정할 것</span>
+    <p><code>docs/requirements.md</code>는 <strong>기어 조립 실습</strong> 기준으로 쓰여 있다.
+       시린지 검사는 최종 프로젝트라 대상도 시퀀스도 다르다.
+       예를 들어 <span class="chip id">FR-14</span> 주문 수신은 이 프로젝트에 개념 자체가 없다 —
+       트레이 16개를 순회할 뿐이다.</p>
+    <p>요구사항 문서를 <strong>시린지 프로젝트 기준으로 다시 쓸 것인지</strong>,
+       기어 실습 기록으로 두고 새 문서를 만들 것인지 정해야 한다. 이 계획서는 후자를 전제로 썼다.</p>
+  </div>
+  <div class="col">
+  <p>기존 문서의 <em>미착수</em> 항목 중 이번에 채워지는 것들이다. 재사용할 수 있는 ID는 그대로 쓴다.</p>
+  </div>
+  <div class="tw"><table>
+    <thead><tr><th>ID</th><th>요구사항</th><th>어디서 채우나</th></tr></thead>
+    <tbody>
+      <tr><td><span class="chip id">SYS-05</span></td><td>관리자용 웹 HMI</td><td>P0 + P1</td></tr>
+      <tr><td><span class="chip id">SYS-06</span></td><td>작업 이력과 알람 저장</td><td>P2 — 이력만. 알람은 범위 밖</td></tr>
+      <tr><td><span class="chip id">FR-15·16·17</span></td><td>시작 / 정지 / 상태 조회</td><td>P1</td></tr>
+      <tr><td><span class="chip id">FR-18</span></td><td>상태 실시간 표시</td><td>P0 — WebSocket</td></tr>
+      <tr><td><span class="chip id">FR-19</span></td><td>사이클 이력 저장</td><td>P2</td></tr>
+      <tr><td><span class="chip id">IF-01·02·05</span></td><td>HMI↔Backend↔ROS↔DB</td><td>§3 · §4</td></tr>
+      <tr><td><span class="chip id">ROS-03~05</span></td><td>상태 토픽 · start / stop 서비스</td><td>§4</td></tr>
+      <tr><td><span class="chip id">SW-07·08</span></td><td>프레임워크 확정</td><td>FastAPI + 정적 HTML/JS</td></tr>
+      <tr><td><span class="chip id">NFR-07</span></td><td>상태 갱신 지연 1초 이내</td><td>WebSocket이면 여유. 곡선은 100 Hz 목표</td></tr>
+      <tr><td><span class="chip id">ROS-06</span></td><td>비상정지 서비스</td><td><strong>범위 밖</strong> — §8 참고</td></tr>
+      <tr><td><span class="chip id">DB-01·03</span></td><td>주문 저장 · 알람 로그</td><td><strong>범위 밖</strong> — 주문 개념 없음</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ─────────── 8 ─────────── -->
+<section>
+  <h2><span class="num">§8</span> 안전</h2>
+  <div class="note alert">
+    <span class="lbl">웹 정지 버튼은 안전장치가 아니다</span>
+    <p>브라우저 → 백엔드 → ROS → 컨트롤러를 거치는 <strong>소프트 정지</strong>다.
+       네트워크가 끊기거나 노드가 멈추면 동작하지 않는다.
+       <strong>안전장치는 물리 E-Stop 하나뿐이다.</strong></p>
+    <p>화면 버튼 이름을 <em>비상정지</em>로 쓰지 않는다. <strong>정지</strong>로 쓴다.
+       이름이 사람의 행동을 만든다. <span class="chip id">SAF-01</span>은 미착수로 남긴다 —
+       못 하는 것을 한 것처럼 쓰지 않는다.</p>
+  </div>
+  <div class="col">
+  <ul>
+    <li><strong>원격 실행 금지.</strong> 웹으로 로봇을 움직이는 조작자는 셀을 볼 수 없다.
+        E-Stop을 누를 사람이 현장에 있을 때만 실구동한다.</li>
+    <li><strong>순응 제어 해제를 <code>try/finally</code>로.</strong>
+        현재 코드는 정상 경로에서만 해제한다(<span class="chip id">SAF-04</span> 주석).
+        예외로 빠지면 순응 제어가 켜진 채 남는다. 검사 노드에서는 처음부터 이걸 지킨다.</li>
+    <li><strong>웹에서 임계값을 바꾸지 않는다.</strong> 관리한계 수정은 코드/설정에서만.
+        화면에서 기준을 바꿀 수 있으면 판정의 신뢰가 사라진다.</li>
+  </ul>
+  </div>
+</section>
+
+<!-- ─────────── 9 ─────────── -->
+<section>
+  <h2><span class="num">§9</span> 오늘 할 일</h2>
+  <div class="col">
+  <ol>
+    <li><s>제안서 §9를 고칠지 정한다.</s> <strong>완료</strong> — 운전 제어·이력을 미수행 목록에서 뺐다.</li>
+    <li><s>§4 계약을 확정해 커밋한다.</s> <strong>완료</strong> — <code>syringe_inspection/contract.py</code>.</li>
+    <li><s>FastAPI 뼈대 + <code>/ws/stream</code>.</s> <strong>완료</strong> —
+        <code>./scripts/run_web.sh</code>. ROS 없이도 뜬다.</li>
+    <li><s>판정 로직.</s> <strong>완료</strong> — 테스트 9개 통과. 제안서 §7의 불량 유형별 반응까지 검사한다.</li>
+    <li><s><code>inspection_node</code> 담당자를 정한다.</s> <strong>한현준.</strong>
+        오늘 밤 알려서 내일 아침 바로 집게 한다. 이게 크리티컬 패스다.</li>
+    <li><strong>08/21 로봇 점유 시간에 <code>session_check</code> 를 돌린다.</strong>
+        Go/No-Go와 같은 세션에서 rt_topic 주기·분해능·곡선 캡처를 한 번에.
+        <code>./scripts/session_check.sh check</code> → <code>resolution</code> → <code>capture</code></li>
+    <li><strong>요구사항 문서 방향을 정한다</strong> — 시린지 기준으로 재작성 vs 새 문서(§7).</li>
+  </ol>
+
+  <h3>임재범(통합·PM) 의 남은 경로</h3>
+  <ol>
+    <li><strong>08/21~23</strong> 이력 저장(SQLite)·조회, <strong>화면 1차 완성</strong>.
+        08/23 에 원호에게 인계. <em>로봇 불필요</em></li>
+    <li><strong>08/24</strong> <code>ros_bridge</code> 를 실기에 연결. 계약이 같으므로 소스만 바뀐다</li>
+    <li><strong>08/25</strong> 시작·정지 버튼을 <code>inspection_node</code> 서비스에 연결</li>
+    <li><strong>08/26 18시</strong> 기능 동결 판단. P2 미완이면 잘라낸다</li>
+    <li><strong>08/27</strong> 리플레이 모드로도 전체 시연이 되는지 확인 — 발표 백업</li>
+  </ol>
+
+  <h3>아직 안 정한 것</h3>
+  <ul>
+    <li><strong>웹을 어디서 띄우나</strong> — 마스터 PC(로봇망)인지 각자 노트북인지.
+        마스터 PC면 Tailscale로 팀원이 화면을 볼 수 있다.</li>
+    <li><strong>발표 시연 구성</strong> — 화면과 로봇을 어떻게 같이 보여줄 것인가.
+        제안서 §5의 “느린 구간에 화면으로 시선을 옮긴다”를 실제 무대 배치로 옮겨야 한다.</li>
+  </ul>
+  </div>
+</section>
+
+</div>

@@ -1,0 +1,15 @@
+[Unit]
+Description=ROKEY 마스터 PC 자동 배포 — main 이 움직였는지 3분마다 확인
+
+[Timer]
+# 부팅 2분 뒤 첫 판, 그 다음부터 앞 판이 **끝난 시각** 기준 3분마다.
+# OnUnitActiveSec 을 쓰는 이유: 배포 한 판이 몇 분 걸릴 수 있는데
+# OnCalendar 로 걸면 그 사이에 다음 판이 쌓인다.
+OnBootSec=2min
+OnUnitActiveSec=3min
+# 여러 대가 같은 분에 GitHub 을 때리지 않게 살짝 흩는다
+RandomizedDelaySec=20s
+Unit=rokey-deploy.service
+
+[Install]
+WantedBy=timers.target

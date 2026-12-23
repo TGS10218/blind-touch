@@ -1,0 +1,8 @@
+[Unit]
+Description=ROKEY 검사 이력 DB git 백업 (scripts/backup_db.sh)
+
+[Service]
+Type=oneshot
+# 레포나 DB 위치가 다르면 여기를 고친다 (%h = 홈 디렉터리)
+Environment=DB_PATH=%h/ROKEY_P1_B2/backend/data/inspection.sqlite3
+ExecStart=%h/ROKEY_P1_B2/scripts/backup_db.sh

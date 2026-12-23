@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BLIND TOUCH</title>
+<link rel="stylesheet" href="/style.css">
+<!-- 동기 로드다. defer/async 를 붙이면 시스템 테마로 한 번 그려진 뒤
+     뒤집혀서 화면이 번쩍인다. -->
+<script src="/theme.js"></script>
+</head>
+<body>
+<header>
+  <!-- 브랜드와 이동 네비게이션은 **같은 가로선**에 둔다. -->
+  <div class="header-top">
+    <div class="brand">
+      <p class="eyebrow">ROBOTIC TACTILE QA</p>
+      <div class="brand-row">
+        <h1>BLIND TOUCH</h1>
+        <p class="subtitle">비전 없이 하나씩 눌러 가려냅니다 — 힘·변위 곡선과 판정을 실시간으로</p>
+      </div>
+    </div>
+    <nav class="nav" aria-label="주요 화면">
+      <a href="/" class="nav-link" aria-current="page">검사</a>
+      <a href="/control" class="nav-link">로봇 조작</a>
+      <a href="/history" class="nav-link">히스토리</a>
+      <a href="/settings" class="nav-link">설정</a>
+    </nav>
+  </div>
+  <div class="right">
+    <!-- 연결 단절 경고는 STATUS 왼쪽의 작은 박스로 둔다. 전체 폭 배너는
+         sticky 헤더 높이를 키워 아래 작업 영역을 밀어낸다. -->
+    <p id="link-lost" class="link-lost" role="alert" hidden></p>
+    <div class="hgroup">
+      <p class="hgroup-label">Status</p>
+      <div class="status-strip">
+      <button id="auth" type="button" class="chip auth"
+              title="제어 버튼(시작·정지·긴급 정지·수동 조작·운전 패널)에 필요한 운영자 토큰입니다. 눌러서 입력·변경">운영자 인증 필요</button>
+      <!-- 로봇이 지금 누군가에게 물려 있나. 슈퍼바이저는 자기 세션만 알아서,
+           다른 곳에서 띄운 브링업은 "정지됨" 으로 보인다 (backend _robot_link). -->
+      <span id="robot-link" class="chip link-down"
+            title="로봇 컨트롤러 연결 상태">로봇 확인 중</span>
+      <!-- 이 서버가 main 이 아닌 브랜치에서 돌면 화면과 판정이 조용히 예전
+           것이 된다. 평소에는 숨어 있고, 어긋났을 때만 나온다. -->
+      <span id="branch" class="chip branch-bad" hidden></span>
+      <span id="mode" class="chip">연결 중</span>
+      <span id="state" class="chip">-</span>
+      </div>
+    </div>
+    <div class="hgroup">
+      <p class="hgroup-label">Control</p>
+      <div class="control-stack">
+      <div class="action-strip">
+      <!-- 모두 내려 처음 상태로. 명령 줄 **맨 앞**에 둔다 — 되돌리는 것이라
+           긴급 정지 옆에 두면 급할 때 헛누른다. 순서는 서버가 정한다
+           (backend/app/main.py 의 _RESET_ORDER). -->
+      <button id="btn-reset" type="button" class="ghost reset"
+              title="웹이 띄운 것을 모두 내려 처음 상태로 되돌립니다 — 검사 이력은 지우지 않습니다">초기화</button>
+      <!-- 검사 전에 브링업이 떠 있어야 한다. 운전 패널까지 스크롤하지 않고
+           여기서 바로 누르되, **기동 절차는 패널 카드와 같은 코드를 부른다**
+           (app.js startCard) — 확인창·조작자 이름·takeover 검사를 건너뛰면
+           안 된다. -->
+      <button id="btn-bringup" type="button" class="ghost"
+              title="로봇 브링업을 시작합니다 — 검사 시작 전에 필요합니다">브링업</button>
+      <!-- 브링업 다음은 검사 노드다. 이게 떠 있어야 /inspection/start 서비스가
+           생긴다 — 없으면 "검사 시작" 이 부를 상대가 없다. 예전에는 이 버튼이
+           /control 에만 있어서, 검사 화면만 보던 사람은 왜 안 되는지 몰랐다. -->
+      <button id="btn-node" type="button" class="ghost">검사 노드</button>
+      <button id="btn-start" type="button">검사 시작</button>
+      <button id="btn-stop" type="button" class="ghost">정지</button>
+      <button id="btn-estop" type="button" class="estop"
+              title="소프트웨어 정지 — 물리 E-Stop을 대체하지 않습니다">긴급 정지</button>
+      </div>
+      <!-- 디버그 한 줄 — 검사가 도는 동안 무엇이 실행 중인지. 끝나면 사라진다.
+           빈 줄로 두지 않고 자리를 잡아둔다(style.css .run-entry) — 나타났다
+           사라질 때마다 아래 버튼이 밀리면 긴급 정지를 헛누른다. -->
+      <p id="run-entry" class="run-entry" aria-live="polite"></p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="inspect-main">
+  <!-- ── 읽는 영역 — 곡선·판정 요약·최근 판정을 **한 카드로** ──────────
+       셋을 따로 띄워 놓으면 눈이 카드 사이를 건너뛴다. 이 화면의 용법은
+       곡선을 보면서 지표와 이전 개체를 **대조하는 것**이라, 그 셋은 한
+       덩어리여야 한다. 안쪽은 테두리가 아니라 연한 구분선으로 가른다. -->
+  <section class="read-panel">
+    <section class="plot-wrap">
+      <div class="hero-band" aria-hidden="true">
+        <span>LIVE TACTILE CURVE</span>
+        <span>BREAK-LOOSE</span>
+        <span>GLIDE</span>
+        <span>RIPPLE</span>
+        <span>DECISION ENGINE</span>
+      </div>
+      <div class="panel-head">
+        <div>
+          <p class="panel-kicker">Live Curve</p>
+          <h2 class="panel-title">힘–변위 곡선</h2>
+        </div>
+        <p class="panel-copy">가압 중에는 초당 100개 샘플이 들어오며, 변위 0은 접촉 지점입니다.</p>
+      </div>
+
+      <div class="spotlight-grid">
+        <article class="spotlight-card">
+          <span class="spotlight-label">Demo Focus</span>
+          <strong>느린 가압 구간</strong>
+          <p>로봇이 천천히 미는 동안, 관객의 시선을 곡선과 판정으로 붙잡는 구간입니다.</p>
+        </article>
+        <article class="spotlight-card">
+          <span class="spotlight-label">Reading Order</span>
+          <strong>접촉 → 곡선 → 판정</strong>
+          <p>접촉 확보가 시작점이고, 피크와 평탄 구간이 판정의 근거가 됩니다.</p>
+        </article>
+      </div>
+
+      <!-- 접촉 탐색 구간. 곡선(sample)은 가압이 시작돼야 나오므로, 하강하는
+           동안 화면이 비지 않도록 원시 Z축 외력을 여기로 보여준다. -->
+      <div id="descent" class="descent">
+        <div class="descent-head">
+          <span>접촉 탐색 — Z축 외력 <span class="sub">|ΔFz|</span></span>
+          <span id="dz-val" class="dz">–</span>
+        </div>
+        <div class="bar"><div id="dz-fill" class="fill"></div></div>
+        <div id="contact-z" class="contact-z">하강 대기</div>
+      </div>
+
+      <canvas id="plot" width="900" height="440"></canvas>
+      <p class="axis-note">가로 변위 [mm] · 세로 가압력 [N] · 변위 0 = 접촉 지점</p>
+    </section>
+
+    <div class="rp-side">
+      <aside class="side-decision">
+        <div class="panel-head side">
+          <div>
+            <p class="panel-kicker">Decision</p>
+            <h2 class="panel-title">판정 요약</h2>
+          </div>
+          <p class="panel-copy">Break-loose, Glide, Ripple 세 지표로 현재 검사를 판정합니다.</p>
+        </div>
+        <div id="verdict" class="verdict idle"
+             title="이번 개체의 판정입니다. 세 지표 중 하나라도 기준을 벗어나면 사유가 아래에 나옵니다.">대기</div>
+        <div class="decision-strip" aria-hidden="true">
+          <span title="세 지표가 모두 기준 안 — 양품">OK</span>
+          <span title="기준을 벗어났지만 재활용 가능 — 코팅·초기 피크 이상">MARGIN</span>
+          <span title="폐기 — 이물질로 인한 조기 정지, 또는 과하중">NG</span>
+        </div>
+        <dl class="metrics">
+          <div><dt title="정지 마찰을 이기고 플런저가 처음 움직이기 시작할 때의 최대 힘. 너무 크면 초기에 뻑뻑하고, 너무 작으면 헐겁습니다.">① Break-loose</dt><dd id="m1">–</dd></div>
+          <div><dt title="플런저가 일정한 속도로 밀리는 동안의 평균 저항. 실리콘 코팅이 고르게 발린 개체일수록 낮고 일정합니다.">② Glide</dt><dd id="m2">–</dd></div>
+          <div><dt title="활강 구간에서 저항이 떨린 폭(최대−최소). 코팅이 얼룩지면 여기서 먼저 드러납니다.">③ 변동폭 p-p</dt><dd id="m3">–</dd></div>
+          <div><dt title="플런저에 처음 닿은 지점의 TCP 높이. 곡선 가로축(변위)의 0점이 되는 값입니다.">접촉 Z</dt><dd id="m4">–</dd></div>
+        </dl>
+        <p id="reasons" class="reasons"></p>
+      </aside>
+
+      <!-- 최근 판정은 **판정 요약 바로 아래**다. 지금 개체의 지표와 직전
+           개체들을 한 눈에 대조하는 것이 이 자리의 용법이다. -->
+      <aside class="side-log">
+        <div class="history-head">
+          <h2>최근 판정</h2>
+          <span id="live-badge" class="chip">실시간</span>
+        </div>
+        <ol id="history" class="history"></ol>
+        <p class="hint">항목을 누르면 저장된 곡선을 다시 봅니다.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 오른쪽 얇은 열 — 로봇 이야기가 **한 카드**다. 상태와 움직임은
+       둘 다 "지금 로봇이 무엇을 하고 있나" 라서 카드를 가르면 눈이 그
+       사이를 건넌다. 아래 로봇 움직임은 이 카드의 마지막 조각이다. -->
+  <!-- 로봇 상태 — 읽기 전용. **검사 화면(index.html)에 같은 것이 있다.**
+       곡선이 이상할 때 "로봇이 지금 어디서 뭘 하고 있나" 를 같은 화면에서
+       봐야 하기 때문이다. 두 벌이 갈리지 않게 회귀 테스트가 묶어 둔다
+       (backend/tests/test_pages.py). 고칠 때는 두 파일을 같이 고칠 것. -->
+  <section class="ops robot-status" id="robot-status">
+    <header class="rs-head">
+      <span class="dot" id="rb-dot"></span>
+      <strong>로봇 상태</strong>
+      <span class="phase chip" id="rb-state">상태 확인 중</span>
+    </header>
+    <dl class="telemetry">
+      <div><dt>가압력 Fz</dt><dd id="tel-fz">–</dd></div>
+      <div><dt>TCP Z</dt><dd id="tel-z">–</dd></div>
+      <div><dt>수신</dt><dd id="tel-age">–</dd></div>
+    </dl>
+    <canvas id="robot-view" width="420" height="200"></canvas>
+    <p class="hint">자세 개략도 — 각도는 실제 관절값, 링크 비율은 근사입니다.
+      끝에 달린 집게가 <strong>그리퍼</strong>입니다 (열림은 넓게, 닫힘은 좁게).
+      표시는 <strong>마지막으로 보낸 명령</strong> 기준이라, 모를 때는 점선입니다.</p>
+    <p class="proc-msg" id="limit-warn"></p>
+    <div class="posbox">
+      <div class="posrow">
+        <span class="poslabel">posx</span>
+        <input id="pos-x" readonly value="수신 없음" spellcheck="false"
+               aria-label="현재 TCP 위치 (베이스 기준)">
+        <button id="copy-posx" type="button" class="ghost">복사</button>
+      </div>
+      <div class="posrow">
+        <span class="poslabel">posj</span>
+        <input id="pos-j" readonly value="수신 없음" spellcheck="false"
+               aria-label="현재 관절 각도">
+        <button id="copy-posj" type="button" class="ghost">복사</button>
+      </div>
+      <p class="hint">티칭용 현재 위치 — DRL 코드에 그대로 붙여넣는 형식입니다.
+        입력칸을 클릭하면 전체 선택됩니다. posx는 베이스 기준 [mm·deg], posj는 관절 [deg].</p>
+    </div>
+    <!-- 로봇이 실제로 움직인 기록. 웹이 시킨 것만이 아니라 티칭 펜던트나
+         남의 SSH 로 움직인 것도 여기 남는다 (backend/app/motion_log.py).
+
+         **카드 안의 조각이라 `<aside>` 가 아니라 `<div>` 다.** `<aside>`
+         로 두면 style.css 의 카드 껍데기(배경·테두리·그림자)를 그대로 받아
+         카드 안에 카드가 생긴다. 가르는 것은 테두리가 아니라 위쪽 구분선
+         하나다 — 읽는 영역이 안쪽 조각을 벗기는 것과 같은 이유다.
+
+         id 는 그대로 둘 것 — app.js 가 `#motion`/`#motion-live` 를
+         getElementById 로만 잡는다. class="history" 도 유지한다. 떼면
+         목록 항목 스타일이 통째로 사라진다. -->
+    <div class="rs-motion">
+      <div class="history-head">
+        <h2>로봇 움직임</h2>
+        <span id="motion-live" class="chip">대기</span>
+        <a class="rs-motion-all" href="/history">전체 보기 →</a>
+      </div>
+      <div class="rs-motion-box">
+        <ol id="motion" class="history motion-list"></ol>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script src="/pose.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>

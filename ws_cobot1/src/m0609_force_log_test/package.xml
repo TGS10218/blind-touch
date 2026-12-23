@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>m0609_force_log_test</name>
+  <version>0.0.0</version>
+  <description>두산 M0609 force/torque log test 패키지</description>
+  <maintainer email="alqp201@gmail.com">rokey</maintainer>
+  <license>Apache-2.0</license>
+
+  <depend>rclpy</depend>
+  <depend>dsr_msgs2</depend>
+  <depend>dsr_common2</depend>
+  <depend>geometry_msgs</depend>
+  <depend>std_msgs</depend>
+  <!-- force_visualizer / force_plotter 가 matplotlib 을 쓴다.
+       선언하지 않으면 rosdep 이 설치하지 않아 실행 시 ImportError 가 난다. -->
+  <exec_depend>python3-matplotlib</exec_depend>
+
+  <!-- inspection_bridge 가 판정 엔진(judgment.py)과 관리한계
+       (config/inspection_params.yaml)를 이 패키지에서 읽는다.
+       **사본을 두지 않기 위한 의존이다** — 선언을 빼면 워크스페이스를
+       소싱한 셸에서만 우연히 붙고, 판정이 조용히 꺼진 채로 돈다. -->
+  <exec_depend>m0609_syringe_inspection</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+
+  <test_depend>ament_copyright</test_depend>
+  <test_depend>ament_flake8</test_depend>
+  <test_depend>ament_pep257</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_python</build_type>
+  </export>
+</package>

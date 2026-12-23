@@ -1,0 +1,20 @@
+[Unit]
+Description=ROKEY 검사 셀 웹 백엔드 (scripts/run_web.sh)
+Documentation=file:%h/ROKEY_P1_B2/docs/master-deploy.md
+
+[Service]
+Type=simple
+WorkingDirectory=%h/ROKEY_P1_B2
+ExecStart=%h/ROKEY_P1_B2/scripts/run_web.sh
+
+# always 가 아니라 on-failure 다. 배포가 systemctl stop 으로 내릴 때
+# always 면 곧바로 되살아나서 pull 중인 코드로 뜬다.
+Restart=on-failure
+RestartSec=5s
+
+# SQLite 가 쓰는 중일 수 있다. TERM 으로 먼저 부탁하고 20초 뒤에만 KILL.
+KillSignal=SIGTERM
+TimeoutStopSec=20s
+
+[Install]
+WantedBy=default.target

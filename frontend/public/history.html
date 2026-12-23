@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>히스토리 · BLIND TOUCH</title>
+<link rel="stylesheet" href="/style.css">
+<!-- 동기 로드다. defer/async 를 붙이면 시스템 테마로 한 번 그려진 뒤
+     뒤집혀서 화면이 번쩍인다. -->
+<script src="/theme.js"></script>
+</head>
+<body class="history-page">
+<header>
+  <!-- 브랜드와 이동 네비게이션은 **같은 가로선**에 둔다. -->
+  <div class="header-top">
+    <div class="brand">
+      <p class="eyebrow">ROBOTIC TACTILE QA</p>
+      <div class="brand-row">
+        <h1>히스토리</h1>
+        <p class="subtitle">로봇이 실제로 움직인 기록을 되짚습니다 — 웹이 시킨 것도, 펜던트·SSH 로 움직인 것도.</p>
+      </div>
+    </div>
+    <nav class="nav" aria-label="주요 화면">
+      <a href="/" class="nav-link">검사</a>
+      <a href="/control" class="nav-link">로봇 조작</a>
+      <a href="/history" class="nav-link" aria-current="page">히스토리</a>
+      <a href="/settings" class="nav-link">설정</a>
+    </nav>
+  </div>
+  <div class="right">
+    <div class="hgroup">
+      <p class="hgroup-label">Status</p>
+      <div class="status-strip">
+      <span id="hist-live" class="chip">불러오는 중</span>
+      <span id="hist-persist" class="chip" title="기록이 DB 에 남는지 여부">–</span>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="hist-main">
+
+  <section class="hist-toolbar" aria-label="거르기">
+    <div class="hist-filter" role="group" aria-label="출처">
+      <span class="hist-flabel">출처</span>
+      <button type="button" class="ghost sel" data-source="">전체</button>
+      <button type="button" class="ghost" data-source="web">웹</button>
+      <button type="button" class="ghost" data-source="node">노드</button>
+      <button type="button" class="ghost" data-source="external">외부</button>
+    </div>
+    <div class="hist-filter" role="group" aria-label="기간">
+      <span class="hist-flabel">기간</span>
+      <button type="button" class="ghost sel" data-since="0">전체</button>
+      <button type="button" class="ghost" data-since="3600">1시간</button>
+      <button type="button" class="ghost" data-since="86400">24시간</button>
+    </div>
+    <div class="hist-filter">
+      <span class="hist-flabel">개수</span>
+      <select id="hist-limit" aria-label="불러올 개수">
+        <option value="50">50</option>
+        <option value="100" selected>100</option>
+        <option value="200">200</option>
+      </select>
+      <button type="button" id="hist-reload" class="ghost">새로고침</button>
+    </div>
+  </section>
+
+  <section class="hist-stats" id="hist-stats" aria-live="polite"></section>
+
+  <div class="hist-grid">
+
+    <div class="hist-col">
+
+      <section class="hist-shell">
+        <div class="panel-head side">
+          <div>
+            <p class="panel-kicker">Motion Trace</p>
+            <h2 class="panel-title">이동 개략도</h2>
+          </div>
+          <span class="chip" id="trace-scale">–</span>
+        </div>
+
+        <canvas id="trace-view" width="760" height="250"></canvas>
+        <p class="hint">
+          기록된 TCP 위치(베이스 기준, mm)를 그립니다. 목록 전체를 옅은 선으로
+          겹쳐 두고, 고른 동작 하나를 진하게 표시합니다.
+        </p>
+      </section>
+
+      <section class="hist-shell">
+        <div class="panel-head side">
+          <div>
+            <p class="panel-kicker">Arm Pose</p>
+            <h2 class="panel-title">자세 개략도</h2>
+          </div>
+          <div class="pose-actions">
+            <button id="pose-play" type="button" class="ghost">▶ 다시 보기</button>
+            <span class="chip" id="pose-mode">–</span>
+          </div>
+        </div>
+
+        <canvas id="pose-view" width="760" height="290"></canvas>
+        <p class="hint">
+          고른 동작을 <strong>실행했을 때의 팔 자세</strong>입니다 — 시작은
+          옅게, 끝은 진하게. 관절값이 기록된 동작은 그 값 그대로 그리고,
+          없으면 기록된 TCP 로 역산합니다(팔꿈치가 위로 선 자세로 가정 —
+          <strong>근사</strong>). 링크 길이는 M0609 도달거리 900mm 를 나눈
+          값이라 각도는 기록 그대로지만 두께·비율은 실제와 다릅니다.
+          내려갔다 올라온 <strong>왕복은 시작·끝 자세가 겹칩니다</strong> —
+          그때는 아래 "지나온 거리" 와 "순변위" 를 견주세요.
+        </p>
+        <p class="hint">
+          동작을 고르면 시작 자세에서 끝 자세로 <strong>이어서 보여줍니다</strong>
+          ([▶ 다시 보기] 로 한 번 더). <strong>실제 궤적은 아닙니다</strong> —
+          기록에 남는 것은 시작·끝 두 시점뿐이라 그 사이를 곧게 이은 그림이고,
+          회피 경로나 블렌딩은 여기 없습니다. 끝에 달린 집게는
+          <strong>그리퍼</strong>인데, 지나간 기록에는 개폐 상태가 없어서 항상
+          점선(모름)으로 그립니다.
+        </p>
+
+        <p class="proc-msg" id="pose-msg" role="status"></p>
+
+        <dl class="hist-detail" id="hist-detail"></dl>
+      </section>
+
+    </div>
+
+    <section class="hist-shell">
+      <div class="panel-head side">
+        <div>
+          <p class="panel-kicker">Events</p>
+          <h2 class="panel-title">동작 목록</h2>
+        </div>
+        <span class="chip" id="hist-count">–</span>
+      </div>
+      <ol id="hist-list" class="history motion-list hist-list"></ol>
+      <p class="hint">행을 고르면 개략도에 그려집니다. ↑ ↓ 로도 넘길 수 있습니다.</p>
+      <p class="proc-msg" id="hist-msg" role="status"></p>
+    </section>
+
+  </div>
+</main>
+<script src="/pose.js"></script>
+<script src="/history.js"></script>
+</body>
+</html>

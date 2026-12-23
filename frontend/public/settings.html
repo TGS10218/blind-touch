@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>운용 설정 · BLIND TOUCH</title>
+<link rel="stylesheet" href="/style.css">
+<!-- 동기 로드다. defer/async 를 붙이면 시스템 테마로 한 번 그려진 뒤
+     뒤집혀서 화면이 번쩍인다. -->
+<script src="/theme.js"></script>
+</head>
+<body class="settings-page">
+<header>
+  <!-- 브랜드와 이동 네비게이션은 **같은 가로선**에 둔다. -->
+  <div class="header-top">
+    <div class="brand">
+      <p class="eyebrow">ROBOTIC TACTILE QA</p>
+      <div class="brand-row">
+        <h1>운용 설정</h1>
+        <p class="subtitle">BLIND TOUCH 의 접근 및 제어 정책을 관리합니다.</p>
+      </div>
+    </div>
+    <nav class="nav" aria-label="주요 화면">
+      <a href="/" class="nav-link">검사</a>
+      <a href="/control" class="nav-link">로봇 조작</a>
+      <a href="/history" class="nav-link">히스토리</a>
+      <a href="/settings" class="nav-link" aria-current="page">설정</a>
+    </nav>
+  </div>
+</header>
+<main class="settings-main">
+  <section class="settings-shell">
+    <div class="panel-head">
+      <div>
+        <p class="panel-kicker">Access Control</p>
+        <h2 class="panel-title">운영자 인증</h2>
+      </div>
+      <span id="settings-state" class="chip">상태 확인 중</span>
+    </div>
+    <div class="settings-card">
+      <div class="settings-copy">
+        <strong>운영자 토큰 강제</strong>
+        <p id="settings-auth-copy">서버 설정을 읽고 있습니다.</p>
+      </div>
+      <button id="btn-auth-toggle" type="button" class="ghost" disabled>변경</button>
+    </div>
+    <div class="settings-notice">
+      <strong>권장 운용</strong>
+      <p>팀 내부의 폐쇄된 실습망에서는 필요에 따라 끌 수 있습니다. 외부 접속, 발표 리허설 또는 실물 로봇 운전 전에는 다시 켜세요.</p>
+    </div>
+    <p id="settings-msg" class="proc-msg" role="status"></p>
+  </section>
+
+  <section class="settings-shell">
+    <div class="panel-head">
+      <div>
+        <p class="panel-kicker">Appearance</p>
+        <h2 class="panel-title">화면 테마</h2>
+      </div>
+      <span id="theme-state" class="chip">시스템 동기화</span>
+    </div>
+    <div class="settings-card">
+      <div class="settings-copy">
+        <strong>밝기</strong>
+        <p id="theme-copy">이 브라우저에만 적용됩니다.</p>
+      </div>
+      <div class="theme-choice" role="group" aria-label="화면 테마">
+        <button type="button" data-theme-set="light" aria-pressed="false">라이트</button>
+        <button type="button" data-theme-set="dark" aria-pressed="false">다크</button>
+        <button type="button" data-theme-set="system" aria-pressed="false">시스템 동기화</button>
+      </div>
+    </div>
+    <div class="settings-notice">
+      <strong>이 설정은 공유되지 않습니다</strong>
+      <p>보는 사람마다 따로 저장됩니다(브라우저 localStorage). 관객이나 조원 화면은 바뀌지 않습니다. 브라우저를 바꾸거나 사이트 데이터를 지우면 시스템 동기화로 돌아갑니다.</p>
+    </div>
+  </section>
+</main>
+<script src="/settings.js"></script>
+</body>
+</html>

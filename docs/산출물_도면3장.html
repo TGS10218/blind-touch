@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  *,*::before,*::after{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0}
+  img,svg{max-width:100%}
+  table{border-collapse:collapse}
+</style>
+<title>실린지 검사 셀 도면집</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500&display=swap">
+
+<style>
+:root{
+  --bg:#EEF1F5; --sheet:#FFFFFF; --surface:#FFFFFF; --band:#F4F7FA;
+  --ink:#141922; --ink-2:#39434F; --muted:#63707F; --rule:#D2DAE3; --hair:#E3E9EF;
+  --web:#1F55CC; --srv:#0A7A50; --rob:#BF5A14; --danger:#C22F38; --warn:#B8830A;
+  --edge:#7C8896; --accent:#1F55CC;
+  --chip:#E7EDF5;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1116; --sheet:#161A21; --surface:#1B2129; --band:#141A22;
+    --ink:#E6EBF2; --ink-2:#BAC5D2; --muted:#93A0AF; --rule:#2C3540; --hair:#242C36;
+    --web:#7FA6FF; --srv:#3FC894; --rob:#F49B52; --danger:#F4737B; --warn:#E8B441;
+    --edge:#8492A2; --accent:#7FA6FF;
+    --chip:#1E2733;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1116; --sheet:#161A21; --surface:#1B2129; --band:#141A22;
+  --ink:#E6EBF2; --ink-2:#BAC5D2; --muted:#93A0AF; --rule:#2C3540; --hair:#242C36;
+  --web:#7FA6FF; --srv:#3FC894; --rob:#F49B52; --danger:#F4737B; --warn:#E8B441;
+  --edge:#8492A2; --accent:#7FA6FF;
+  --chip:#1E2733;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans KR","IBM Plex Sans KR",system-ui,sans-serif;
+  font-size:15px; line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1180px; margin:0 auto; padding:40px 24px 88px; display:flex; flex-direction:column; gap:40px}
+
+/* ── 표제 ─────────────────────────────────────────── */
+.masthead{
+  border:1px solid var(--rule); background:var(--sheet); border-radius:3px;
+  padding:26px 30px; display:flex; flex-wrap:wrap; gap:28px; align-items:flex-end;
+  justify-content:space-between;
+}
+.masthead h1{
+  font-family:"IBM Plex Sans KR",sans-serif; font-weight:700; font-size:29px;
+  letter-spacing:-.02em; margin:0 0 6px; text-wrap:balance;
+}
+.masthead p{margin:0; color:var(--muted); font-size:14px; max-width:62ch}
+.meta{
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--muted);
+  display:grid; grid-template-columns:auto auto; gap:2px 16px; text-align:left;
+  font-variant-numeric:tabular-nums;
+}
+.meta b{font-weight:500; color:var(--ink-2)}
+
+/* ── 도면 시트 ────────────────────────────────────── */
+.plate{
+  background:var(--sheet); border:1px solid var(--rule); border-radius:3px;
+  padding:0 0 30px; overflow:hidden;
+}
+.plate-head{
+  display:flex; align-items:baseline; gap:18px; flex-wrap:wrap;
+  padding:22px 30px 18px; border-bottom:1px solid var(--hair);
+}
+.plate-no{
+  font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:600;
+  letter-spacing:.13em; color:var(--accent);
+  border:1px solid currentColor; border-radius:2px; padding:3px 8px; white-space:nowrap;
+}
+.plate-head h2{
+  font-family:"IBM Plex Sans KR",sans-serif; font-size:21px; font-weight:600;
+  letter-spacing:-.01em; margin:0;
+}
+.plate-head .lede{color:var(--muted); font-size:13.5px; flex:1 1 340px; min-width:0}
+
+figure{margin:0; padding:26px 30px 0}
+figure + figure{padding-top:34px}
+figcaption{
+  margin-top:14px; color:var(--muted); font-size:12.5px; line-height:1.65;
+  border-left:2px solid var(--hair); padding-left:12px; max-width:78ch;
+}
+figcaption b{color:var(--ink-2); font-weight:500}
+.canvas{
+  overflow-x:auto; border:1px solid var(--hair); border-radius:2px;
+  background:var(--band); padding:8px;
+}
+.canvas svg{display:block; width:100%; min-width:720px; height:auto}
+.canvas.narrow svg{min-width:520px; max-width:760px; margin:0 auto}
+
+/* ── 근거 표 ──────────────────────────────────────── */
+.src{padding:26px 30px 0}
+.src h3{
+  font-family:"IBM Plex Mono",monospace; font-size:10.5px; font-weight:600;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--muted);
+  margin:0 0 10px; padding-bottom:8px; border-bottom:1px solid var(--hair);
+}
+.src table{width:100%; border-collapse:collapse; font-size:12.5px}
+.src td{padding:7px 0; vertical-align:top; border-bottom:1px solid var(--hair)}
+.src tr:last-child td{border-bottom:none}
+.src td:first-child{width:180px; padding-right:20px; color:var(--ink-2); font-weight:500}
+code{
+  font-family:"IBM Plex Mono",monospace; font-size:11.5px; color:var(--muted);
+  background:var(--chip); padding:1px 5px; border-radius:2px;
+}
+
+/* ── 도면 공통 SVG ───────────────────────────────── */
+.dg text{fill:var(--ink); font-family:"IBM Plex Sans KR",sans-serif}
+.dg .t-band{font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:600; letter-spacing:.1em; fill:var(--muted)}
+.dg .t-ttl{font-size:13.5px; font-weight:600}
+.dg .t-sub{font-size:10.5px; fill:var(--ink-2)}
+.dg .t-mono{font-family:"IBM Plex Mono",monospace; font-size:10px; fill:var(--muted)}
+.dg .t-edge{font-family:"IBM Plex Mono",monospace; font-size:9.5px; fill:var(--muted)}
+.dg .t-lane{font-size:13px; font-weight:600; fill:#fff}
+.dg .t-num{font-family:"IBM Plex Mono",monospace; font-size:11px; font-weight:600}
+
+.dg .band{fill:var(--band); stroke:var(--hair); stroke-width:1}
+.dg .card{fill:var(--surface); stroke:var(--rule); stroke-width:1.4}
+.dg .card-key{fill:var(--surface); stroke:var(--rob); stroke-width:2}
+.dg .card-web{fill:var(--surface); stroke:var(--web); stroke-width:2}
+.dg .card-srv{fill:var(--surface); stroke:var(--srv); stroke-width:2}
+
+.dg .flow{fill:none; stroke:var(--edge); stroke-width:1.6}
+.dg .flow-d{fill:none; stroke:var(--edge); stroke-width:1.5; stroke-dasharray:5 4}
+.dg .flow-danger{fill:none; stroke:var(--danger); stroke-width:1.8}
+.dg .flow-warn{fill:none; stroke:var(--warn); stroke-width:1.8}
+.dg .flow-web{fill:none; stroke:var(--web); stroke-width:1.8}
+
+.dg .mk{fill:var(--edge)}
+.dg .mk-danger{fill:var(--danger)}
+.dg .mk-warn{fill:var(--warn)}
+.dg .mk-web{fill:var(--web)}
+.dg .hair{stroke:var(--hair); stroke-width:1}
+.dg .fill-web{fill:var(--web)} .dg .fill-srv{fill:var(--srv)} .dg .fill-rob{fill:var(--rob)}
+.dg .st-web{stroke:var(--web)} .dg .st-srv{stroke:var(--srv)} .dg .st-rob{stroke:var(--rob)}
+.dg .lane-web{fill:var(--surface); stroke:var(--web); stroke-width:1.6}
+.dg .lane-srv{fill:var(--surface); stroke:var(--srv); stroke-width:1.6}
+.dg .lane-rob{fill:var(--surface); stroke:var(--rob); stroke-width:1.6}
+.dg .t-danger{fill:var(--danger); font-weight:600}
+.dg .t-warn{fill:var(--warn); font-weight:600}
+
+.foot{
+  color:var(--muted); font-size:12.5px; text-align:center;
+  border-top:1px solid var(--rule); padding-top:22px;
+}
+@media (max-width:640px){
+  .wrap{padding:24px 14px 60px}
+  .plate-head,.src,figure{padding-left:16px; padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important; transition:none!important}}
+</style>
+
+</head>
+<body>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div>
+    <h1>실린지 촉각 품질검사 셀 — 도면 3장</h1>
+    <p>두산 M0609 + OnRobot RG2 로 실린지 플런저를 전 구간 가압해 5대 품질코드로 분류하고,
+       불량은 배출·양품은 보충하는 검사 셀. 아래 세 장은 산출물 제출용 시스템 아키텍처 ·
+       동작 순서도 · 하드웨어 구성도이며, 모든 수치는 레포의 코드와 설정에서 그대로 가져왔습니다.</p>
+  </div>
+  <div class="meta">
+    <b>과정</b><span>ROKEY 9기 협동1 · B-2 조</span>
+    <b>레포</b><span>jaebeom/ROKEY_P1_B2</span>
+    <b>환경</b><span>Ubuntu 24.04 · ROS 2 Jazzy</span>
+    <b>로봇</b><span>Doosan M0609 · OnRobot RG2</span>
+    <b>작성</b><span>2026-08-25</span>
+  </div>
+</header>
+
+<style>
+.dg .card-danger{fill:var(--surface); stroke:var(--danger); stroke-width:2}
+.dg .card-warn{fill:var(--surface); stroke:var(--warn); stroke-width:2}
+.dg .t-mid{text-anchor:middle} .dg .t-end{text-anchor:end}
+</style>
+
+<!-- ══════════════ 도면 01 · 시스템 아키텍처 ══════════════ -->
+<section class="plate">
+  <div class="plate-head">
+    <span class="plate-no">도면 01</span>
+    <h2>시스템 아키텍처</h2>
+    <p class="lede">관제·데이터 / ROS 2 / 로봇 세 계층과, 오른쪽에서 계층을 가로질러 들어오는 예외·안전 경로.</p>
+  </div>
+
+  <figure>
+    <div class="canvas">
+      <svg class="dg" viewBox="0 0 1160 690" role="img"
+           aria-label="웹 HMI와 FastAPI 백엔드로 이루어진 관제 계층, inspection_node와 judgment_node로 이루어진 ROS 2 계층, dsr_controller2와 M0609 로봇으로 이루어진 로봇 계층이 토픽과 서비스로 연결되고, 오른쪽 예외 처리 경로가 각 계층으로 들어오는 3계층 아키텍처">
+        <defs>
+          <marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker>
+          <marker id="a1r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk-danger"/></marker>
+          <marker id="a1w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk-warn"/></marker>
+          <marker id="a1b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk-web"/></marker>
+        </defs>
+
+        <!-- 밴드 -->
+        <rect class="band" x="24" y="40"  width="812" height="180" rx="4"/>
+        <rect class="band" x="24" y="250" width="812" height="220" rx="4"/>
+        <rect class="band" x="24" y="500" width="812" height="140" rx="4"/>
+        <text class="t-band" x="44" y="64">① 관제 · 데이터 계층</text>
+        <text class="t-band" x="44" y="274">② ROS 2 계층 — ROS_DOMAIN_ID 60</text>
+        <text class="t-band" x="44" y="524">③ 로봇 · 하드웨어 계층</text>
+
+        <!-- 계층 1 -->
+        <rect class="card-web" x="44" y="96" width="180" height="104" rx="5"/>
+        <text class="t-ttl"  x="58" y="124">웹 HMI (브라우저)</text>
+        <text class="t-sub"  x="58" y="144">frontend/public · 정적 HTML/JS</text>
+        <text class="t-sub"  x="58" y="160">곡선 · 판정 · 이력 · 운전 패널</text>
+        <text class="t-mono" x="58" y="182">100.86.182.106:8000</text>
+
+        <rect class="card-srv" x="348" y="76" width="250" height="132" rx="5"/>
+        <text class="t-ttl"  x="362" y="104">FastAPI 백엔드</text>
+        <text class="t-mono" x="362" y="122">backend/app · uvicorn :8000</text>
+        <text class="t-sub"  x="362" y="148">ros_bridge — 토픽 구독 · 서비스 호출</text>
+        <text class="t-sub"  x="362" y="168">store — 검사 이력 저장</text>
+        <text class="t-sub"  x="362" y="188">supervisor — tmux 프로세스 관리</text>
+
+        <rect class="card" x="680" y="96" width="150" height="104" rx="5"/>
+        <text class="t-ttl"  x="694" y="124">검사 이력 DB</text>
+        <text class="t-sub"  x="694" y="144">SQLite 파일 1개</text>
+        <text class="t-mono" x="694" y="168">backend/data/</text>
+        <text class="t-mono" x="694" y="182">inspection.sqlite3</text>
+
+        <line class="flow" x1="224" y1="124" x2="348" y2="124" marker-end="url(#a1)"/>
+        <text class="t-edge t-mid" x="286" y="116">REST /api/*</text>
+        <line class="flow" x1="348" y1="168" x2="224" y2="168" marker-end="url(#a1)"/>
+        <text class="t-edge t-mid" x="286" y="160">WS /ws/stream</text>
+
+        <line class="flow" x1="598" y1="138" x2="680" y2="138" marker-end="url(#a1)"/>
+        <text class="t-edge t-mid" x="639" y="130">저장</text>
+        <line class="flow" x1="680" y1="176" x2="598" y2="176" marker-end="url(#a1)"/>
+        <text class="t-edge t-mid" x="639" y="168">조회</text>
+
+        <!-- 계층 1 ↔ 2 -->
+        <line class="flow" x1="392" y1="208" x2="392" y2="296" marker-end="url(#a1)"/>
+        <text class="t-edge t-end" x="386" y="230">Service</text>
+        <text class="t-edge t-end" x="386" y="244">/inspection/start</text>
+        <text class="t-edge t-end" x="386" y="258">/inspection/stop</text>
+        <line class="flow" x1="470" y1="296" x2="470" y2="208" marker-end="url(#a1)"/>
+        <text class="t-edge" x="478" y="230">Topic</text>
+        <text class="t-edge" x="478" y="244">/inspection/sample</text>
+        <text class="t-edge" x="478" y="258">/state · /result</text>
+        <line class="flow-d" x1="590" y1="208" x2="590" y2="250" marker-end="url(#a1)"/>
+        <text class="t-edge" x="598" y="234">tmux 기동 · 정지</text>
+
+        <!-- 계층 2 -->
+        <rect class="card" x="44" y="306" width="176" height="112" rx="5"/>
+        <text class="t-ttl"  x="58" y="334">force_logger</text>
+        <text class="t-sub"  x="58" y="354">GetToolForce 폴링</text>
+        <text class="t-sub"  x="58" y="372">100 Hz 외력 로거</text>
+        <text class="t-mono" x="58" y="396">|ΔFz| = Fz − Fz₀</text>
+
+        <rect class="card-key" x="290" y="296" width="250" height="132" rx="5"/>
+        <text class="t-ttl"  x="304" y="324">inspection_node</text>
+        <text class="t-sub"  x="304" y="344">메인 FSM · 3단계 공정 제어</text>
+        <text class="t-num fill-rob" x="304" y="370">①</text><text class="t-sub" x="322" y="370">전수 가압 검사 (검사 트레이 6슬롯)</text>
+        <text class="t-num fill-rob" x="304" y="390">②</text><text class="t-sub" x="322" y="390">불량 선별 배출</text>
+        <text class="t-num fill-rob" x="304" y="410">③</text><text class="t-sub" x="322" y="410">양품 트레이 보충</text>
+
+        <rect class="card" x="616" y="306" width="200" height="112" rx="5"/>
+        <text class="t-ttl"  x="630" y="334">judgment_node</text>
+        <text class="t-sub"  x="630" y="354">5대 품질코드 판정</text>
+        <text class="t-mono" x="630" y="378">Break-loose · Glide</text>
+        <text class="t-mono" x="630" y="392">Ripple · Z_stop</text>
+        <text class="t-mono" x="630" y="406">→ Code 0 ~ 4</text>
+
+        <line class="flow" x1="220" y1="362" x2="290" y2="362" marker-end="url(#a1)"/>
+        <text class="t-edge t-mid" x="255" y="354">ΔFz 100 Hz</text>
+        <line class="flow" x1="540" y1="340" x2="616" y2="340" marker-end="url(#a1)"/>
+        <text class="t-edge t-mid" x="578" y="332">곡선 · stop_z</text>
+        <line class="flow-d" x1="616" y1="392" x2="540" y2="392" marker-end="url(#a1)"/>
+        <text class="t-edge t-mid" x="578" y="384">code 0~4</text>
+
+        <!-- 계층 2 ↔ 3 -->
+        <line class="flow" x1="392" y1="428" x2="392" y2="546" marker-end="url(#a1)"/>
+        <text class="t-edge t-end" x="386" y="452">movel · amovel</text>
+        <text class="t-edge t-end" x="386" y="466">task_compliance_ctrl</text>
+        <text class="t-edge t-end" x="386" y="480">set_digital_output 1·2</text>
+        <polyline class="flow" points="300,546 300,506 132,506 132,418" marker-end="url(#a1)"/>
+        <text class="t-edge" x="150" y="498">GetToolForce · rt_topic</text>
+
+        <!-- 계층 3 -->
+        <rect class="card" x="290" y="546" width="250" height="80" rx="5"/>
+        <text class="t-ttl"  x="304" y="572">dsr_controller2 (브링업)</text>
+        <text class="t-sub"  x="304" y="592">DRCF 연결 · 제어 권한 획득</text>
+        <text class="t-mono" x="304" y="612">TCP/IP 192.168.1.100</text>
+
+        <rect class="card" x="616" y="546" width="200" height="80" rx="5"/>
+        <text class="t-ttl"  x="630" y="572">M0609 + RG2</text>
+        <text class="t-sub"  x="630" y="592">6축 협동로봇</text>
+        <text class="t-sub"  x="630" y="610">전동 그리퍼 (DO1 · DO2)</text>
+
+        <line class="flow" x1="540" y1="586" x2="616" y2="586" marker-end="url(#a1)"/>
+        <text class="t-edge t-mid" x="578" y="578">서보 · DO</text>
+
+        <!-- 예외 · 안전 레일 -->
+        <text class="t-band" x="884" y="24">예외 · 안전 처리</text>
+
+        <rect class="card-web" x="884" y="40" width="252" height="60" rx="5"/>
+        <text class="t-ttl"  x="898" y="66">링크 감시 (SAF-09)</text>
+        <text class="t-sub"  x="898" y="86">핑 연속 실패 → 브링업 자동 정지</text>
+        <polyline class="flow-web" points="884,58 500,58 500,76" marker-end="url(#a1b)"/>
+
+        <rect class="card" x="884" y="150" width="252" height="124" rx="5"/>
+        <text class="t-ttl"  x="898" y="176">정지 · 잠금 인터록</text>
+        <text class="t-sub"  x="898" y="200">SAF-02  압입 대기 10초 타임아웃</text>
+        <text class="t-sub"  x="898" y="220">SAF-04  순응 제어 해제 보장</text>
+        <text class="t-sub"  x="898" y="240">SAF-07  컨트롤러 대기 30초</text>
+        <text class="t-sub"  x="898" y="260">SAF-08  검사 중 브링업 정지 잠금</text>
+
+        <rect class="card-danger" x="884" y="454" width="252" height="60" rx="5"/>
+        <text class="t-ttl t-danger" x="898" y="480">긴급 정지 (SAF-01)</text>
+        <text class="t-sub"  x="898" y="500">POST /api/estop → move_stop(QSTOP)</text>
+        <polyline class="flow-danger" points="884,482 500,482 500,428" marker-end="url(#a1r)"/>
+
+        <rect class="card-warn" x="884" y="606" width="252" height="60" rx="5"/>
+        <text class="t-ttl t-warn" x="898" y="632">접촉 제동 (30 N)</text>
+        <text class="t-sub"  x="898" y="652">|ΔFz| ≥ 30 N → 하강 즉시 정지</text>
+        <polyline class="flow-warn" points="884,634 420,634 420,626" marker-end="url(#a1w)"/>
+      </svg>
+    </div>
+    <figcaption>
+      <b>백엔드는 로봇 API를 직접 부르지 않습니다.</b> DSR 호출에는 타임아웃이 없어 컨트롤러가 침묵하면
+      스레드가 영원히 멈추기 때문에, 로봇 제어는 <code>inspection_node</code> 만 하고 백엔드는 토픽을 듣고
+      서비스를 부를 뿐입니다. 그래서 계층 1 → 2 사이를 건너는 것은 서비스 두 개와 토픽 세 개뿐입니다.
+      브링업·검사 노드는 백엔드의 자식이 아니라 <b>tmux 세션</b>이라, 웹이 재시작되어도 로봇은 계속 돕니다.
+    </figcaption>
+  </figure>
+
+  <div class="src">
+    <h3>근거</h3>
+    <table>
+      <tr><td>토픽 · 서비스 이름</td><td><code>ws_cobot1/src/m0609_syringe_inspection/m0609_syringe_inspection/contract.py</code> (SSOT)</td></tr>
+      <tr><td>백엔드 모듈 구성</td><td><code>backend/app/{main,ros_bridge,store,supervisor}.py</code> · <code>backend/README.md</code></td></tr>
+      <tr><td>계층 분리 원칙</td><td><code>docs/web-hmi.md</code> §2</td></tr>
+      <tr><td>안전 요구사항 ID</td><td><code>docs/requirements.md</code> §2.5 SAF-01 ~ SAF-12</td></tr>
+    </table>
+  </div>
+</section>
+
+<!-- ══════════════ 도면 02 · 동작 순서도 ══════════════ -->
+<section class="plate">
+  <div class="plate-head">
+    <span class="plate-no">도면 02</span>
+    <h2>동작 순서도</h2>
+    <p class="lede">브라우저 · 백엔드 · 검사 노드 세 레인. 슬롯 하나를 검사하는 고리가 6번 돌고, 그다음 배출과 보충으로 넘어갑니다.</p>
+  </div>
+
+  <figure>
+    <div class="canvas">
+      <svg class="dg" viewBox="0 0 1160 1060" role="img"
+           aria-label="브라우저에서 검사를 시작하면 백엔드가 inspection/start 서비스를 부르고, 검사 노드가 슬롯마다 순응 제어 하강과 100Hz 외력 감시를 수행해 30N을 넘으면 즉시 제동하고, 판정 결과를 다시 백엔드와 브라우저로 돌려보낸 뒤 불량 배출과 양품 보충으로 이어지는 3레인 스윔레인 순서도">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker>
+        </defs>
+
+        <!-- 레인 -->
+        <rect class="lane-web" x="24"  y="24" width="236" height="1008" rx="6"/>
+        <rect class="lane-srv" x="332" y="24" width="300" height="1008" rx="6"/>
+        <rect class="lane-rob" x="704" y="24" width="432" height="1008" rx="6"/>
+        <rect class="fill-web" x="24"  y="24" width="236" height="44" rx="6"/>
+        <rect class="fill-srv" x="332" y="24" width="300" height="44" rx="6"/>
+        <rect class="fill-rob" x="704" y="24" width="432" height="44" rx="6"/>
+        <text class="t-lane t-mid" x="142" y="53">웹 HMI (브라우저)</text>
+        <text class="t-lane t-mid" x="482" y="53">FastAPI 백엔드</text>
+        <text class="t-lane t-mid" x="920" y="53">inspection_node · 로봇</text>
+
+        <!-- R1 기동 -->
+        <rect class="card" x="42"  y="92" width="200" height="76" rx="5"/>
+        <text class="t-ttl" x="56"  y="120">브링업 · 노드 기동</text>
+        <text class="t-sub" x="56"  y="140">운전 패널 버튼</text>
+        <text class="t-sub" x="56"  y="158">모드 · 조작자 확인 입력</text>
+        <rect class="card" x="350" y="92" width="264" height="76" rx="5"/>
+        <text class="t-ttl" x="364" y="120">tmux 세션 기동</text>
+        <text class="t-sub" x="364" y="140">insp-bringup · insp-node</text>
+        <text class="t-sub" x="364" y="158">로그의 성공 마커로 준비 판정</text>
+        <rect class="card" x="724" y="92" width="392" height="76" rx="5"/>
+        <text class="t-ttl" x="738" y="120">dsr_controller2 브링업</text>
+        <text class="t-sub" x="738" y="140">DRCF 연결 → 제어 권한 획득 → 컨트롤러 활성화</text>
+        <text class="t-mono" x="738" y="160">Connected to DRCF → INITIAL AUTHORITY GRANTED</text>
+        <line class="flow" x1="242" y1="142" x2="350" y2="142" marker-end="url(#a2)"/>
+        <text class="t-edge t-mid" x="296" y="124">POST</text>
+        <text class="t-edge t-mid" x="296" y="136">/api/proc/*/start</text>
+        <line class="flow" x1="614" y1="142" x2="724" y2="142" marker-end="url(#a2)"/>
+        <text class="t-edge t-mid" x="669" y="124">tmux new-session</text>
+        <text class="t-edge t-mid" x="669" y="136">ros2 launch</text>
+
+        <!-- R2 시작 -->
+        <rect class="card" x="42"  y="200" width="200" height="76" rx="5"/>
+        <text class="t-ttl" x="56"  y="228">검사 시작</text>
+        <text class="t-sub" x="56"  y="248">시작 버튼</text>
+        <text class="t-sub" x="56"  y="266">현재 상태 표시</text>
+        <rect class="card" x="350" y="200" width="264" height="76" rx="5"/>
+        <text class="t-ttl" x="364" y="228">검사 시작 요청</text>
+        <text class="t-sub" x="364" y="248">POST /api/start</text>
+        <text class="t-sub" x="364" y="266">서비스 클라이언트 호출</text>
+        <rect class="card" x="724" y="200" width="392" height="76" rx="5"/>
+        <text class="t-ttl" x="738" y="228">대기 자세 정렬</text>
+        <text class="t-sub" x="738" y="248">movej(standby_posj) · 그리퍼 CLOSE (DO1=1, DO2=0)</text>
+        <text class="t-sub" x="738" y="266">현재 Z 를 읽어 동적 검사 원점 설정</text>
+        <line class="flow" x1="242" y1="248" x2="350" y2="248" marker-end="url(#a2)"/>
+        <text class="t-edge t-mid" x="296" y="234">POST /api/start</text>
+        <line class="flow" x1="614" y1="248" x2="724" y2="248" marker-end="url(#a2)"/>
+        <text class="t-edge t-mid" x="669" y="228">Service</text>
+        <text class="t-edge t-mid" x="669" y="240">/inspection/start</text>
+
+        <!-- 1단계 루프 -->
+        <line class="flow" x1="920" y1="276" x2="920" y2="310" marker-end="url(#a2)"/>
+        <rect class="card-key" x="724" y="310" width="392" height="64" rx="5"/>
+        <text class="t-num fill-rob" x="738" y="336">①</text>
+        <text class="t-ttl" x="758" y="336">슬롯 상공 이동 · 외력 영점</text>
+        <text class="t-sub" x="738" y="356">movel(approach) → GetToolForce 로 Fz₀ 취득 (2초 대기)</text>
+
+        <line class="flow" x1="920" y1="374" x2="920" y2="396" marker-end="url(#a2)"/>
+        <rect class="card" x="724" y="396" width="392" height="64" rx="5"/>
+        <text class="t-ttl" x="738" y="422">순응 제어 ON · 비동기 하강</text>
+        <text class="t-sub" x="738" y="442">stiffness 500 N/m · amovel Z −127.69 mm · 20 mm/s</text>
+
+        <line class="flow" x1="920" y1="460" x2="920" y2="482" marker-end="url(#a2)"/>
+        <rect class="card" x="724" y="482" width="392" height="64" rx="5"/>
+        <text class="t-ttl" x="738" y="508">100 Hz 외력 감시 · 샘플 발행</text>
+        <text class="t-sub" x="738" y="528">0.01초마다 [t, 변위, |ΔFz|] 패킹 → /inspection/sample</text>
+
+        <rect class="card" x="350" y="482" width="264" height="64" rx="5"/>
+        <text class="t-ttl" x="364" y="508">샘플 중계</text>
+        <text class="t-sub" x="364" y="528">ros_bridge → WebSocket 브로드캐스트</text>
+        <rect class="card" x="42" y="482" width="200" height="64" rx="5"/>
+        <text class="t-ttl" x="56" y="508">실시간 힘–변위 곡선</text>
+        <text class="t-sub" x="56" y="528">3지표 · 관리한계 표시</text>
+        <line class="flow" x1="724" y1="514" x2="614" y2="514" marker-end="url(#a2)"/>
+        <text class="t-edge t-mid" x="669" y="506">/inspection/sample</text>
+        <line class="flow" x1="350" y1="514" x2="242" y2="514" marker-end="url(#a2)"/>
+        <text class="t-edge t-mid" x="296" y="506">WS /ws/stream</text>
+
+        <!-- 판정 분기 -->
+        <line class="flow" x1="920" y1="546" x2="920" y2="552" marker-end="url(#a2)"/>
+        <polygon class="card-warn" points="920,552 1004,600 920,648 836,600"/>
+        <text class="t-ttl t-mid" x="920" y="596">|ΔFz| ≥ 30 N ?</text>
+        <text class="t-edge t-mid" x="920" y="616">0.3초 블라인드 이후</text>
+        <polyline class="flow" points="1004,600 1080,600 1080,700" marker-end="url(#a2)"/>
+        <text class="t-edge t-warn" x="1012" y="576">예 — 접촉 감지</text>
+        <text class="t-edge" x="1012" y="590">move_stop(QSTOP)</text>
+        <line class="flow" x1="920" y1="648" x2="920" y2="700" marker-end="url(#a2)"/>
+        <text class="t-edge" x="928" y="676">아니오 — 바닥 도달</text>
+
+        <rect class="card" x="724" y="700" width="392" height="64" rx="5"/>
+        <text class="t-ttl" x="738" y="726">순응 해제 · 상공 복귀</text>
+        <text class="t-sub" x="738" y="746">release_compliance_ctrl · 정지 깊이 stop_z 기록 · movel 복귀</text>
+
+        <line class="flow" x1="920" y1="764" x2="920" y2="786" marker-end="url(#a2)"/>
+        <rect class="card" x="724" y="786" width="392" height="64" rx="5"/>
+        <text class="t-ttl" x="738" y="812">판정 — judgment_node</text>
+        <text class="t-sub" x="738" y="832">Code 0 양품 · 1·2 재활용 · 3·4 폐기</text>
+
+        <rect class="card" x="350" y="786" width="264" height="64" rx="5"/>
+        <text class="t-ttl" x="364" y="812">결과 저장</text>
+        <text class="t-sub" x="364" y="832">SQLite 이력 · 곡선 압축 보관</text>
+        <rect class="card" x="42" y="786" width="200" height="64" rx="5"/>
+        <text class="t-ttl" x="56" y="812">OK / NG 판정 표시</text>
+        <text class="t-sub" x="56" y="832">이력 목록 갱신</text>
+        <line class="flow" x1="724" y1="818" x2="614" y2="818" marker-end="url(#a2)"/>
+        <text class="t-edge t-mid" x="669" y="810">/inspection/result</text>
+        <line class="flow" x1="350" y1="818" x2="242" y2="818" marker-end="url(#a2)"/>
+        <text class="t-edge t-mid" x="296" y="810">WS /ws/stream</text>
+
+        <!-- 슬롯 루프 되돌림 -->
+        <polyline class="flow-d" points="1116,818 1126,818 1126,292 980,292 980,310" marker-end="url(#a2)"/>
+        <text class="t-edge t-end" x="1120" y="284">남은 슬롯 있음 (총 6칸)</text>
+
+        <!-- 2 · 3단계 -->
+        <line class="flow" x1="920" y1="850" x2="920" y2="872" marker-end="url(#a2)"/>
+        <rect class="card-key" x="724" y="872" width="392" height="68" rx="5"/>
+        <text class="t-num fill-rob" x="738" y="898">②</text>
+        <text class="t-ttl" x="758" y="898">불량 선별 배출</text>
+        <text class="t-sub" x="738" y="918">Code 1·2 → 재활용 박스 (300, 300) · Code 3·4 → 폐기 박스 (300, −300)</text>
+
+        <line class="flow" x1="920" y1="940" x2="920" y2="964" marker-end="url(#a2)"/>
+        <rect class="card-key" x="724" y="964" width="392" height="60" rx="5"/>
+        <text class="t-num fill-rob" x="738" y="990">③</text>
+        <text class="t-ttl" x="758" y="990">양품 보충 · 대기 자세 복귀</text>
+        <text class="t-sub" x="738" y="1010">빈 슬롯에 양품 트레이 실린지 순응 삽입 → 공정 완료</text>
+      </svg>
+    </div>
+    <figcaption>
+      <b>분기가 하나뿐인 것이 핵심입니다.</b> 하강 중 판단은 “30 N 넘었나”뿐이고, 5대 품질코드는 하강이
+      끝난 뒤 쌓인 곡선으로 <code>judgment_node</code> 가 판정합니다. 그래서 실시간 루프는 100 Hz 를
+      지킬 수 있습니다. 시작 후 0.3초는 하강 관성으로 인한 거짓 정지를 막기 위해 제동하지 않고,
+      15초가 지나면 컨트롤러가 응답하지 않는 것으로 보고 강제 정지합니다.
+    </figcaption>
+  </figure>
+
+  <div class="src">
+    <h3>근거</h3>
+    <table>
+      <tr><td>메인 FSM 시퀀스</td><td><code>inspection_node.py</code> · <code>_run_main_sequence()</code> (1·2·3단계 루프)</td></tr>
+      <tr><td>가압 · 감시 루프</td><td><code>inspection_node.py</code> · <code>_execute_single_press_inspection()</code></td></tr>
+      <tr><td>판정 임계값</td><td><code>config/inspection_params.yaml</code> — force_limit_z 30 N, press_speed 20 mm/s</td></tr>
+      <tr><td>웹 왕복 경로</td><td><code>backend/README.md</code> 엔드포인트 표 · <code>/ws/stream</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<style>
+.dg .bus{stroke:var(--edge); stroke-width:3; fill:none; stroke-linecap:round}
+.dg .grid{stroke:var(--hair); stroke-width:1}
+.dg .flow-rob{fill:none; stroke:var(--rob); stroke-width:1.6; stroke-dasharray:5 4}
+.dg .mk-rob{fill:var(--rob)}
+.dg .t-sm{font-size:9px; fill:var(--muted)}
+.dg .t-rob{fill:var(--rob); font-weight:600}
+.dg .slot{fill:var(--band); stroke:var(--rob); stroke-width:1.4}
+</style>
+
+<!-- ══════════════ 도면 03 · 하드웨어 구성도 ══════════════ -->
+<section class="plate">
+  <div class="plate-head">
+    <span class="plate-no">도면 03</span>
+    <h2>하드웨어 구성도</h2>
+    <p class="lede">장비가 어떤 망으로 이어져 있는지(3-1), 그리고 작업대 위에 무엇이 어디 놓여 있는지(3-2).</p>
+  </div>
+
+  <figure>
+    <div class="canvas">
+      <svg class="dg" viewBox="0 0 1160 380" role="img"
+           aria-label="팀원 노트북이 Tailscale로 마스터 PC에 붙고, 마스터 PC가 서브넷 라우터로서 유선 로봇망 192.168.1.0/24에 연결되어 두산 로봇 컨트롤러와 OnRobot Compute Box를 거쳐 M0609 로봇과 RG2 그리퍼로 이어지는 장비 계통도">
+        <defs>
+          <marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker>
+          <marker id="a3o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk-rob"/></marker>
+        </defs>
+
+        <text class="t-band" x="24" y="26">3-1 · 장비 및 네트워크 계통</text>
+
+        <rect class="card" x="24" y="150" width="180" height="110" rx="5"/>
+        <text class="t-ttl"  x="38" y="180">팀원 노트북 ×4</text>
+        <text class="t-sub"  x="38" y="200">Ubuntu 24.04 · Jazzy</text>
+        <text class="t-sub"  x="38" y="218">평소엔 시뮬레이터 개발</text>
+        <text class="t-mono" x="38" y="242">DOMAIN_ID 61–64</text>
+
+        <line class="flow" x1="204" y1="205" x2="320" y2="205" marker-end="url(#a3)"/>
+        <text class="t-edge t-mid" x="262" y="182">Tailscale tailnet</text>
+        <text class="t-edge t-mid" x="262" y="194">SSH · HTTP :8000</text>
+
+        <rect class="card-srv" x="320" y="130" width="250" height="150" rx="5"/>
+        <text class="t-ttl"  x="334" y="158">마스터 PC (MS-05)</text>
+        <text class="t-sub"  x="334" y="180">Ubuntu 24.04 · ROS 2 Jazzy</text>
+        <text class="t-sub"  x="334" y="198">FastAPI :8000 · tmux 세션</text>
+        <text class="t-sub"  x="334" y="216">Tailscale 서브넷 라우터</text>
+        <text class="t-mono" x="334" y="240">로봇망  192.168.1.10</text>
+        <text class="t-mono" x="334" y="256">tailnet 100.86.182.106</text>
+
+        <line class="flow" x1="570" y1="205" x2="656" y2="205" marker-end="url(#a3)"/>
+        <text class="t-edge t-mid" x="613" y="194">유선 이더넷</text>
+
+        <line class="bus" x1="660" y1="100" x2="660" y2="330"/>
+        <text class="t-edge t-mid" transform="rotate(-90 646 215)" x="646" y="215">로봇망 192.168.1.0/24</text>
+        <line class="flow" x1="660" y1="115" x2="700" y2="115" marker-end="url(#a3)"/>
+        <line class="flow" x1="660" y1="300" x2="700" y2="300" marker-end="url(#a3)"/>
+
+        <rect class="card" x="700" y="60" width="250" height="110" rx="5"/>
+        <text class="t-ttl"  x="714" y="88">두산 로봇 컨트롤러</text>
+        <text class="t-sub"  x="714" y="108">DRCF 펌웨어 · 제어 연결 1개만</text>
+        <text class="t-sub"  x="714" y="126">dsr_controller2 접속 대상</text>
+        <text class="t-mono" x="714" y="150">192.168.1.100</text>
+
+        <rect class="card" x="700" y="250" width="250" height="100" rx="5"/>
+        <text class="t-ttl"  x="714" y="278">OnRobot Compute Box</text>
+        <text class="t-sub"  x="714" y="298">RG2 그리퍼 컨트롤 박스</text>
+        <text class="t-mono" x="714" y="322">192.168.1.1</text>
+
+        <polyline class="flow" points="825,170 825,205 990,205" marker-end="url(#a3)"/>
+        <text class="t-edge t-mid" x="903" y="186">서보 제어</text>
+        <text class="t-edge t-mid" x="903" y="198">디지털 출력 DO1 · DO2</text>
+
+        <rect class="card-key" x="990" y="120" width="146" height="160" rx="5"/>
+        <text class="t-ttl"  x="1004" y="150">M0609</text>
+        <text class="t-sub"  x="1004" y="170">6축 협동로봇</text>
+        <text class="t-sub"  x="1004" y="188">가반하중 6 kg</text>
+        <line class="hair" x1="1004" y1="204" x2="1122" y2="204"/>
+        <text class="t-ttl"  x="1004" y="228">RG2</text>
+        <text class="t-sub"  x="1004" y="248">전동 그리퍼</text>
+        <text class="t-sub"  x="1004" y="266">DO1 · DO2 로 개폐</text>
+
+        <polyline class="flow-rob" points="950,300 1063,300 1063,280" marker-end="url(#a3o)"/>
+        <text class="t-sm" x="1000" y="320">그리퍼 전원 · 설정</text>
+      </svg>
+    </div>
+    <figcaption>
+      <b>로봇망은 <code>192.168.1.x</code> 입니다</b> — 두산 기본값 <code>192.168.137.x</code> 가 아닙니다.
+      컨트롤러와 Compute Box 에는 Tailscale 을 깔 수 없어, 마스터 PC 가 서브넷 라우터가 되고 팀원은 그
+      PC 를 거쳐 로봇에 닿습니다. <b>컨트롤러는 제어 연결을 하나만 받으므로 실물은 한 번에 한 명만</b>
+      씁니다. 그리퍼 개폐 신호 자체는 Compute Box 가 아니라 로봇 컨트롤러의 디지털 출력 2채널로 나갑니다.
+    </figcaption>
+  </figure>
+
+  <figure>
+    <div class="canvas narrow">
+      <svg class="dg" viewBox="0 0 720 624" role="img"
+           aria-label="로봇 베이스를 원점으로 검사 트레이 3행 2열, 양품 버퍼 트레이 3행 4열, 재활용 박스와 폐기 박스가 배치된 작업 셀 상면도">
+        <defs>
+          <marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk"/></marker>
+          <marker id="a4o" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" class="mk-rob"/></marker>
+        </defs>
+
+        <text class="t-band" x="20" y="20">3-2 · 작업 셀 배치 (상면도)</text>
+
+        <!-- 100 mm 격자 -->
+        <g class="grid">
+          <line x1="90"  y1="30" x2="90"  y2="600"/><line x1="175" y1="30" x2="175" y2="600"/>
+          <line x1="260" y1="30" x2="260" y2="600"/><line x1="345" y1="30" x2="345" y2="600"/>
+          <line x1="430" y1="30" x2="430" y2="600"/><line x1="515" y1="30" x2="515" y2="600"/>
+          <line x1="600" y1="30" x2="600" y2="600"/><line x1="685" y1="30" x2="685" y2="600"/>
+          <line x1="45" y1="55"  x2="700" y2="55"/><line x1="45" y1="140" x2="700" y2="140"/>
+          <line x1="45" y1="225" x2="700" y2="225"/><line x1="45" y1="310" x2="700" y2="310"/>
+          <line x1="45" y1="395" x2="700" y2="395"/><line x1="45" y1="480" x2="700" y2="480"/>
+          <line x1="45" y1="565" x2="700" y2="565"/>
+        </g>
+        <text class="t-sm t-end" x="700" y="614">격자 100 mm · 베이스 좌표계 기준</text>
+
+        <!-- 베이스와 축 -->
+        <line class="flow" x1="90" y1="310" x2="196" y2="310" marker-end="url(#a4)"/>
+        <text class="t-edge" x="200" y="314">+X</text>
+        <line class="flow" x1="90" y1="310" x2="90" y2="204" marker-end="url(#a4)"/>
+        <text class="t-edge t-end" x="84" y="200">+Y</text>
+        <circle class="card-key" cx="90" cy="310" r="20"/>
+        <text class="t-sm t-mid" x="90" y="314">베이스</text>
+        <text class="t-mono t-mid" x="90" y="352">M0609 (0, 0)</text>
+
+        <!-- 검사 트레이 3행 × 2열 -->
+        <text class="t-ttl t-mid"  x="441" y="150">검사 트레이</text>
+        <text class="t-sm t-mid"   x="441" y="163">3행 × 2열 = 6슬롯</text>
+        <rect class="card-key" x="416" y="170" width="50" height="70" rx="4"/>
+        <circle class="slot" cx="430" cy="225" r="6.5"/><circle class="slot" cx="451" cy="225" r="6.5"/>
+        <circle class="slot" cx="430" cy="204" r="6.5"/><circle class="slot" cx="451" cy="204" r="6.5"/>
+        <circle class="slot" cx="430" cy="183" r="6.5"/><circle class="slot" cx="451" cy="183" r="6.5"/>
+        <text class="t-mono t-end" x="408" y="252">원점 (400, 100)</text>
+        <text class="t-mono t-end" x="408" y="265">피치 25 mm</text>
+
+        <!-- 양품 버퍼 트레이 3행 × 4열 -->
+        <text class="t-ttl t-mid"  x="590" y="150">양품 버퍼 트레이</text>
+        <text class="t-sm t-mid"   x="590" y="163">3행 × 4열 = 12슬롯</text>
+        <rect class="card" x="544" y="170" width="92" height="70" rx="4"/>
+        <circle class="slot" cx="558" cy="225" r="6.5"/><circle class="slot" cx="579" cy="225" r="6.5"/>
+        <circle class="slot" cx="600" cy="225" r="6.5"/><circle class="slot" cx="621" cy="225" r="6.5"/>
+        <circle class="slot" cx="558" cy="204" r="6.5"/><circle class="slot" cx="579" cy="204" r="6.5"/>
+        <circle class="slot" cx="600" cy="204" r="6.5"/><circle class="slot" cx="621" cy="204" r="6.5"/>
+        <circle class="slot" cx="558" cy="183" r="6.5"/><circle class="slot" cx="579" cy="183" r="6.5"/>
+        <circle class="slot" cx="600" cy="183" r="6.5"/><circle class="slot" cx="621" cy="183" r="6.5"/>
+        <text class="t-mono t-mid" x="590" y="258">원점 (550, 100)</text>
+
+        <!-- 재활용 박스 -->
+        <text class="t-ttl t-mid" x="345" y="22">재활용 박스</text>
+        <rect class="card" x="305" y="30" width="80" height="50" rx="4"/>
+        <text class="t-sm t-mid" x="345" y="60">Code 1 · 2</text>
+        <text class="t-mono t-end" x="298" y="60">(300, 300)</text>
+
+        <!-- 폐기 박스 -->
+        <text class="t-ttl t-mid" x="335" y="532">폐기 박스</text>
+        <rect class="card" x="305" y="540" width="80" height="50" rx="4"/>
+        <text class="t-sm t-mid" x="345" y="570">Code 3 · 4</text>
+        <text class="t-mono t-end" x="298" y="570">(300, −300)</text>
+
+        <!-- 경유점 -->
+        <path class="flow" d="M382 92 l11 11 M393 92 l-11 11"/>
+        <text class="t-sm" x="398" y="98">경유점 (350, 250)</text>
+        <path class="flow" d="M382 517 l11 11 M393 517 l-11 11"/>
+        <text class="t-sm" x="398" y="523">경유점 (350, −250)</text>
+
+        <!-- 반송 동선 -->
+        <polyline class="flow-rob" points="424,170 387,103 360,82" marker-end="url(#a4o)"/>
+        <text class="t-sm t-rob t-end" x="376" y="143">② 재활용 배출</text>
+        <polyline class="flow-rob" points="424,240 387,517 360,540" marker-end="url(#a4o)"/>
+        <text class="t-sm t-rob t-end" x="376" y="470">② 폐기 배출</text>
+        <polyline class="flow-rob" points="544,204 500,204 470,204" marker-end="url(#a4o)"/>
+        <text class="t-sm t-rob t-mid" x="507" y="196">③ 보충</text>
+      </svg>
+    </div>
+    <figcaption>
+      좌표는 전부 <code>config/poses.yaml</code> 의 실제 티칭 값이고, 슬롯 위치는
+      <code>P(n) = P₀ + [열×25, 행×25]</code> 로 계산됩니다. 트레이 크기를 바꾸려면 코드가 아니라
+      이 YAML 의 <code>rows</code>·<code>cols</code> 만 고치면 됩니다 — 총 샘플 수도 따라 바뀝니다.
+      Z 는 상공 접근 높이 400 mm 이고, 가압 하강은 여기서 −127.69 mm 입니다.
+    </figcaption>
+  </figure>
+
+  <div class="src">
+    <h3>근거</h3>
+    <table>
+      <tr><td>IP · 서브넷 · 도메인 ID</td><td><code>docs/network-setup.md</code> · <code>docs/remote-access.md</code></td></tr>
+      <tr><td>장비 목록</td><td><code>docs/requirements.md</code> §2.8 HW-01 ~ HW-05</td></tr>
+      <tr><td>티칭 좌표 · 팔레트</td><td><code>ws_cobot1/src/m0609_syringe_inspection/config/poses.yaml</code></td></tr>
+      <tr><td>슬롯 계산식</td><td><code>m0609_syringe_inspection/poses.py</code> · <code>calc_slot_pose()</code></td></tr>
+    </table>
+  </div>
+</section>
+
+<p class="foot">
+  세 도면 모두 2026-08-25 기준 <code>main</code> 의 코드·설정과 일치합니다.
+  좌표나 임계값을 바꾸면 <code>poses.yaml</code> · <code>inspection_params.yaml</code> 과 함께 이 도면도 갱신해 주세요.
+</p>
+
+</div>
+
+</body>
+</html>

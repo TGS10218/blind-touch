@@ -1,0 +1,195 @@
+## Title : m0609_task_20260818_picknplace
+## Time : 2026-08-19 14:13:14
+Global_pick4 = posx(500.26,224.26,163.74,23.18,-179.04,23.27)
+Global_pick1 = posx(445.48,251.07,163.68,29.37,-179.62,29.74)
+Global_pick2 = posx(550.77,257.57,163.47,24.28,-179.18,24.00)
+Global_pick3 = posx(503.80,164.32,163.88,31.87,-179.38,32.12)
+Global_place4 = posx(500.49,-76.40,164.03,3.32,-179.28,3.28)
+Global_place1 = posx(446.14,-48.69,164.13,2.07,-178.67,2.13)
+Global_place2 = posx(551.02,-42.41,163.91,19.60,-179.01,19.17)
+Global_place3 = posx(503.00,-135.00,163.88,31.87,-179.38,32.12)
+
+def detacting():
+    global Global_pick4
+    global Global_pick1
+    global Global_pick2
+    global Global_pick3
+    global Global_place4
+    global Global_place1
+    global Global_place2
+    global Global_place3
+    # SetNode
+    set_ref_coord(1)
+    # ComplianceNode
+    task_compliance_ctrl()
+    set_stiffnessx([3000.00, 3000.00, 3000.00, 200.00, 200.00, 200.00],time=0.0)
+    # MoveLNode
+    movel(posx(0.00, 0.00, -80.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ForceNode
+    set_desired_force([0.00, 0.00, 10.00, 0.00, 0.00, 0.00],[0,0,1,0,0,0],time=0.0,mod=DR_FC_MOD_ABS)
+    # RepeatNode
+    while True:
+        if check_force_condition(axis=DR_AXIS_Z, min=10, ref=DR_TOOL):
+            move_periodic(amp=[0.00, 0.00, 0.00, 0.00, 0.00, 5.00], period=[0.00, 0.00, 0.00, 0.00, 0.00, 1.50], atime=0.00, repeat=3, ref=0)
+            break
+            
+        wait(0.01)
+        
+    # ForceNode
+    release_force(time=0.0)
+    # ComplianceNode
+    release_compliance_ctrl()
+    
+_alias_sub_name_detacting = detacting
+
+def grasp():
+    global Global_pick4
+    global Global_pick1
+    global Global_pick2
+    global Global_pick3
+    global Global_place4
+    global Global_place1
+    global Global_place2
+    global Global_place3
+    # SetNode
+    set_digital_output(1,ON)
+    # SetNode
+    set_digital_output(2,OFF)
+    # WaitNode
+    wait(1.00)
+    
+_alias_sub_name_grasp = grasp
+
+def release():
+    global Global_pick4
+    global Global_pick1
+    global Global_pick2
+    global Global_pick3
+    global Global_place4
+    global Global_place1
+    global Global_place2
+    global Global_place3
+    # SetNode
+    set_digital_output(1,OFF)
+    # SetNode
+    set_digital_output(2,ON)
+    # WaitNode
+    wait(1.00)
+    
+_alias_sub_name_release = release
+
+set_singular_handling(DR_AVOID)
+set_velj(60.0)
+set_accj(100.0)
+set_velx(250.0, 80.625, DR_OFF)
+set_accx(1000.0, 322.5)
+gLoop141314424 = 0
+while gLoop141314424 < 1:
+    # MoveJNode
+    movej(posj(0.00, 0.00, 90.00, 0.00, 90.00, 0.00), radius=0.00, ra=DR_MV_RA_DUPLICATE)
+    # CallNode
+    _alias_sub_name_release()
+    # MoveLNode
+    movel(Global_pick1, radius=0.00, ref=0, mod=DR_MV_MOD_ABS, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    task_compliance_ctrl()
+    set_stiffnessx([3000.00, 3000.00, 3000.00, 200.00, 200.00, 200.00],time=0.0)
+    # MoveLNode
+    movel(posx(0.00, 0.00, -100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # CallNode
+    _alias_sub_name_grasp()
+    # ComplianceNode
+    release_compliance_ctrl()
+    # MoveLNode
+    movel(posx(0.00, 0.00, 100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # MoveLNode
+    movel(Global_place1, radius=0.00, ref=0, mod=DR_MV_MOD_ABS, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    task_compliance_ctrl()
+    set_stiffnessx([3000.00, 3000.00, 3000.00, 200.00, 200.00, 200.00],time=0.0)
+    # MoveLNode
+    movel(posx(0.00, 0.00, -100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # CallNode
+    _alias_sub_name_release()
+    # MoveLNode
+    movel(posx(0.00, 0.00, 100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    release_compliance_ctrl()
+    # MoveLNode
+    movel(Global_pick2, radius=0.00, ref=0, mod=DR_MV_MOD_ABS, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    task_compliance_ctrl()
+    set_stiffnessx([3000.00, 3000.00, 3000.00, 200.00, 200.00, 200.00],time=0.0)
+    # MoveLNode
+    movel(posx(0.00, 0.00, -100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # CallNode
+    _alias_sub_name_grasp()
+    # ComplianceNode
+    release_compliance_ctrl()
+    # MoveLNode
+    movel(posx(0.00, 0.00, 100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # MoveLNode
+    movel(Global_place2, radius=0.00, ref=0, mod=DR_MV_MOD_ABS, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    task_compliance_ctrl()
+    set_stiffnessx([3000.00, 3000.00, 3000.00, 200.00, 200.00, 200.00],time=0.0)
+    # MoveLNode
+    movel(posx(0.00, 0.00, -100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # CallNode
+    _alias_sub_name_release()
+    # MoveLNode
+    movel(posx(0.00, 0.00, 100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    release_compliance_ctrl()
+    # MoveLNode
+    movel(Global_pick3, radius=0.00, ref=0, mod=DR_MV_MOD_ABS, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    task_compliance_ctrl()
+    set_stiffnessx([3000.00, 3000.00, 3000.00, 200.00, 200.00, 200.00],time=0.0)
+    # MoveLNode
+    movel(posx(0.00, 0.00, -100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # CallNode
+    _alias_sub_name_grasp()
+    # ComplianceNode
+    release_compliance_ctrl()
+    # MoveLNode
+    movel(posx(0.00, 0.00, 100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # MoveLNode
+    movel(Global_place3, radius=0.00, ref=0, mod=DR_MV_MOD_ABS, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    task_compliance_ctrl()
+    set_stiffnessx([3000.00, 3000.00, 3000.00, 200.00, 200.00, 200.00],time=0.0)
+    # MoveLNode
+    movel(posx(0.00, 0.00, -100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # CallNode
+    _alias_sub_name_release()
+    # MoveLNode
+    movel(posx(0.00, 0.00, 100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    release_compliance_ctrl()
+    # MoveLNode
+    movel(Global_pick4, radius=0.00, ref=0, mod=DR_MV_MOD_ABS, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    task_compliance_ctrl()
+    set_stiffnessx([3000.00, 3000.00, 3000.00, 200.00, 200.00, 200.00],time=0.0)
+    # MoveLNode
+    movel(posx(0.00, 0.00, -100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # CallNode
+    _alias_sub_name_grasp()
+    # ComplianceNode
+    release_compliance_ctrl()
+    # MoveLNode
+    movel(posx(0.00, 0.00, 100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # MoveLNode
+    movel(Global_place4, radius=0.00, ref=0, mod=DR_MV_MOD_ABS, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # CallNode
+    _alias_sub_name_detacting()
+    # CallNode
+    _alias_sub_name_release()
+    # MoveLNode
+    movel(posx(0.00, 0.00, 100.00, 0.00, 0.00, 0.00), radius=0.00, ref=0, mod=DR_MV_MOD_REL, ra=DR_MV_RA_DUPLICATE, app_type=DR_MV_APP_NONE)
+    # ComplianceNode
+    release_compliance_ctrl()
+    # MoveJNode
+    movej(posj(0.00, 0.00, 90.00, 0.00, 90.00, 0.00), radius=0.00, ra=DR_MV_RA_DUPLICATE)
+    gLoop141314424 = gLoop141314424 + 1

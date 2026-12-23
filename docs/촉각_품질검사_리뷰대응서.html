@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>제안서 v1.0 리뷰 대응 및 적용범위 정의서</title>
+<style>
+  @page { size: A4; margin: 16mm 14mm 18mm 14mm; }
+  :root{
+    --navy:#0f2942;
+    --navy2:#1c3f61;
+    --teal:#0d9488;
+    --teal-l:#ccfbf1;
+    --amber:#b45309;
+    --amber-l:#fffaf3;
+    --red:#b91c1c;
+    --red-l:#fef2f2;
+    --green:#065f46;
+    --green-l:#ecfdf5;
+    --ink:#1a2733;
+    --muted:#5b6b7a;
+    --line:#d8e0e8;
+    --bg-soft:#f4f7fa;
+  }
+  *{ box-sizing:border-box; }
+  html{ -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  body{
+    margin:0;
+    font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','Malgun Gothic',
+                -apple-system,BlinkMacSystemFont,sans-serif;
+    color:var(--ink);
+    font-size:10.2pt;
+    line-height:1.72;
+    letter-spacing:-0.01em;
+    background:#eef2f6;
+  }
+  .sheet{
+    max-width:210mm; margin:0 auto; background:#fff;
+    padding:0 0 10mm;
+  }
+  .page{ page-break-after:always; padding:0 14mm; }
+  .page:last-child{ page-break-after:auto; }
+  .nobreak{ page-break-inside:avoid; }
+
+  /* ---------- 표지 ---------- */
+  .cover{
+    min-height:250mm;
+    display:flex; flex-direction:column; justify-content:space-between;
+    background:linear-gradient(145deg,var(--navy) 0%,var(--navy2) 55%,#245073 100%);
+    color:#fff;
+    padding:22mm 18mm;
+    position:relative; overflow:hidden;
+    page-break-after:always;
+  }
+  .cover::after{
+    content:''; position:absolute; right:-70mm; bottom:-70mm;
+    width:170mm; height:170mm; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%,rgba(13,148,136,.32),transparent 62%);
+  }
+  .cover-tag{
+    display:inline-block; font-size:8.6pt; letter-spacing:.16em;
+    border:1px solid rgba(255,255,255,.42); border-radius:999px;
+    padding:5px 15px; opacity:.92; align-self:flex-start;
+  }
+  .cover h1{
+    font-size:28pt; line-height:1.3; margin:14mm 0 0; font-weight:800;
+    letter-spacing:-0.03em; position:relative; z-index:1;
+  }
+  .cover h1 em{ font-style:normal; color:#5eead4; }
+  .cover .sub{
+    font-size:12pt; margin-top:7mm; opacity:.93; font-weight:400;
+    line-height:1.62; max-width:135mm; position:relative; z-index:1;
+  }
+  .cover-rule{ width:46mm; height:3px; background:#5eead4; margin:9mm 0 0; border-radius:2px; }
+  .cover-cond{ position:relative; z-index:1; margin-top:10mm; }
+  .cover-cond div{ font-size:9.6pt; padding:4px 0 4px 20px; position:relative; opacity:.95; }
+  .cover-cond div::before{ content:'✓'; position:absolute; left:0; color:#5eead4; font-weight:700; }
+  .cover-meta{
+    display:flex; flex-wrap:wrap; gap:12mm; font-size:9.4pt; opacity:.9;
+    border-top:1px solid rgba(255,255,255,.24); padding-top:6mm;
+    position:relative; z-index:1;
+  }
+  .cover-meta b{ display:block; font-size:8pt; letter-spacing:.12em; opacity:.68; font-weight:600; margin-bottom:2px; }
+
+  /* ---------- 타이포 ---------- */
+  h2{
+    font-size:15pt; margin:0 0 5mm; padding-bottom:2.5mm; font-weight:800;
+    border-bottom:2.5px solid var(--navy); color:var(--navy); letter-spacing:-0.02em;
+    padding-top:9mm;
+  }
+  h2 .num{
+    display:inline-block; background:var(--navy); color:#fff;
+    width:8.5mm; height:8.5mm; line-height:8.5mm; text-align:center;
+    border-radius:5px; font-size:10.5pt; margin-right:3.5mm; vertical-align:2px;
+  }
+  h3{
+    font-size:11.4pt; margin:7mm 0 2.5mm; color:var(--navy2); font-weight:700;
+    letter-spacing:-0.015em;
+  }
+  h3::before{ content:'▍'; color:var(--teal); margin-right:2mm; }
+  h4{ font-size:10.4pt; margin:5mm 0 2mm; color:var(--navy); }
+  p{ margin:0 0 3mm; }
+  strong{ color:var(--navy); font-weight:700; }
+  .muted{ color:var(--muted); font-size:9.2pt; }
+
+  /* ---------- 박스 ---------- */
+  .lead{
+    background:var(--bg-soft); border-left:4px solid var(--teal);
+    padding:5mm 6mm; margin:0 0 6mm; border-radius:0 6px 6px 0;
+    font-size:10.6pt; line-height:1.75;
+  }
+  .callout{ border:1px solid var(--line); border-radius:8px; padding:5mm 6mm; background:#fff; margin:4mm 0; }
+  .callout h4{ margin:0 0 2mm; }
+  .callout.warn{ border-color:#fbcfa4; background:var(--amber-l); }
+  .callout.warn h4{ color:var(--amber); }
+  .callout.ok{ border-color:#a7f3d0; background:var(--green-l); }
+  .callout.ok h4{ color:var(--green); }
+  .callout.quote{ background:#f8fafc; border-left:4px solid var(--muted); border-radius:0 6px 6px 0; }
+  .callout.quote .src{ font-size:8.6pt; color:var(--muted); margin-top:2mm; }
+
+  .grid2{ display:flex; gap:5mm; flex-wrap:wrap; }
+  .grid2 > *{ flex:1 1 60mm; }
+  .grid4{ display:flex; gap:4mm; flex-wrap:wrap; margin:4mm 0 6mm; }
+  .grid4 > *{ flex:1 1 38mm; }
+  .stat{ border:1px solid var(--line); border-top:3px solid var(--teal); border-radius:7px; padding:4mm; text-align:center; background:#fff; }
+  .stat.red{ border-top-color:var(--red); }
+  .stat.amber{ border-top-color:var(--amber); }
+  .stat.green{ border-top-color:var(--teal); }
+  .stat .v{ font-size:15pt; font-weight:800; color:var(--navy); line-height:1.25; }
+  .stat .k{ font-size:8.6pt; color:var(--muted); margin-top:1mm; }
+
+  /* ---------- 표 ---------- */
+  .tw{ overflow-x:auto; }
+  table{ width:100%; border-collapse:collapse; margin:3mm 0 5mm; font-size:9.5pt; }
+  th{ background:var(--navy); color:#fff; text-align:left; font-weight:600; padding:2.6mm 3mm; font-size:9.2pt; }
+  td{ padding:2.4mm 3mm; border-bottom:1px solid var(--line); vertical-align:top; }
+  tbody tr:nth-child(even){ background:#fafcfd; }
+  .num-c{ text-align:center; }
+
+  .badge{ display:inline-block; font-size:8.2pt; font-weight:700; padding:0.8mm 2.4mm; border-radius:4px; margin-right:1.5mm; white-space:nowrap; }
+  .b-ng{ background:#fee2e2; color:#991b1b; }
+  .b-mid{ background:#fef3c7; color:#92400e; }
+  .b-ok{ background:#d1fae5; color:#065f46; }
+  .b-info{ background:#dbeafe; color:#1e40af; }
+
+  ul.tick{ list-style:none; padding:0; margin:2mm 0 4mm; }
+  ul.tick li{ position:relative; padding:1mm 0 1mm 6.5mm; }
+  ul.tick li::before{ content:''; position:absolute; left:0; top:3.1mm; width:2.4mm; height:2.4mm; border-radius:50%; background:var(--teal); }
+  ul.cross{ list-style:none; padding:0; margin:2mm 0 4mm; }
+  ul.cross li{ position:relative; padding:1mm 0 1mm 6.5mm; }
+  ul.cross li::before{ content:'×'; position:absolute; left:0; top:0.6mm; color:var(--red); font-weight:800; }
+
+  ol.seq{ counter-reset:s; list-style:none; padding:0; margin:3mm 0 5mm; }
+  ol.seq li{ counter-increment:s; position:relative; padding:0 0 4mm 12mm; border-left:2px dashed var(--line); margin-left:4mm; }
+  ol.seq li:last-child{ border-left:2px solid transparent; padding-bottom:0; }
+  ol.seq li::before{
+    content:counter(s); position:absolute; left:-4.6mm; top:-0.5mm;
+    width:9mm; height:9mm; line-height:9mm; text-align:center;
+    background:var(--teal); color:#fff; border-radius:50%; font-size:9.6pt; font-weight:700;
+  }
+  ol.seq b{ display:block; color:var(--navy); font-size:10.4pt; margin-bottom:0.6mm; }
+  ol.seq .why{ display:inline-block; margin-top:1.2mm; font-size:8.8pt; color:var(--teal); background:var(--teal-l); padding:1mm 2.5mm; border-radius:4px; }
+
+  figure{ margin:4mm 0 6mm; page-break-inside:avoid; }
+  figure svg{ width:100%; height:auto; display:block; }
+  figcaption{ font-size:8.8pt; color:var(--muted); margin-top:2mm; padding-left:2.5mm; border-left:2.5px solid var(--teal); }
+
+  code{ background:#eef3f7; padding:0.5mm 1.5mm; border-radius:3px; font-family:'D2Coding','Consolas','Menlo',monospace; font-size:9pt; color:var(--navy2); }
+
+  footer.docfoot{ margin-top:7mm; padding-top:3mm; border-top:1px solid var(--line); font-size:8.4pt; color:var(--muted); display:flex; justify-content:space-between; }
+
+  @media screen and (max-width:760px){
+    body{ font-size:11pt; background:#fff; }
+    .page{ padding:0 6mm; }
+    .cover{ padding:14mm 8mm; min-height:auto; }
+    .cover h1{ font-size:21pt; }
+  }
+  @media print{ body{ background:#fff; } .sheet{ max-width:none; } }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+<!-- ============ 표지 ============ -->
+<section class="cover">
+  <div>
+    <span class="cover-tag">REVIEW RESPONSE &amp; SCOPE DEFINITION</span>
+    <h1>제안서 v1.0 리뷰 대응 및<br><em>적용범위 정의서</em></h1>
+    <div class="cover-rule"></div>
+    <p class="sub">
+      「협동로봇 촉각 품질검사 시스템 제안서 v1.0」에 대한 리뷰 의견에 답하고,
+      v1.0에서 누락되었던 <strong style="color:#5eead4">적용 환경·생산 규모·시스템의 공정 내 위치</strong>를
+      명시적으로 정의한다.
+    </p>
+    <div class="cover-cond">
+      <div>지적 4건 중 <b>2건은 전제 오인</b> — 적용범위 명시로 소멸</div>
+      <div>1건은 부분 타당 — <b>실험으로 확정</b>, 대응안 2개 제시</div>
+      <div>리뷰가 놓친 <b>실제 최대 리스크</b>를 자체 식별하여 함께 제시</div>
+      <div>제안서 v2 반영 사항 및 검증 실험 계획 4건 포함</div>
+      <div><b>D-8 실행 일정</b> 및 기간 내 범위 조정안 수록 (8/28 최종 발표 기준)</div>
+    </div>
+  </div>
+  <div class="cover-meta">
+    <span><b>대상 문서</b>협동로봇 촉각 품질검사 시스템 제안서 v1.0</span>
+    <span><b>리뷰 문서</b>시린지 촉각 검사 자동화 제안서 타당성 평가</span>
+    <span><b>DATE</b>2026. 08. 20.</span>
+    <span><b>DOC</b>v1.0 · 팀 공유용</span>
+  </div>
+</section>
+
+<!-- ============ 1 ============ -->
+<section class="page">
+  <h2><span class="num">1</span>요약</h2>
+
+  <div class="lead">
+    리뷰의 종합 판정은 <strong>"양산 전수검사 적용 불가"</strong>였다. 이 판정은
+    <strong>대량 양산 인라인 라인</strong>을 전제로 했을 때 타당하다. 그러나 제안서 v1.0은
+    그런 환경을 적용 대상으로 지정한 적이 없다. <strong>적용 환경과 생산 규모를 한 번도 명시하지 않은 것</strong>이
+    v1.0의 실제 결함이며, 리뷰어는 비어 있는 전제를 가장 불리한 기본값으로 채워 평가했다.
+    본 문서는 반박이 아니라 <strong>전제의 명시</strong>로 대응한다.
+  </div>
+
+  <div class="grid4">
+    <div class="stat red"><div class="v">1건</div><div class="k">전제 오인 — 타깃 불일치</div></div>
+    <div class="stat amber"><div class="v">1건</div><div class="k">시스템 위치 오해</div></div>
+    <div class="stat"><div class="v">1건</div><div class="k">부분 타당 — 실험으로 확정</div></div>
+    <div class="stat green"><div class="v">1건</div><div class="k">상호 인정 — 유지</div></div>
+  </div>
+
+  <div class="callout warn nobreak">
+    <h4>전제 조건 — 잔여 기간 9일</h4>
+    <p style="margin:0">
+      최종 발표·제출 마감은 <strong>2026. 08. 28.(금)</strong>이며, 기준일 08/20(목)로부터
+      <strong>9일 · 실작업 6일</strong>이 남았다. 제안서 v1.0 §1에 명시된
+      <strong>"8주 목표 개발 기간"은 사실과 다르다.</strong>
+      따라서 본 대응서는 리뷰 대응에 더해 <strong>기간 내 실행 가능한 범위로의 축소안</strong>을
+      함께 정의한다(§9). 리뷰가 제기한 규격·인증 관련 항목 중 조사에 시간이 필요한 것은
+      기간 내 수행하지 않으며, 그 사실을 명시한다.
+    </p>
+  </div>
+
+  <h3>대응 3원칙</h3>
+  <ol class="seq">
+    <li>
+      <b>주장의 범위를 줄인다</b>
+      "인라인 전수검사"·"만능재료시험기 대체"라는 표현을 철회하고,
+      <strong>at-line 100% 스크리닝</strong> 및 <strong>확정 시험 대상 선별기</strong>로 위치를 재정의한다.
+      <span class="why">과장된 주장 1개가 타당한 기술 전체를 무효화시킨다</span>
+    </li>
+    <li>
+      <b>적용 환경을 명시한다</b>
+      대상은 분당 수백 개를 생산하는 대기업 라인이 아니라,
+      <strong>고가 시험기가 없어 활강력 검사를 아예 수행하지 못하는 현장</strong>
+      — 소량 생산 제조사, 병원 약제부, 연구용 소량 로트다.
+      <span class="why">속도 지적은 타깃을 명시하는 순간 성립하지 않는다</span>
+    </li>
+    <li>
+      <b>논쟁을 데이터로 전환한다</b>
+      센서 실측 성능, 측정 재현성, 결함 검출 한계, 반복 측정에 의한 시료 변화 —
+      네 가지를 <strong>보유 장비로 직접 측정</strong>해 수치로 답한다.
+      <span class="why">규격 해석 논쟁은 양측 모두 결론을 낼 수 없다</span>
+    </li>
+  </ol>
+
+  <div class="callout ok nobreak">
+    <h4>본 대응의 결론</h4>
+    <p style="margin:0">
+      리뷰의 지적을 반영해 <strong>주장 범위를 축소</strong>하면, 제안서의 기술적 핵심
+      — 관절 토크센서 단독으로 힘–변위 곡선을 획득해 비가시 결함을 판별한다 — 은
+      <strong>그대로 유효하다.</strong> 리뷰가 제시한 피봇(랩 자동화·정밀 로드셀 병설)은
+      대립 사항이 아니라 <strong>수용 가능한 보완</strong>이며, v2에 반영한다.
+    </p>
+  </div>
+
+  <footer class="docfoot"><span>제안서 v1.0 리뷰 대응 및 적용범위 정의서</span><span>1</span></footer>
+</section>
+
+<!-- ============ 2 ============ -->
+<section class="page">
+  <h2><span class="num">2</span>지적사항 대응 요약</h2>
+
+  <div class="tw">
+  <table>
+    <thead>
+      <tr>
+        <th style="width:19%">리뷰 지적</th>
+        <th style="width:11%">판정</th>
+        <th style="width:40%">대응 요지</th>
+        <th style="width:30%">v2 반영 위치</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Takt Time</strong><br><span class="muted">200~600 PPM 라인에서 20~30초는 병목</span></td>
+        <td><span class="badge b-ng">전제 오인</span></td>
+        <td>대량 양산 라인은 적용 대상이 아니다. 대상은 검사 인프라가 없는 소량 생산 현장이며, 그곳에서 20~30초/개는 병목이 아니다.</td>
+        <td>§1 적용범위 신설 · §2 대상 고객 정의</td>
+      </tr>
+      <tr>
+        <td><strong>파괴검사</strong><br><span class="muted">플런저 1회 가압으로 코팅·멸균 장벽 훼손</span></td>
+        <td><span class="badge b-mid">부분 타당</span></td>
+        <td>완전 스트로크 가압에 대해서는 타당. 부분 스트로크(20%) 측정의 비파괴성을 실험 4로 정량 확인하고, 미달 시 검사 지점을 <strong>멸균·충전 이전 공정</strong>으로 이동한다.</td>
+        <td>§4 시퀀스(스트로크 축소) · §8 리스크</td>
+      </tr>
+      <tr>
+        <td><strong>규제 부적합</strong><br><span class="muted">토크센서 추정값은 공인 계측기 아님</span></td>
+        <td><span class="badge b-mid">위치 오해</span></td>
+        <td>로봇 셀은 성적서를 발행하는 <strong>확정 시험 장비가 아니라 100% 스크리닝 도구</strong>다. 경계·의심품만 공인 장비로 확정 시험한다. 규격 대체를 주장하지 않는다.</td>
+        <td>§3 시스템 구성도(공정 내 위치 명시)</td>
+      </tr>
+      <tr>
+        <td><strong>비전 배제</strong><br><span class="muted">현장은 비전+오프라인 샘플링 병행</span></td>
+        <td><span class="badge b-info">사실 확인</span></td>
+        <td>동의한다. 제안서는 비전을 부정한 것이 아니라 <strong>마찰 특성은 비전으로 관측 불가</strong>함을 말한 것이다. 표현을 정정한다.</td>
+        <td>§2 문구 수정 — "비전 대체" → "비전 비관측 영역 보완"</td>
+      </tr>
+      <tr>
+        <td><strong>지표 유효성</strong><br><span class="muted">Break-loose / Glide 지표화는 표준적</span></td>
+        <td><span class="badge b-ok">상호 인정</span></td>
+        <td>유지. 3지표 + 관리한계 방식을 그대로 간다.</td>
+        <td>§5 변경 없음</td>
+      </tr>
+      <tr>
+        <td><strong>경제성</strong><br><span class="muted">단가 수십 원 범용품에 전수검사 경제성 없음</span></td>
+        <td><span class="badge b-ng">전제 오인</span></td>
+        <td>범용 시린지는 <strong>개발·검증용 시료</strong>이지 사업 대상 품목이 아니다. 적용 대상은 고가·소량·고위험 품목이다.</td>
+        <td>§1 적용범위 · §9 확장</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn nobreak">
+    <h4>대응의 성격에 대하여</h4>
+    <p style="margin:0">
+      위 6건 중 <strong>4건은 반박이 아니라 v1.0의 서술 결함을 인정하고 고치는 것</strong>이다.
+      제안서 v1.0은 "산업 검사 자동화", "양산", "로트 간 산포", "전수검사" 같은
+      대량 생산 어휘를 사용하면서 정작 적용 환경을 지정하지 않았다.
+      리뷰어의 해석은 문서만 놓고 보면 <strong>합리적인 독해</strong>였다.
+    </p>
+  </div>
+
+  <footer class="docfoot"><span>제안서 v1.0 리뷰 대응 및 적용범위 정의서</span><span>2</span></footer>
+</section>
+
+<!-- ============ 3 ============ -->
+<section class="page">
+  <h2><span class="num">3</span>상세 대응</h2>
+
+  <h3>3.1 Takt Time — 이미 검사하는 곳이 아니라, 못 하는 곳이 대상이다</h3>
+
+  <div class="callout quote">
+    <p style="margin:0">"시린지 고속 조립·충전 라인은 200~600 PPM으로 가동됩니다. 로봇 1대당 20~30초가 소요되어 생산 라인의 극심한 병목이 발생합니다."</p>
+    <div class="src">— 리뷰 문서 §1</div>
+  </div>
+
+  <p>
+    이 계산은 옳다. 그러나 그 속도로 도는 라인은 <strong>이미 활강력 관리 체계를 갖춘 대형 제조사</strong>이며,
+    고가 시험기와 전담 QC 인력을 보유하고 있다. 그들에게는 우리 시스템이 필요 없다.
+  </p>
+  <p>
+    실제 미충족 수요는 반대편에 있다. <strong>만능재료시험기를 구매할 수 없어 활강력 검사를 아예 수행하지 못하는 현장</strong>이다.
+    이들은 검사를 "느리게" 하고 있는 것이 아니라 <strong>하지 않고 있다.</strong>
+    이 구간에서 비교 대상은 200 PPM 라인이 아니라 <strong>검사 부재(0)</strong>다.
+  </p>
+
+  <div class="tw">
+  <table>
+    <thead>
+      <tr><th style="width:26%">환경</th><th style="width:18%">생산 규모</th><th style="width:24%">현재 활강력 검사</th><th style="width:32%">본 시스템 적용성</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>대형 PFS 충전 라인</td>
+        <td>200~600 PPM</td>
+        <td>UTM 샘플링 + 인라인 비전</td>
+        <td><span class="badge b-ng">비대상</span> 리뷰 지적대로 속도 부적합</td>
+      </tr>
+      <tr>
+        <td><strong>소량 생산 의료기기 제조사</strong></td>
+        <td>수백 개/일</td>
+        <td>미실시 또는 외주 시험</td>
+        <td><span class="badge b-ok">주 대상</span> 20초/개 × 500개 = 약 3시간, 전수 가능</td>
+      </tr>
+      <tr>
+        <td><strong>병원 약제부 무균조제</strong></td>
+        <td>수십~수백 건/일</td>
+        <td>개념 자체가 부재</td>
+        <td><span class="badge b-ok">주 대상</span> 1건당 수 분이 정상 — 속도 무관</td>
+      </tr>
+      <tr>
+        <td>연구·시제품 소량 로트</td>
+        <td>수십 개/로트</td>
+        <td>외부 시험 의뢰(고비용·장납기)</td>
+        <td><span class="badge b-ok">적합</span> 로트 전수 + 즉시 피드백</td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout">
+    <h4>한 줄 대응</h4>
+    <p style="margin:0">
+      리뷰는 <strong>"이미 잘 검사하고 있는 라인"</strong>을 기준으로 평가했다.
+      본 제안의 대상은 <strong>"검사를 못 하고 있는 현장"</strong>이다.
+      속도 지적은 대상을 명시하는 순간 성립하지 않는다.
+    </p>
+  </div>
+
+  <h3>3.2 규제 — 우리는 성적서를 발행하지 않는다</h3>
+
+  <p>
+    리뷰는 <code>ISO 11040-4</code> / <code>USP &lt;382&gt;</code> 및 공인 교정 로드셀 등급을 근거로
+    관절 토크센서 기반 측정의 규제 부적합을 지적했다. 이는
+    <strong>출하 시험(release testing)에 적용되는 요구</strong>이며, 본 시스템은 그 자리에 들어가지 않는다.
+  </p>
+  <p>
+    정확한 위치는 <strong>공정 내 100% 스크리닝</strong>이다. 로봇 셀은 판정을 확정하지 않고
+    <strong>확정 시험에 보낼 대상을 골라낸다.</strong> 성적서는 기존과 동일하게 공인 장비가 발행한다.
+  </p>
+
+  <figure class="nobreak">
+    <svg viewBox="0 0 700 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="스크리닝과 확정 시험의 공정 내 위치">
+      <defs>
+        <marker id="ar" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+          <path d="M0,0 L7,3.2 L0,6.4 z" fill="#1c3f61"/>
+        </marker>
+        <marker id="arg" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+          <path d="M0,0 L7,3.2 L0,6.4 z" fill="#0d9488"/>
+        </marker>
+        <marker id="arr" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
+          <path d="M0,0 L7,3.2 L0,6.4 z" fill="#b45309"/>
+        </marker>
+      </defs>
+
+      <rect x="8" y="72" width="118" height="56" rx="8" fill="#f4f7fa" stroke="#d8e0e8"/>
+      <text x="67" y="96" text-anchor="middle" font-size="13" font-weight="700" fill="#0f2942">생산 로트</text>
+      <text x="67" y="114" text-anchor="middle" font-size="11" fill="#5b6b7a">100 %</text>
+
+      <line x1="126" y1="100" x2="176" y2="100" stroke="#1c3f61" stroke-width="2.2" marker-end="url(#ar)"/>
+
+      <rect x="180" y="52" width="168" height="96" rx="9" fill="#ecfeff" stroke="#0d9488" stroke-width="2"/>
+      <text x="264" y="78" text-anchor="middle" font-size="13.5" font-weight="800" fill="#0f2942">협동로봇 촉각 셀</text>
+      <text x="264" y="98" text-anchor="middle" font-size="11" fill="#0f766e">100 % 스크리닝</text>
+      <text x="264" y="116" text-anchor="middle" font-size="10.5" fill="#5b6b7a">관절 토크센서 · 3지표</text>
+      <text x="264" y="133" text-anchor="middle" font-size="10.5" fill="#5b6b7a">성적서 발행 없음</text>
+
+      <path d="M348 78 L432 46" stroke="#0d9488" stroke-width="2.2" fill="none" marker-end="url(#arg)"/>
+      <text x="392" y="40" text-anchor="middle" font-size="10" font-weight="700" fill="#0d9488">정상 (대다수)</text>
+
+      <path d="M348 124 L432 154" stroke="#b45309" stroke-width="2.2" fill="none" marker-end="url(#arr)"/>
+      <text x="392" y="176" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">경계 · 의심품 (소수)</text>
+
+      <rect x="436" y="24" width="120" height="48" rx="8" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="1.6"/>
+      <text x="496" y="45" text-anchor="middle" font-size="12" font-weight="700" fill="#065f46">공정 통과</text>
+      <text x="496" y="62" text-anchor="middle" font-size="10.5" fill="#5b6b7a">이력 데이터 축적</text>
+
+      <rect x="436" y="126" width="120" height="56" rx="8" fill="#fffaf3" stroke="#fbcfa4" stroke-width="1.6"/>
+      <text x="496" y="148" text-anchor="middle" font-size="12" font-weight="700" fill="#b45309">공인 시험 장비</text>
+      <text x="496" y="165" text-anchor="middle" font-size="10.5" fill="#5b6b7a">UTM · 교정 로드셀</text>
+
+      <line x1="556" y1="154" x2="606" y2="154" stroke="#1c3f61" stroke-width="2.2" marker-end="url(#ar)"/>
+      <rect x="610" y="126" width="82" height="56" rx="8" fill="#f4f7fa" stroke="#d8e0e8"/>
+      <text x="651" y="150" text-anchor="middle" font-size="11.5" font-weight="700" fill="#0f2942">확정 판정</text>
+      <text x="651" y="167" text-anchor="middle" font-size="10.5" fill="#5b6b7a">성적서</text>
+    </svg>
+    <figcaption>그림 1. 시스템의 공정 내 위치 — 로봇 셀은 확정 시험 장비를 대체하지 않고 그 앞단에서 대상을 선별한다. 규제 적합성은 기존 공인 장비가 그대로 담당한다.</figcaption>
+  </figure>
+
+  <ul class="tick">
+    <li><strong>규제 부담이 발생하지 않는다.</strong> 성적서를 발행하지 않으므로 계측기 등급 요구의 적용 대상이 아니다.</li>
+    <li><strong>공인 장비 부하가 급감한다.</strong> 전수 스크리닝으로 대상을 좁히면 확정 시험 건수가 크게 줄어든다.</li>
+    <li><strong>검사 커버리지는 올라간다.</strong> 샘플링에서 놓치던 개체를 스크리닝이 걸러낸다.</li>
+  </ul>
+
+  <div class="callout warn">
+    <h4>확인이 필요한 인용</h4>
+    <p style="margin:0">
+      리뷰는 <strong>"Class 0.5~1 등급 로드셀 성적서가 필수"</strong>라고 단정했다.
+      해당 등급 요구가 규격 본문에 명시된 것인지, 일반적 관행을 서술한 것인지
+      <strong>출처 확인을 요청한다.</strong> 본 대응서 역시 규격 원문을 확인하지 못한 상태이며,
+      양측 모두 이 항목은 <strong>미확인</strong>으로 둔다.
+    </p>
+  </div>
+
+  <footer class="docfoot"><span>제안서 v1.0 리뷰 대응 및 적용범위 정의서</span><span>3</span></footer>
+</section>
+
+<!-- ============ 3 계속 ============ -->
+<section class="page">
+  <h2><span class="num">3</span>상세 대응 — 계속</h2>
+
+  <h3>3.3 파괴성 — 부분 타당하며, 실험으로 확정한다</h3>
+
+  <p>
+    "플런저를 끝까지 밀면 실리콘 코팅층이 밀려 마찰 특성이 영구 변형된다"는 지적은
+    <strong>완전 스트로크 가압에 대해 타당하다.</strong> 다만 제안서 v1.0은 이미
+    <strong>측정 스트로크 축소</strong>를 명시하고 있었다(§7 시연 리듬 설계).
+    판정에 필요한 것은 초기 피크와 등속 구간 일부이며, 전 구간 가압이 아니다.
+  </p>
+  <p>
+    문제는 <strong>"짧게 밀면 비파괴인가"를 v1.0이 검증하지 않았다는 점</strong>이다.
+    이는 논쟁이 아니라 측정으로 답할 문제다(→ <strong>실험 4</strong>).
+    결과에 따라 두 경로 중 하나를 택한다.
+  </p>
+
+  <div class="grid2">
+    <div class="callout ok">
+      <h4>경로 A — 재현되는 경우</h4>
+      <p style="margin:0">
+        1회차·2회차 곡선이 오차 범위 내에서 일치하면, 부분 스트로크 측정은
+        <strong>실질적 비파괴</strong>로 성립한다. 지적은 실험으로 해소되며
+        전수 스크리닝 주장을 유지한다.
+      </p>
+    </div>
+    <div class="callout warn">
+      <h4>경로 B — 재현되지 않는 경우</h4>
+      <p style="margin:0">
+        파괴성을 인정하고 검사 지점을 <strong>멸균·충전 이전의 서브어셈블리 단계</strong>
+        (배럴 + 가스켓 조립 직후)로 이동한다. 약액 토출·멸균 장벽 논점이 원천적으로 소멸한다.
+      </p>
+    </div>
+  </div>
+
+  <p class="muted">
+    두 경로 모두 제안이 무너지지 않는다. 경로 B는 오히려 검사 위치가 앞당겨져
+    불량 유출 비용이 줄어드는 이점이 있다.
+  </p>
+
+  <h3>3.4 리뷰 문서의 내부 정합성 — 대안의 "비파괴" 규정</h3>
+
+  <div class="callout quote">
+    <p style="margin:0">"오토인젝터의 캡 분리력, 락킹 체결력, 버튼 작동력 등 <strong>비파괴 물리 기능 검사</strong> 셀로 수평 전개"</p>
+    <div class="src">— 리뷰 문서 §3, 피봇 제안 3항</div>
+  </div>
+
+  <p>
+    이 대안은 리뷰가 제시한 파괴성 기준과 충돌한다. 캡을 분리하고 버튼을 눌러
+    격발시키는 검사는 <strong>해당 개체를 소진시킨다.</strong> 플런저 가압을 파괴검사로 규정한 기준을
+    동일하게 적용하면, 이 대안 역시 전수검사가 아니라 샘플링 검사가 된다.
+  </p>
+  <p>
+    이는 대안의 가치를 부정하는 것이 아니다. <strong>고가 디바이스의 기능 검사는 실제로 유망한 확장 방향이며 v2 §9에 편입한다.</strong>
+    다만 <strong>파괴성 기준은 양쪽에 동일하게 적용되어야 하며</strong>, 그렇게 적용하면
+    본 제안의 파괴성만 결격 사유로 삼을 근거가 약해진다.
+  </p>
+
+  <h3>3.5 수용 — 정밀 로드셀 병설</h3>
+
+  <p>
+    리뷰의 "엔드이펙터에 정밀 로드셀 통합" 제안은 <strong>수용한다.</strong>
+    다만 규제 대응 목적이 아니라 <strong>기준 계측기(reference) 목적</strong>이다.
+  </p>
+  <ul class="tick">
+    <li>로드셀을 <strong>상시 측정 경로가 아니라 검·교정용 기준기</strong>로 둔다. 주 측정은 관절 토크센서를 유지한다.</li>
+    <li>로드셀 값과 토크센서 추정값을 <strong>동시 취득</strong>해 상관식을 구하면, 토크센서 단독 측정의 신뢰 구간을 수치로 제시할 수 있다.</li>
+    <li>부품 수준 로드셀 + 증폭 모듈은 저비용이므로 <strong>총 구축비 목표를 크게 흔들지 않는다.</strong></li>
+  </ul>
+  <p class="muted">
+    이 구성은 실험 1과 동일한 장치로 수행되므로 추가 작업이 사실상 없다.
+  </p>
+
+  <footer class="docfoot"><span>제안서 v1.0 리뷰 대응 및 적용범위 정의서</span><span>4</span></footer>
+</section>
+
+<!-- ============ 4 ============ -->
+<section class="page">
+  <h2><span class="num">4</span>리뷰가 지적하지 않은 최대 리스크</h2>
+
+  <div class="lead">
+    본 제안서에서 <strong>가장 위험한 문장은 규제나 속도와 무관하다.</strong>
+    제안서 v1.0 §2에 근거 없이 들어간 다음 수치다.
+  </div>
+
+  <div class="callout warn nobreak">
+    <h4>근거 미제시 항목</h4>
+    <p style="margin:0 0 2mm">
+      <code>"측정 힘 5~20 N은 토크센서 분해능 약 0.2 N 기준으로 25~100단계의 곡선 해상도를 확보한다"</code>
+    </p>
+    <p style="margin:0">
+      <strong>이 0.2 N은 실측값이 아니며 출처가 없다.</strong>
+      관절 토크센서로 추정하는 TCP 힘은 기구부 마찰·중력 보상 오차·자세 의존성이 누적되므로,
+      실측 노이즈가 ±1~2 N 수준이면 5~20 N 구간의 곡선 판정은 성립하지 않는다.
+      <strong>프로젝트 성립 여부 전체가 이 한 수치에 걸려 있다.</strong>
+    </p>
+  </div>
+
+  <p>
+    리뷰는 이 항목을 <strong>"규제 불인정"</strong>이라는 제도적 논거로만 다루었고,
+    <strong>물리적 측정 능력</strong> 자체는 검증 대상으로 삼지 않았다.
+    그러나 실제로 프로젝트를 중단시킬 수 있는 것은 규제가 아니라 이쪽이다.
+  </p>
+  <p>
+    따라서 본 대응서는 이 항목을 <strong>자체 식별 리스크 1순위</strong>로 등록하고,
+    <strong>다른 어떤 논의보다 먼저</strong> 실험 1·2로 확인한다.
+    측정 능력이 확인되기 전까지 제안서의 정량 주장은 모두 <strong>잠정</strong>으로 표기한다.
+  </p>
+
+  <div class="callout">
+    <h4>왜 이것을 우리가 먼저 말하는가</h4>
+    <p style="margin:0">
+      리뷰 대응에서 <strong>상대가 놓친 자기 약점을 먼저 제시하는 것</strong>이
+      방어적으로 보이는 것보다 문서의 신뢰도를 높인다.
+      또한 이 항목은 실험 며칠이면 확정되므로, <strong>불확실한 채로 방치할 이유가 없다.</strong>
+    </p>
+  </div>
+
+  <h3>리스크 재정렬</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:8%">순위</th><th style="width:30%">리스크</th><th style="width:14%">출처</th><th style="width:48%">해소 수단</th></tr></thead>
+    <tbody>
+      <tr><td class="num-c"><strong>1</strong></td><td>힘 측정 분해능·반복도 미검증</td><td><span class="badge b-info">자체 식별</span></td><td>실험 1·2 — 미달 시 로드셀을 주 측정 경로로 전환</td></tr>
+      <tr><td class="num-c"><strong>2</strong></td><td>부분 스트로크 측정의 파괴성</td><td><span class="badge b-mid">리뷰</span></td><td>실험 4 — 미달 시 검사 지점을 멸균 전 공정으로 이동</td></tr>
+      <tr><td class="num-c"><strong>3</strong></td><td>개체 산포가 결함 신호보다 큼</td><td><span class="badge b-info">v1.0 §8</span></td><td>실험 2·3 — 검출 한계를 수치로 확정</td></tr>
+      <tr><td class="num-c"><strong>4</strong></td><td>적용처의 실제 수요 미확인</td><td><span class="badge b-info">자체 식별</span></td><td>병원 약제부·소량 제조사 대상 인터뷰 1~2건</td></tr>
+      <tr><td class="num-c">5</td><td>규격·계측기 등급 요건 미확인</td><td><span class="badge b-mid">리뷰</span></td><td>규격 원문 확인. 스크리닝 위치 유지 시 영향 제한적</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <footer class="docfoot"><span>제안서 v1.0 리뷰 대응 및 적용범위 정의서</span><span>5</span></footer>
+</section>
+
+<!-- ============ 5 ============ -->
+<section class="page">
+  <h2><span class="num">5</span>적용범위 · 한계 정의</h2>
+
+  <div class="lead">
+    v1.0의 실제 결함은 이 장이 없었다는 것이다.
+    <strong>명시되지 않은 전제는 읽는 사람이 채운다.</strong>
+    아래는 본 시스템이 무엇이고 <strong>무엇이 아닌지</strong>에 대한 확정 서술이며,
+    이후 모든 문서는 이 정의를 따른다.
+  </div>
+
+  <div class="grid2">
+    <div class="callout ok nobreak">
+      <h4>주장한다</h4>
+      <ul class="tick" style="margin-bottom:0">
+        <li>관절 토크센서만으로 힘–변위 곡선을 획득할 수 있다</li>
+        <li>곡선의 3지표로 비가시 마찰 결함을 <strong>선별</strong>할 수 있다</li>
+        <li>비전·학습 모델 없이 판정 근거를 수치로 제시할 수 있다</li>
+        <li>소량 생산 현장에서 <strong>at-line 100% 스크리닝</strong>이 가능하다</li>
+        <li>총 구축비 10만원 이하로 검사 셀을 완결할 수 있다</li>
+      </ul>
+    </div>
+    <div class="callout nobreak" style="border-color:#fecaca;background:var(--red-l)">
+      <h4 style="color:var(--red)">주장하지 않는다</h4>
+      <ul class="cross" style="margin-bottom:0">
+        <li>고속 충전 라인에 인라인 통합할 수 있다</li>
+        <li>만능재료시험기를 대체한다</li>
+        <li>규격 시험 성적서를 발행할 수 있다</li>
+        <li>프리필드 시린지 완제품을 전수검사할 수 있다</li>
+        <li>공인 교정 계측기와 동등한 정확도를 갖는다</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>적용 조건</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:22%">항목</th><th style="width:39%">적용 범위</th><th style="width:39%">적용 제외</th></tr></thead>
+    <tbody>
+      <tr><td><strong>생산 규모</strong></td><td>수십 ~ 수백 개/일 (소량 로트)</td><td>분당 수십 개 이상의 연속 라인</td></tr>
+      <tr><td><strong>공정 내 위치</strong></td><td>at-line 스크리닝, 공정 내 모니터링</td><td>출하 시험, 성적서 발행 공정</td></tr>
+      <tr><td><strong>검사 대상 상태</strong></td><td>멸균·충전 이전 부품 또는 미충전 시린지</td><td>충전 완료된 무균 완제품(PFS)</td></tr>
+      <tr><td><strong>판정 성격</strong></td><td>OK / 경계 / NG 3구간 선별</td><td>합·부 확정 판정</td></tr>
+      <tr><td><strong>측정 정확도</strong></td><td><strong>실험 1로 확정 예정</strong> — 현재 미확정</td><td>공인 교정 등급 정확도</td></tr>
+      <tr><td><strong>기술 성숙도</strong></td><td>개념 검증(PoC) 단계 · 교육 프로젝트 · <strong>개발 기간 9일</strong></td><td>양산 도입 가능 완성품</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout warn">
+    <h4>기술 성숙도에 대한 명시</h4>
+    <p style="margin:0">
+      본 과제는 <strong>부트캠프 교육 프로젝트</strong>이며, 산출물은 개념 검증 셀이다.
+      리뷰가 적용한 GMP 밸리데이션(IQ/OQ/PQ)·21 CFR Part 11 기준은
+      <strong>상용 제품 출시 단계의 요구</strong>로, 현 단계의 평가 척도로는 과대적용이다.
+      다만 그 요구를 <strong>향후 로드맵의 관문으로 문서화</strong>하는 것은 타당하며 v2 §9에 반영한다.
+    </p>
+  </div>
+
+  <footer class="docfoot"><span>제안서 v1.0 리뷰 대응 및 적용범위 정의서</span><span>6</span></footer>
+</section>
+
+<!-- ============ 6 ============ -->
+<section class="page">
+  <h2><span class="num">6</span>검증 실험 계획</h2>
+
+  <div class="lead">
+    남은 쟁점은 모두 <strong>보유 장비로 며칠 안에 측정 가능</strong>하다.
+    규격 해석 논쟁은 양측 모두 결론을 낼 수 없지만, 아래 네 수치는 결론이 난다.
+    <strong>실험 1이 통과하지 못하면 나머지는 수행하지 않고 구성을 재검토한다.</strong>
+  </div>
+
+  <div class="tw">
+  <table>
+    <thead>
+      <tr><th style="width:5%">#</th><th style="width:22%">실험</th><th style="width:24%">방법</th><th style="width:17%">산출물</th><th style="width:20%">통과 기준</th><th style="width:12%">실시</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="num-c"><strong>1</strong></td>
+        <td><strong>힘 측정 능력 실측</strong><br><span class="muted">최우선 · 프로젝트 성립 조건</span></td>
+        <td>기지 하중(분동 또는 디지털 저울)을 Z축으로 가압하며 로봇 측정값과 실제값을 동시 기록. 하중 5단계 × 반복 10회</td>
+        <td>선형성, 노이즈 대역, 반복도, 자세 의존성</td>
+        <td>노이즈 대역이 <strong>결함 신호 크기의 1/5 이하</strong></td>
+        <td><strong>08/20~21</strong><br><span class="muted">Go/No-Go</span></td>
+      </tr>
+      <tr>
+        <td class="num-c"><strong>2</strong></td>
+        <td><strong>측정 재현성</strong><br><span class="muted">축소판 Gage R&amp;R</span></td>
+        <td>정상 시린지 10개 × 각 3회 측정. 개체 간 산포와 측정 반복 산포를 분리<br><span class="muted">v1.0의 정상 30개 → 기간 제약으로 10개 축소</span></td>
+        <td>측정 산포 / 개체 산포 비</td>
+        <td>측정 산포가 개체 산포보다 <strong>유의하게 작을 것</strong></td>
+        <td>08/24~25</td>
+      </tr>
+      <tr>
+        <td class="num-c"><strong>3</strong></td>
+        <td><strong>결함 검출 한계</strong></td>
+        <td>알코올 세척 강도 3단계(약·중·강) × 각 n개로 코팅 결함을 단계적으로 모사</td>
+        <td>결함 강도–검출률 곡선</td>
+        <td>최소 <strong>"강" 단계에서 100% 검출</strong>. 검출 하한을 수치로 명시</td>
+        <td>08/25</td>
+      </tr>
+      <tr>
+        <td class="num-c"><strong>4</strong></td>
+        <td><strong>측정의 비파괴성</strong><br><span class="muted">리뷰 지적 직접 대응</span></td>
+        <td>동일 개체를 <strong>전체 스트로크의 20%</strong>만 가압해 1회차 측정 후, 동일 조건 2회차 측정. n=10</td>
+        <td>1·2회차 지표 변화율(%)</td>
+        <td>변화율이 <strong>측정 반복 산포(실험 2) 이내</strong>이면 실질 비파괴로 인정</td>
+        <td>08/25<br><span class="muted">여유 시</span></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout ok">
+    <h4>사전 검증 자원</h4>
+    <p style="margin:0">
+      실험 1~2는 시린지가 없어도 수행 가능하다. <strong>보유 중인 기어 삽입 키트</strong>와
+      기지 하중만으로 데이터 수집 파이프라인·강성 튜닝·측정 능력을 먼저 확정한 뒤
+      시료를 투입한다. 이는 v1.0 §6에 이미 기술된 방침이며 그대로 유지한다.
+    </p>
+  </div>
+
+  <h3>결과 반영 규칙</h3>
+  <ol class="seq">
+    <li>
+      <b>실험 1 통과 시</b>
+      0.2 N 가정을 실측값으로 교체하고, 제안서 v2의 모든 정량 서술에서 "잠정" 표기를 해제한다.
+    </li>
+    <li>
+      <b>실험 1 미달 시</b>
+      정밀 로드셀을 <strong>기준기가 아닌 주 측정 경로</strong>로 승격한다.
+      비용은 증가하나 제안의 핵심 논리(촉각 기반 비가시 결함 검출)는 유지된다.
+      <span class="why">리뷰의 §3-2 제안을 그대로 채택하는 경로</span>
+    </li>
+    <li>
+      <b>실험 4 미달 시</b>
+      §3.3 경로 B로 전환 — 검사 지점을 멸균·충전 이전 공정으로 이동하고,
+      적용범위 정의서의 "검사 대상 상태" 항목을 그에 맞게 갱신한다.
+    </li>
+  </ol>
+
+  <footer class="docfoot"><span>제안서 v1.0 리뷰 대응 및 적용범위 정의서</span><span>7</span></footer>
+</section>
+
+<!-- ============ 7 ============ -->
+<section class="page">
+  <h2><span class="num">7</span>적용처 재정의 — 좁은 현장</h2>
+
+  <div class="lead">
+    제안서 v1.0이 대량 생산 어휘를 쓴 것은 <strong>기획 의도와 어긋난 서술</strong>이었다.
+    본래 상정한 환경은 공장 라인이 아니라 <strong>좁고, 소량이고, 사람이 반복 작업하는 현장</strong>이다.
+    이를 명시하면 리뷰의 지적 대부분이 적용되지 않는다.
+  </div>
+
+  <h3>7.1 우선 적용처 — 병원 약제부 무균조제 보조 셀</h3>
+
+  <p>
+    항암제·TPN 등의 무균조제는 <strong>좁은 클린룸에서, 소량 다품종으로, 사람이 손으로</strong> 수행한다.
+    작업자는 세포독성 약물에 반복 노출되며, 조제 오류는 환자에게 직접 이어진다.
+    이 환경에서 힘 곡선의 역할은 <strong>품질검사가 아니라 조제 공정의 무결성 검증</strong>으로 바뀐다.
+  </p>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:30%">측정 대상</th><th style="width:34%">검출 목표</th><th style="width:36%">기존 방식</th></tr></thead>
+    <tbody>
+      <tr><td>플런저 활강 저항 변화</td><td>니들 막힘, 약물 석출, 공기 혼입</td><td>작업자의 손 감각 — 기록 불가</td></tr>
+      <tr><td>바이알 격막 관통력</td><td>고무 코어링(파편 혼입) 징후</td><td>사후 육안 확인에 의존</td></tr>
+      <tr><td>등속 가압 프로파일</td><td>토출량 편차</td><td>중량 검증(별도 공정)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h4>이 환경에서 리뷰 지적이 적용되지 않는 이유</h4>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:26%">리뷰 지적</th><th style="width:74%">무균조제 환경에서의 적용 여부</th></tr></thead>
+    <tbody>
+      <tr><td>Takt Time 병목</td><td><span class="badge b-ok">무관</span> 1건당 수 분이 정상 작업 시간이다. 로봇 속도가 병목이 되지 않는다.</td></tr>
+      <tr><td>전수검사 경제성</td><td><span class="badge b-ok">무관</span> 조제 1건 = 환자 1명분. 전수가 기본 단위이며 샘플링 개념이 없다.</td></tr>
+      <tr><td>파괴검사 모순</td><td><span class="badge b-ok">무관</span> 측정 대상이 완제품이 아니라 <strong>조제 동작 그 자체</strong>다. 소모품은 어차피 사용된다.</td></tr>
+      <tr><td>GMP 계측기 등급</td><td><span class="badge b-mid">트랙 상이</span> 제조 GMP가 아니라 원내 조제 관리 기준의 영역이다. 요구 체계가 다르므로 재검토가 필요하다.</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout">
+    <h4>교육 과정과의 정합</h4>
+    <p style="margin:0">
+      좁은 공간, 사람 옆에서의 작업, 펜스 없는 협업, 유해물질 대리 취급 —
+      <strong>협동로봇의 본래 정의에 더 가까운 시나리오</strong>이며,
+      순응제어·힘제어·안전영역·Thread 병렬 감시를 모두 실제 목적을 갖고 사용하게 된다.
+    </p>
+  </div>
+
+  <h3>7.2 적용처 우선순위</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:8%">순위</th><th style="width:28%">적용처</th><th style="width:32%">근거</th><th style="width:32%">확인 필요 사항</th></tr></thead>
+    <tbody>
+      <tr><td class="num-c"><strong>1</strong></td><td>병원 약제부 무균조제 보조</td><td>속도·경제성·파괴성 지적이 모두 무관. 미충족 수요 명확</td><td>원내 조제 관리 기준, 기존 자동조제 장비와의 차별점</td></tr>
+      <tr><td class="num-c"><strong>2</strong></td><td>소량 생산 의료기기 제조사</td><td>검사 인프라 부재. 비교 대상이 "검사 없음"</td><td>실제 수요 인터뷰 1~2건</td></tr>
+      <tr><td class="num-c">3</td><td>QC 시험실 핸들링 자동화</td><td>리뷰 제안 채택. UTM 로딩/언로딩 반복 작업 대체</td><td>기존 자동 시험기 대비 비용 우위</td></tr>
+      <tr><td class="num-c">4</td><td>고가 투약 디바이스 기능 검사</td><td>리뷰 제안 채택. 개당 단가가 높아 검사 경제성 확보</td><td>파괴성 전제(§3.4) 재정리 필요</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <p class="muted">
+    3·4번은 리뷰가 제시한 피봇 방향을 그대로 수용한 것이다. 다만 <strong>1·2번을 우선</strong>하는 이유는
+    부트캠프 기간 내 구현 가능성과, "검사를 못 하고 있는 현장"이라는 문제 정의의 일관성 때문이다.
+  </p>
+
+  <footer class="docfoot"><span>제안서 v1.0 리뷰 대응 및 적용범위 정의서</span><span>8</span></footer>
+</section>
+
+<!-- ============ 8 ============ -->
+<section class="page">
+  <h2><span class="num">8</span>제안서 v2 반영 사항 및 다음 단계</h2>
+
+  <h3>8.1 v1.0 → v2 변경 목록</h3>
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:16%">위치</th><th style="width:38%">v1.0</th><th style="width:46%">v2</th></tr></thead>
+    <tbody>
+      <tr><td>신설 §1</td><td>—</td><td><strong>적용범위 · 한계 정의</strong> 장 신설 (본 문서 §5)</td></tr>
+      <tr><td>§1 요지</td><td>"저비용 전수검사로 전환"</td><td>"소량 로트 대상 at-line 100% 스크리닝 도입"</td></tr>
+      <tr><td>§2 문제 정의</td><td>"만능재료시험기를 대체"</td><td>"확정 시험 대상을 선별해 시험기 부하를 낮춤"</td></tr>
+      <tr><td>§2 대안 검토</td><td>측정 힘 근거로 "분해능 0.2 N" 단정</td><td><strong>실측 예정</strong>으로 표기, 실험 1 결과로 대체</td></tr>
+      <tr><td>§3 구성도</td><td>셀 단독 구성만 도시</td><td><strong>공정 내 위치</strong>(스크리닝 → 확정 시험) 추가 (본 문서 그림 1)</td></tr>
+      <tr><td>§3 구성 요소</td><td>관절 토크센서 단독</td><td>기준 계측용 <strong>로드셀 병설</strong> 추가</td></tr>
+      <tr><td>§4 시퀀스</td><td>스트로크 축소를 연출 관점으로 서술</td><td><strong>비파괴성 확보 수단</strong>으로 근거 재기술</td></tr>
+      <tr><td>§8 리스크</td><td>5개 항목, 우선순위 없음</td><td>측정 능력을 <strong>1순위</strong>로 재정렬 (본 문서 §4)</td></tr>
+      <tr><td>§9 확장</td><td>커넥터·버클 등 산업 품목</td><td><strong>병원 약제부 우선</strong>, 산업 품목은 후순위로 조정</td></tr>
+      <tr><td>§1 개발 기간</td><td>"8주 목표 개발 기간"</td><td><strong>"9일 (08/20~08/28)"</strong> — 사실 정정</td></tr>
+      <tr><td>§3 · §4 구성</td><td>트레이 16개 · 가공 지그 · 분류 슈트</td><td>보유 기자재 기반 <strong>데모 구성</strong>으로 대체 (본 문서 §9)</td></tr>
+      <tr><td>신설 부록</td><td>—</td><td><strong>검증 실험 계획</strong> (본 문서 §6) · <strong>실행 일정</strong> (본 문서 §9)</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <h3>8.2 다음 단계</h3>
+
+  <p>
+    본 대응서의 조치 항목은 모두 <strong>08/28 마감 일정에 배치되어야 의미가 있다.</strong>
+    따라서 실행 순서·담당·관문은 §9 실행 일정으로 통합한다.
+    §9는 리뷰 대응의 부속물이 아니라 <strong>본 대응서에서 가장 구속력이 큰 장</strong>이다.
+  </p>
+
+  <footer class="docfoot"><span>제안서 v1.0 리뷰 대응 및 적용범위 정의서</span><span>9</span></footer>
+</section>
+
+<!-- ============ 9 ============ -->
+<section class="page">
+  <h2><span class="num">9</span>실행 일정 (D-8)</h2>
+
+  <div class="lead">
+    마감은 <strong>2026. 08. 28.(금)</strong>, 기준일 08/20(목)로부터 <strong>9일 · 실작업 6일</strong>이다.
+    제안서 v1.0의 "8주 목표 개발 기간"은 사실과 다르므로 v2에서 정정한다.
+    산출물은 <strong>로봇 셀에서 실행하는 데모</strong>이며, 별도 설비 제작을 전제하지 않는다.
+    지그·트레이·슈트는 <strong>보유 기자재와 기성 클램프로 대체</strong>하고, 남은 시간을 측정과 판정에 쓴다.
+  </div>
+
+  <div class="grid4">
+    <div class="stat red"><div class="v">9일</div><div class="k">잔여 기간</div></div>
+    <div class="stat amber"><div class="v">6일</div><div class="k">실작업일</div></div>
+    <div class="stat"><div class="v">08/21</div><div class="k">Go / No-Go</div></div>
+    <div class="stat green"><div class="v">08/26</div><div class="k">기능 동결</div></div>
+  </div>
+
+  <figure class="nobreak">
+      <svg viewBox="0 0 684 252" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="08월 20일부터 28일까지의 실행 일정">
+      <rect x="256" y="0" width="60" height="226" fill="#f4f7fa"/>
+      <rect x="316" y="0" width="60" height="226" fill="#f4f7fa"/>
+      <text x="166.0" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2942">08/20</text>
+      <text x="166.0" y="28" text-anchor="middle" font-size="9.5" fill="#5b6b7a">목</text>
+      <text x="226.0" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2942">08/21</text>
+      <text x="226.0" y="28" text-anchor="middle" font-size="9.5" fill="#5b6b7a">금</text>
+      <text x="286.0" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">08/22</text>
+      <text x="286.0" y="28" text-anchor="middle" font-size="9.5" fill="#5b6b7a">토</text>
+      <text x="346.0" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#b91c1c">08/23</text>
+      <text x="346.0" y="28" text-anchor="middle" font-size="9.5" fill="#5b6b7a">일</text>
+      <text x="406.0" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2942">08/24</text>
+      <text x="406.0" y="28" text-anchor="middle" font-size="9.5" fill="#5b6b7a">월</text>
+      <text x="466.0" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2942">08/25</text>
+      <text x="466.0" y="28" text-anchor="middle" font-size="9.5" fill="#5b6b7a">화</text>
+      <text x="526.0" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2942">08/26</text>
+      <text x="526.0" y="28" text-anchor="middle" font-size="9.5" fill="#5b6b7a">수</text>
+      <text x="586.0" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2942">08/27</text>
+      <text x="586.0" y="28" text-anchor="middle" font-size="9.5" fill="#5b6b7a">목</text>
+      <text x="646.0" y="15" text-anchor="middle" font-size="11" font-weight="700" fill="#0f2942">08/28</text>
+      <text x="646.0" y="28" text-anchor="middle" font-size="9.5" fill="#5b6b7a">금</text>
+      <line x1="0" y1="34" x2="684" y2="34" stroke="#0f2942" stroke-width="1.4"/>
+      <line x1="136" y1="34" x2="136" y2="226" stroke="#e6ecf2" stroke-width="1"/>
+      <line x1="196" y1="34" x2="196" y2="226" stroke="#e6ecf2" stroke-width="1"/>
+      <line x1="256" y1="34" x2="256" y2="226" stroke="#e6ecf2" stroke-width="1"/>
+      <line x1="316" y1="34" x2="316" y2="226" stroke="#e6ecf2" stroke-width="1"/>
+      <line x1="376" y1="34" x2="376" y2="226" stroke="#e6ecf2" stroke-width="1"/>
+      <line x1="436" y1="34" x2="436" y2="226" stroke="#e6ecf2" stroke-width="1"/>
+      <line x1="496" y1="34" x2="496" y2="226" stroke="#e6ecf2" stroke-width="1"/>
+      <line x1="556" y1="34" x2="556" y2="226" stroke="#e6ecf2" stroke-width="1"/>
+      <line x1="616" y1="34" x2="616" y2="226" stroke="#e6ecf2" stroke-width="1"/>
+      <line x1="676" y1="34" x2="676" y2="226" stroke="#e6ecf2" stroke-width="1"/>
+      <text x="128" y="50" text-anchor="end" font-size="10.5" fill="#1a2733">실험 1 · 힘 측정 능력</text>
+      <rect x="140" y="39" width="112" height="14" rx="7" fill="#ecfeff" stroke="#0d9488" stroke-width="1.8"/>
+      <rect x="0" y="58" width="684" height="24" fill="#fbfcfe"/>
+      <text x="128" y="74" text-anchor="end" font-size="10.5" fill="#1a2733">데이터 수집 · 곡선 획득</text>
+      <rect x="140" y="63" width="232" height="14" rx="7" fill="#ecfeff" stroke="#0d9488" stroke-width="1.8"/>
+      <text x="128" y="98" text-anchor="end" font-size="10.5" fill="#1a2733">제안서 v2 · 발표자료</text>
+      <rect x="260" y="87" width="352" height="14" rx="7" fill="#f4f7fa" stroke="#5b6b7a" stroke-width="1.8"/>
+      <rect x="0" y="106" width="684" height="24" fill="#fbfcfe"/>
+      <text x="128" y="122" text-anchor="end" font-size="10.5" fill="#1a2733">셀 구성 · 시료 장착</text>
+      <rect x="380" y="111" width="52" height="14" rx="7" fill="#eef3f7" stroke="#1c3f61" stroke-width="1.8"/>
+      <text x="128" y="146" text-anchor="end" font-size="10.5" fill="#1a2733">측정 · 판정 기준 확정</text>
+      <rect x="380" y="135" width="112" height="14" rx="7" fill="#ecfeff" stroke="#0d9488" stroke-width="1.8"/>
+      <rect x="0" y="154" width="684" height="24" fill="#fbfcfe"/>
+      <text x="128" y="170" text-anchor="end" font-size="10.5" fill="#1a2733">데모 시퀀스 통합</text>
+      <rect x="500" y="159" width="52" height="14" rx="7" fill="#eef3f7" stroke="#1c3f61" stroke-width="1.8"/>
+      <text x="128" y="194" text-anchor="end" font-size="10.5" fill="#1a2733">리허설 · 예비</text>
+      <rect x="560" y="183" width="52" height="14" rx="7" fill="#eef3f7" stroke="#1c3f61" stroke-width="1.8"/>
+      <rect x="0" y="202" width="684" height="24" fill="#fbfcfe"/>
+      <text x="128" y="218" text-anchor="end" font-size="10.5" fill="#1a2733">최종 발표</text>
+      <rect x="620" y="207" width="52" height="14" rx="7" fill="#fef2f2" stroke="#b91c1c" stroke-width="1.8"/>
+      <line x1="0" y1="226" x2="684" y2="226" stroke="#d8e0e8" stroke-width="1"/>
+      <path d="M226.0 231 l5 5 l-5 5 l-5 -5 z" fill="#b45309"/>
+      <text x="226.0" y="249" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">Go / No-Go</text>
+      <path d="M526.0 231 l5 5 l-5 5 l-5 -5 z" fill="#b91c1c"/>
+      <text x="526.0" y="249" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b91c1c">기능 동결</text>
+      <path d="M646.0 231 l5 5 l-5 5 l-5 -5 z" fill="#0f2942"/>
+      <text x="646.0" y="249" text-anchor="middle" font-size="9.5" font-weight="700" fill="#0f2942">발표</text>
+      </svg>
+    <figcaption>그림 2. 실행 일정 — 회색 열은 주말로, 로봇 없이 가능한 작업만 배치했다.</figcaption>
+  </figure>
+
+  <div class="tw">
+  <table>
+    <thead><tr><th style="width:13%">날짜</th><th style="width:47%">할 일</th><th style="width:40%">산출물</th></tr></thead>
+    <tbody>
+      <tr><td><strong>08/20</strong> <span class="muted">목</span></td><td>실험 1 착수 — 기지 하중으로 힘 측정 능력 실측</td><td>힘 데이터 수집 노드, 측정 원시 데이터</td></tr>
+      <tr><td><strong>08/21</strong> <span class="muted">금</span></td><td>실험 1 완료 · 곡선 획득 파이프라인 검증<span class="badge b-mid" style="margin-left:4px">Go/No-Go</span></td><td>노이즈·반복도 수치, 힘–변위 곡선 1건</td></tr>
+      <tr style="background:#f4f7fa"><td><strong>08/22~23</strong> <span class="muted">주말</span></td><td>로봇 없이 되는 것 — 3지표 산출 로직, 실시간 곡선 표시, 제안서 v2</td><td>판정 코드, 곡선 뷰어, v2 초안</td></tr>
+      <tr><td><strong>08/24</strong> <span class="muted">월</span></td><td>시료 고정 · 접촉점 탐색 + 등속 가압 구현</td><td>정상품 곡선 최초 획득</td></tr>
+      <tr><td><strong>08/25</strong> <span class="muted">화</span></td><td>정상 10개 측정 → 잠정 관리한계 · 결함 모사 후 검출 확인</td><td>정상/불량 곡선 비교, 판정 기준</td></tr>
+      <tr><td><strong>08/26</strong> <span class="muted">수</span></td><td>데모 시퀀스 통합 (취출 → 검사 → 분류)<span class="badge b-ng" style="margin-left:4px">18시 동결</span></td><td>연속 1사이클 성공</td></tr>
+      <tr><td><strong>08/27</strong> <span class="muted">목</span></td><td>리허설 · 발표자료 확정 · <strong>시연 영상 녹화</strong></td><td>발표자료, 백업 영상</td></tr>
+      <tr><td><strong>08/28</strong> <span class="muted">금</span></td><td>최종 발표</td><td>시연, 제안서 v2, 본 대응서, 실험 결과</td></tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="grid2">
+    <div class="callout warn nobreak">
+      <h4>Go / No-Go — 08/21</h4>
+      <p style="margin:0">
+        실험 1의 노이즈 대역이 목표 결함 신호의 1/5 이하인가.
+        <strong>통과</strong>하면 0.2 N 가정을 실측값으로 교체하고 계획대로 간다.
+        <strong>미달</strong>이면 결함 강도를 크게 잡아 정성 시연으로 낮추고, 검출 하한을 수치로 보고한다.
+      </p>
+    </div>
+    <div class="callout nobreak" style="border-color:#fecaca;background:var(--red-l)">
+      <h4 style="color:var(--red)">기능 동결 — 08/26 18시</h4>
+      <p style="margin:0">
+        이후 <strong>새 기능을 추가하지 않는다.</strong> 미완인 것은 제거하고 "미구현"으로 기록한다.
+        남은 이틀은 안정화·리허설·발표자료에만 쓴다.
+      </p>
+    </div>
+  </div>
+
+  <h3>기간 내 수행하지 않는 것</h3>
+  <p class="muted" style="margin-bottom:2mm">
+    아래는 필요하지만 9일 안에는 불가능하므로 제외한다. 제외 사실을 발표에도 명시해,
+    미확인 항목이 확인된 것처럼 읽히지 않게 한다.
+  </p>
+  <ul class="cross">
+    <li><strong>현업 인터뷰</strong> — §7의 적용처는 <strong>가설로 표기</strong>한 채 유지</li>
+    <li><strong>규격 원문 확인</strong> — §3.2의 "양측 미확인" 상태를 그대로 둔다</li>
+    <li><strong>실험 4</strong>(비파괴성) · <strong>로드셀 병설</strong> — v2 계획 항목으로만 남긴다</li>
+    <li><strong>연속 운전 · 이력 DB · HMI · 백엔드</strong> — 요구사항 문서상 미착수 유지</li>
+  </ul>
+
+  <div class="callout ok nobreak">
+    <h4>리뷰에 대한 최종 입장</h4>
+    <p style="margin:0">
+      리뷰는 제안서 v1.0의 <strong>실제 결함 — 적용범위 미명시 — 을 정확히 드러냈다.</strong>
+      다만 그로부터 도출한 "적용 불가" 판정은 대량 양산 라인이라는
+      <strong>문서에 없던 전제 위에서만 성립</strong>한다.
+      전제를 명시하고 주장 범위를 축소한 결과, 기술적 핵심과 사업적 의의는 유지되며
+      리뷰가 제시한 보완안은 대부분 수용되었다.
+      남은 쟁점은 논쟁이 아니라 <strong>실험 4건으로 확정</strong>한다.
+    </p>
+  </div>
+
+  <footer class="docfoot"><span>제안서 v1.0 리뷰 대응 및 적용범위 정의서</span><span>10</span></footer>
+</section>
+
+</div>
+</body>
+</html>

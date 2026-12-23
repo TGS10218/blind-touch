@@ -1,0 +1,9 @@
+# docker/Dockerfile 의 빌드 컨텍스트는 레포 루트입니다. 그런데 이미지에
+# 실제로 들어가는 것은 스크립트 두 개뿐입니다 — 레포 본체는 굽지 않고
+# 실행할 때 `-v "$PWD":/work` 로 물립니다.
+#
+# 이 파일이 없으면 docker 가 .git(63MB)·inbox(59MB)까지 daemon 으로 보내느라
+# 빌드가 시작도 하기 전에 한참 멈춰 있습니다.
+*
+!docker/setup-dsr-deps.sh
+!scripts/ros_source.sh

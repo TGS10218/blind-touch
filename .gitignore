@@ -1,0 +1,103 @@
+# ---------- ROS 2 / colcon 빌드 산출물 ----------
+# ws_cobot1/, ws_dsr/ 등 어느 워크스페이스에서 생기든 걸린다
+build/
+install/
+log/
+.colcon/
+
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+.pytest_cache/
+# 뒤 슬래시를 빼둔다 — 워크트리에서는 .venv 를 본체로 거는 심볼릭 링크로
+# 두는데, ".venv/" 는 디렉터리만 매치해서 심링크가 미추적으로 새어나온다.
+.venv
+backend/data/
+
+# force_logger 가 Run 마다 CSV 두 개를 여기 쌓는다 (원본 외력 + 판정용 곡선).
+# 실행 산출물이라 추적하지 않는다. 근거로 남겨야 하는 곡선은
+# ws_cobot1/src/m0609_syringe_inspection/test/measured/ 에 이름을 붙여 넣는다.
+ws_cobot1/data/
+venv/
+
+# ---------- C++ / CMake ----------
+*.o
+*.so
+*.a
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+
+# ---------- frontend ----------
+node_modules/
+dist/
+.next/
+*.tsbuildinfo
+.npm/
+
+# ---------- backend ----------
+*.sqlite3
+*.db
+instance/
+
+# ---------- DART Platform (설치 폴더, 용량 큼) ----------
+DartPlatform/*
+!DartPlatform/README.md
+
+# ---------- ws_dsr: 외부 패키지 클론 위치 ----------
+# 두산·OnRobot 패키지는 각자 클론한다. 레포에 커밋하지 않는다.
+ws_dsr/src/*
+!ws_dsr/src/.gitkeep
+
+# ---------- inbox: 팀원이 자유롭게 올리는 자료 ----------
+# md, txt, pdf, csv 와 이미지만 커밋된다.
+# hwp, docx, pptx, xlsx 같은 오피스 형식은 일부러 막았다. 바이너리라 diff 가
+# 안 보이고 히스토리에 계속 쌓인다. 내용을 공유해야 하면 PDF 로 내보내거나
+# md 로 옮겨 적는다. 압축파일, 클론한 레포, 빌드 산출물도 무시된다.
+inbox/**
+!inbox/**/
+!inbox/**/*.md
+!inbox/**/*.txt
+!inbox/**/*.pdf
+!inbox/**/*.csv
+!inbox/**/*.png
+!inbox/**/*.jpg
+!inbox/**/*.jpeg
+!inbox/**/*.gif
+!inbox/**/*.svg
+!inbox/**/.gitkeep
+# COLCON_IGNORE: 여기 들어온 ROS 패키지를 colcon 이 빌드하지 않게 한다
+!inbox/COLCON_IGNORE
+
+# ---------- 에디터 / IDE ----------
+.vscode/
+.idea/
+*.swp
+*~
+
+# ---------- OS ----------
+.DS_Store
+Thumbs.db
+
+# ---------- 로그 / 대용량 데이터 ----------
+*.log
+*.bag
+rosbag2_*/
+*.db3
+*.pcd
+*.pgm
+
+# ---------- 개인 설정 / 비밀값 ----------
+.env
+.env.*
+!.env.example
+*.local.yaml
+
+# ---------- Claude Code 워크트리 ----------
+# 세션마다 자기 작업 디렉터리를 갖는다 (docs/team-workflow.md §8).
+# .git 은 공유하지만 체크아웃이 분리돼서, 한쪽이 브랜치를 바꿔도 다른 쪽
+# 발밑이 안 바뀐다. 안에 각자의 .venv·build 가 생기므로 무시한다.
+.claude/worktrees/

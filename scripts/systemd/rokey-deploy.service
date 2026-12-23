@@ -1,0 +1,17 @@
+[Unit]
+Description=ROKEY 마스터 PC 자동 배포 (scripts/master-deploy.sh)
+Documentation=file:%h/ROKEY_P1_B2/docs/master-deploy.md
+
+[Service]
+Type=oneshot
+# 레포 위치가 다르면 여기를 고친다 (%h = 홈 디렉터리)
+Environment=REPO=%h/ROKEY_P1_B2
+WorkingDirectory=%h/ROKEY_P1_B2
+ExecStart=%h/ROKEY_P1_B2/scripts/master-deploy.sh
+
+# 배포 한 판이 이보다 오래 걸리면 뭔가 걸린 것이다 (테스트 45초 + 빌드 여유).
+# 멈춘 채로 잡고 있으면 다음 판도 flock 에 막혀 배포가 통째로 선다.
+TimeoutStartSec=15min
+
+[Install]
+WantedBy=default.target
